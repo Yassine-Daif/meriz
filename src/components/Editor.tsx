@@ -13,9 +13,9 @@ import { ReactFlowProvider } from '@xyflow/react'
 import type { OpenedDocument } from '../model/document'
 import { validate, validationErrors } from '../model/validate'
 import { mcdToMld } from '../model/mld'
-import { buildMpd } from '../model/mpd'
-import type { MpdSettings, SqlDialect } from '../model/mpd'
-import { findAssociation, findEntity, findLeg } from '../model/queries'
+import { buildMpd, DEFAULT_INHERITANCE_STRATEGY } from '../model/mpd'
+import type { InheritanceStrategy, MpdSettings, SqlDialect } from '../model/mpd'
+import { findAssociation, findEntity, findLeg, findSpecialization, specializationsOf } from '../model/queries'
 import type { DocumentSaver, SaveStatus } from '../lib/documentRepository'
 import { isEditableTarget } from '../lib/keyboard'
 import { EMPTY_SELECTION } from '../canvas/selection'
@@ -26,6 +26,8 @@ import { useCollaboration } from './useCollaboration'
 import { useSharedSeed } from './useSharedSeed'
 import type { CollaborationInfo } from './useCollaboration'
 import { CodeView } from './CodeView'
+import { InheritanceStrategyControl } from './InheritanceStrategyControl'
+import { inheritanceNotices } from '../model/inheritance'
 import { CollaborationBanner } from './CollaborationBanner'
 import type { CommentsAccess } from './useComments'
 import { TopBar } from './TopBar'
@@ -198,7 +200,8 @@ export function Editor({
 
   // MLD, MPD et SQL dérivent toujours du MCD courant : dérivation pure,
   // recalculée à chaque changement, jamais un état à mémoriser.
-  const mldTables = useMemo(() => mcdToMld(state.mcd), [state.mcd])
+  const inheritance = mpdSettings.inheritance ?? DEFAULT_INHERITANCE_STRATEGY
+  const mldTables = useMemo(() => mcdToMld(state.mcd, inheritance), [state.mcd, inheritance])
   const mpdTables = useMemo(() => buildMpd(mldTables, mpdSettings), [mldTables, mpdSettings])
 
   // Observation en direct : le modèle consulté change tout seul quand
@@ -283,6 +286,7 @@ export function Editor({
         nodeIds: new Set([
           ...state.mcd.entities.map((e) => e.id),
           ...state.mcd.associations.map((a) => a.id),
+          ...specializationsOf(state.mcd).map((s) => s.id),
         ]),
         edgeIds: new Set(state.mcd.associations.flatMap((a) => a.legs.map((l) => l.id))),
       })
@@ -324,6 +328,16 @@ export function Editor({
     dispatch({ type: 'SET_DIALECT', dialect })
   }, [dispatch])
 
+  const setInheritance = useCallback((strategy: InheritanceStrategy) => {
+    dispatch({ type: 'SET_INHERITANCE_STRATEGY', strategy })
+  }, [dispatch])
+  // Le sélecteur n'apparaît que si le modèle contient une spécialisation.
+  const hasInheritance = specializationsOf(state.mcd).length > 0
+  const inheritanceControl = hasInheritance ? (
+    <InheritanceStrategyControl strategy={inheritance} onChange={setInheritance} readOnly={locked} />
+  ) : undefined
+  const notices = useMemo(() => { void locale; return inheritanceNotices(state.mcd, inheritance) }, [state.mcd, inheritance, locale])
+
   const setTypeOverride = useCallback((columnId: string, value: string) => {
     dispatch({ type: 'SET_SQL_TYPE', propertyId: columnId, value })
   }, [dispatch])
@@ -331,7 +345,7 @@ export function Editor({
   // Clic sur un problème : sélectionne l'élément fautif dans le canvas.
   const selectElement = useCallback(
     (elementId: string) => {
-      if (findEntity(state.mcd, elementId) || findAssociation(state.mcd, elementId)) {
+      if (findEntity(state.mcd, elementId) || findAssociation(state.mcd, elementId) || findSpecialization(state.mcd, elementId)) {
         setSelection({ nodeIds: new Set([elementId]), edgeIds: new Set() })
       } else if (findLeg(state.mcd, elementId)) {
         setSelection({ nodeIds: new Set(), edgeIds: new Set([elementId]) })
@@ -424,7 +438,14 @@ export function Editor({
               readOnly={locked}
             />
 
-            {activeView === 'mld' && <MldView tables={mldTables} hasErrors={hasErrors} />}
+            {activeView === 'mld' && (
+              <MldView
+                tables={mldTables}
+                hasErrors={hasErrors}
+                inheritanceControl={inheritanceControl}
+                inheritanceNotices={notices}
+              />
+            )}
 
             {/* Comme le MCD, le MPD reste monté quand il est masqué : les
                 positions de son diagramme survivent au changement de vue. */}
@@ -435,6 +456,7 @@ export function Editor({
               readOnly={locked}
               onDialectChange={locked ? IGNORE_ACTION : setDialect}
               onOverrideChange={locked ? IGNORE_ACTION : setTypeOverride}
+              inheritanceControl={inheritanceControl}
               isActive={activeView === 'mpd'}
             />
 

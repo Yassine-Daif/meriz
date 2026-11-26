@@ -311,7 +311,7 @@ export function McdView({
           className={'editor-inspector ' + (panelOpen ? '' : 'mobile-panel-closed')}
         >
           <div className="flex items-center justify-between border-b border-line px-3 py-2 md:hidden"><span className="text-sm font-semibold">{t("Inspecteur")}</span><Button size="sm" variant="ghost" aria-label={t("Fermer l’inspecteur")} onClick={() => { setPanelOpen(false); document.getElementById(panelButtonId)?.focus() }}><Icon name="close" /></Button></div>
-          <Inspector mcd={state.mcd} selection={selection} dispatch={dispatch} readOnly={readOnly} />
+          <Inspector mcd={state.mcd} selection={selection} dispatch={dispatch} readOnly={readOnly} onSelectNode={(id) => onSelectionChange({ nodeIds: new Set([id]), edgeIds: new Set() })} />
           <ProblemsPanel problems={problems} mcd={state.mcd} onSelectElement={onSelectElement} />
           {comments && (
             <CommentsPanel

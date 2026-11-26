@@ -1,7 +1,7 @@
 import { parseMpdSettings } from '../lib/persistence'
 import * as Y from 'yjs'
 import { Awareness } from 'y-protocols/awareness'
-import type { Association, AttributeType, Cardinality, Entity, Leg, Mcd, Property, PropertyRef } from './mcd'
+import type { Association, AttributeType, Cardinality, Entity, Leg, Mcd, Property, PropertyRef, Specialization, SpecializationCoverage, SpecializationDisjunction } from './mcd'
 import type { McdLayout, Position } from './layout'
 import type { McdAction, McdEditorState } from './mcdReducer'
 import { mcdReducer } from './mcdReducer'
@@ -184,19 +184,40 @@ function readAssociation(node: YNode): Association {
   }
 }
 
-/** Les trois listes du modèle, chacune une racine du document. */
+/*
+ * Les filles d'une spécialisation sont des nœuds `{ id: entityId }`,
+ * pour que deux rattachements simultanés fusionnent au lieu de s'écraser.
+ */
+function readSpecialization(node: YNode): Specialization {
+  return {
+    id: node.get('id') as string,
+    parentId: node.get('parentId') as string,
+    childIds: firstOfEachId(node.get('childIds') as Y.Array<YNode>).map((child) => child.get('id') as string),
+    coverage: node.get('coverage') as SpecializationCoverage,
+    disjunction: node.get('disjunction') as SpecializationDisjunction,
+  }
+}
+
+/** Les listes du modèle, chacune une racine du document. */
 interface McdRoots {
   properties: Y.Array<YNode>
   entities: Y.Array<YNode>
   associations: Y.Array<YNode>
+  specializations: Y.Array<YNode>
 }
 
 function readMcd(roots: McdRoots): Mcd {
-  return {
+  const mcd: Mcd = {
     properties: firstOfEachId(roots.properties).map(readProperty),
     entities: firstOfEachId(roots.entities).map(readEntity),
     associations: firstOfEachId(roots.associations).map(readAssociation),
   }
+  // Absent quand il est vide : un modèle sans héritage garde sa forme d'avant.
+  const specializations = firstOfEachId(roots.specializations).map(readSpecialization)
+  if (specializations.length > 0) {
+    mcd.specializations = specializations
+  }
+  return mcd
 }
 
 function readLayout(map: Y.Map<Position>): McdLayout {
@@ -380,6 +401,35 @@ const ASSOCIATION_SHAPE: ListShape<Association> = {
   },
 }
 
+const CHILD_SHAPE: ListShape<string> = {
+  id: (entityId) => entityId,
+  create: (entityId) => {
+    const node: YNode = new Y.Map()
+    node.set('id', entityId)
+    return node
+  },
+  update: () => {},
+}
+
+const SPECIALIZATION_SHAPE: ListShape<Specialization> = {
+  id: (specialization) => specialization.id,
+  create: (specialization) => {
+    const node: YNode = new Y.Map()
+    node.set('id', specialization.id)
+    node.set('parentId', specialization.parentId)
+    node.set('childIds', freshList(specialization.childIds, CHILD_SHAPE))
+    node.set('coverage', specialization.coverage)
+    node.set('disjunction', specialization.disjunction)
+    return node
+  },
+  update: (node, specialization) => {
+    setIfChanged(node, 'parentId', specialization.parentId)
+    reconcileList(node.get('childIds') as Y.Array<YNode>, specialization.childIds, CHILD_SHAPE)
+    setIfChanged(node, 'coverage', specialization.coverage)
+    setIfChanged(node, 'disjunction', specialization.disjunction)
+  },
+}
+
 function reconcileLayout(map: Y.Map<Position>, layout: McdLayout): void {
   for (const id of [...map.keys()]) {
     if (!(id in layout)) {
@@ -440,6 +490,7 @@ export function createModelDoc(initial: McdEditorState, options: ModelDocOptions
     properties: doc.getArray<YNode>('properties'),
     entities: doc.getArray<YNode>('entities'),
     associations: doc.getArray<YNode>('associations'),
+    specializations: doc.getArray<YNode>('specializations'),
   }
   const layoutMap = doc.getMap<Position>('layout')
   const physicalMap = doc.getMap<string | boolean>('physical')
@@ -452,7 +503,7 @@ export function createModelDoc(initial: McdEditorState, options: ModelDocOptions
       if (key.startsWith('type:') && typeof value === 'string') overrides[key.slice(5)] = value
       if (key.startsWith('identity:') && typeof value === 'boolean') identity[key.slice(9)] = value
     }
-    return parseMpdSettings({ dialect, overrides, identity }) ?? undefined
+    return parseMpdSettings({ dialect, overrides, identity, inheritance: physicalMap.get('inheritance') }) ?? undefined
   }
   function normalizedMcd() {
     const mcd = readMcd(roots), used = new Set<string>()
@@ -478,9 +529,11 @@ export function createModelDoc(initial: McdEditorState, options: ModelDocOptions
     reconcileList(roots.properties, state.mcd.properties, PROPERTY_SHAPE)
     reconcileList(roots.entities, state.mcd.entities, ENTITY_SHAPE)
     reconcileList(roots.associations, state.mcd.associations, ASSOCIATION_SHAPE)
+    reconcileList(roots.specializations, state.mcd.specializations ?? [], SPECIALIZATION_SHAPE)
     reconcileLayout(layoutMap, state.layout)
     if (state.mpd) {
       const values = new Map<string, string | boolean>([['dialect', state.mpd.dialect]])
+      if (state.mpd.inheritance) values.set('inheritance', state.mpd.inheritance)
       for (const [id, value] of Object.entries(state.mpd.overrides)) values.set('type:' + id, value)
       for (const [id, value] of Object.entries(state.mpd.identity ?? {})) values.set('identity:' + id, value)
       for (const key of physicalMap.keys()) if (!values.has(key)) physicalMap.delete(key)
@@ -489,7 +542,7 @@ export function createModelDoc(initial: McdEditorState, options: ModelDocOptions
   }
 
   const undoManager = new Y.UndoManager(
-    [roots.properties, roots.entities, roots.associations, layoutMap, physicalMap, placements],
+    [roots.properties, roots.entities, roots.associations, roots.specializations, layoutMap, physicalMap, placements],
     {
       trackedOrigins: new Set([LOCAL_ORIGIN]),
       captureTimeout: MERGE_WINDOW_MS,
@@ -510,7 +563,7 @@ export function createModelDoc(initial: McdEditorState, options: ModelDocOptions
 
   const listeners = new Set<() => void>()
 
-  for (const root of [roots.properties, roots.entities, roots.associations]) {
+  for (const root of [roots.properties, roots.entities, roots.associations, roots.specializations]) {
     root.observeDeep(() => {
       mcdDirty = true
       changed = true

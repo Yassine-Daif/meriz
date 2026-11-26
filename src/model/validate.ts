@@ -1,6 +1,6 @@
 import { t } from "../i18n/runtime"
 import type { Leg, Mcd } from './mcd'
-import { findProperty, resolveAttributes } from './queries'
+import { findProperty, resolveAttributes, specializationsOf } from './queries'
 
 /**
  * Un problème du modèle, selon les règles d'invariants.md.
@@ -68,6 +68,11 @@ export function validate(mcd: Mcd): ValidationProblem[] {
   for (const association of mcd.associations) {
     allIds.push(association.id, ...association.legs.map((l) => l.id))
   }
+  for (const specialization of specializationsOf(mcd)) {
+    allIds.push(specialization.id)
+  }
+  // Une fille hérite de l'identifiant de sa mère (règle 23).
+  const childIds = new Set(specializationsOf(mcd).flatMap((s) => s.childIds))
   for (const id of allIds) {
     if (seenIds.has(id)) {
       error(t("Identifiant technique utilisé plusieurs fois : « {0} ».", [id]))
@@ -143,9 +148,9 @@ export function validate(mcd: Mcd): ValidationProblem[] {
       seenEntityNames.add(key)
     }
 
-    if (entity.attributes.length === 0) {
+    if (entity.attributes.length === 0 && !childIds.has(entity.id)) {
       error(t("L'entité {0} n'a aucun attribut.", [displayName(entity.name)]), entity.id)
-    } else if (!entity.attributes.some((ref) => ref.isIdentifier)) {
+    } else if (!childIds.has(entity.id) && !entity.attributes.some((ref) => ref.isIdentifier)) {
       error(t("L'entité {0} n'a pas d'identifiant.", [displayName(entity.name)]), entity.id)
     }
   }
@@ -214,12 +219,15 @@ export function validate(mcd: Mcd): ValidationProblem[] {
     }
   }
 
+  validateSpecializations(mcd, error, warning)
+
   /* -------------------------- Avertissements -------------------------- */
 
-  // Entité isolée : reliée à aucune association.
-  const linkedEntityIds = new Set(
-    mcd.associations.flatMap((a) => a.legs.map((l) => l.entityId)),
-  )
+  // Entité isolée : reliée à aucune association ni spécialisation.
+  const linkedEntityIds = new Set([
+    ...mcd.associations.flatMap((a) => a.legs.map((l) => l.entityId)),
+    ...specializationsOf(mcd).flatMap((s) => [s.parentId, ...s.childIds]),
+  ])
   for (const entity of mcd.entities) {
     if (!linkedEntityIds.has(entity.id)) {
       warning(
@@ -301,6 +309,88 @@ export function validate(mcd: Mcd): ValidationProblem[] {
   }
 
   return problems
+}
+
+type Report = (message: string, elementId?: string) => void
+
+/** Règles 18 à 24 d'invariants.md : la spécialisation. */
+function validateSpecializations(mcd: Mcd, error: Report, warning: Report): void {
+  const entityName = (id: string) => displayName(mcd.entities.find((e) => e.id === id)?.name ?? id)
+  const entityIds = new Set(mcd.entities.map((e) => e.id))
+  const parentOf = new Map<string, string>()
+
+  for (const specialization of specializationsOf(mcd)) {
+    const id = specialization.id
+    if (!entityIds.has(specialization.parentId)) {
+      error(t("Une spécialisation a pour mère une entité inexistante."), id)
+      continue
+    }
+    const parent = entityName(specialization.parentId)
+
+    if (specialization.childIds.length === 0) {
+      error(t("La spécialisation de {0} n'a aucune fille.", [parent]), id)
+    }
+    const seen = new Set<string>()
+    for (const childId of specialization.childIds) {
+      if (!entityIds.has(childId)) {
+        error(t("Une fille de la spécialisation de {0} est une entité inexistante.", [parent]), id)
+        continue
+      }
+      if (childId === specialization.parentId) {
+        error(t("L'entité {0} ne peut pas être sa propre fille.", [parent]), id)
+        continue
+      }
+      if (seen.has(childId)) {
+        error(t("L'entité {0} est rattachée deux fois comme fille de {1}.", [entityName(childId), parent]), id)
+        continue
+      }
+      seen.add(childId)
+      const otherParent = parentOf.get(childId)
+      if (otherParent !== undefined) {
+        error(t("L'entité {0} est fille de deux spécialisations ({1} et {2}) : une fille n'a qu'une mère.", [entityName(childId), entityName(otherParent), parent]), id)
+        continue
+      }
+      parentOf.set(childId, specialization.parentId)
+    }
+
+    // Une seule fille : ni l'exclusion ni la totalité n'ont de sens.
+    if (seen.size === 1 && (specialization.disjunction === 'exclusive' || specialization.coverage === 'totale')) {
+      error(t("La spécialisation de {0} n'a qu'une fille : une contrainte d'exclusion ou de totalité demande au moins deux filles.", [parent]), id)
+    }
+  }
+
+  // Une fille hérite de l'identifiant de sa mère, elle n'en déclare pas.
+  for (const childId of parentOf.keys()) {
+    const child = mcd.entities.find((e) => e.id === childId)
+    if (child?.attributes.some((ref) => ref.isIdentifier)) {
+      error(t("L'entité {0} est une fille : elle hérite de l'identifiant de {1} et ne doit pas déclarer le sien.", [entityName(childId), entityName(parentOf.get(childId)!)]), childId)
+    }
+  }
+
+  // Cycle : une entité ne peut pas descendre d'elle-même.
+  const reported = new Set<string>()
+  for (const start of parentOf.keys()) {
+    const path = new Set<string>()
+    let current: string | undefined = start
+    while (current !== undefined && !path.has(current)) {
+      path.add(current)
+      current = parentOf.get(current)
+    }
+    if (current === start && !reported.has(start)) {
+      for (const id of path) reported.add(id)
+      error(t("La hiérarchie de spécialisation qui passe par {0} forme un cycle.", [entityName(start)]), start)
+    }
+  }
+
+  // Une association ordinaire entre une fille et sa mère double le lien « est un ».
+  for (const association of mcd.associations) {
+    const linked = new Set(association.legs.map((l) => l.entityId))
+    for (const [childId, parentId] of parentOf) {
+      if (linked.has(childId) && linked.has(parentId)) {
+        warning(t("L'association {0} relie {1} à sa mère {2} : la spécialisation exprime déjà ce lien.", [displayName(association.name), entityName(childId), entityName(parentId)]), association.id)
+      }
+    }
+  }
 }
 
 /** Porteur éventuel d'une propriété, pour rendre un problème cliquable. */

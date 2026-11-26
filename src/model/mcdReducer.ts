@@ -1,5 +1,5 @@
 import { parseSqlType, conceptualTypeFor } from './sqlTypes'
-import type { MpdSettings, SqlDialect } from './mpd'
+import type { InheritanceStrategy, MpdSettings, SqlDialect } from './mpd'
 import { DEFAULT_MPD_SETTINGS } from './mpd'
 import { t } from "../i18n/runtime"
 import type {
@@ -11,9 +11,12 @@ import type {
   Leg,
   Mcd,
   Property,
+  Specialization,
+  SpecializationCoverage,
+  SpecializationDisjunction,
 } from './mcd'
 import type { McdLayout, Position } from './layout'
-import { findPlacement, findProperty } from './queries'
+import { findEntity, findPlacement, findProperty, findSpecialization, specializationOfChild, specializationsOf } from './queries'
 import { newId } from '../lib/id'
 
 /**
@@ -67,6 +70,18 @@ export type McdAction =
   | { type: 'SET_ATTRIBUTE_IDENTIFIER'; entityId: string; propertyId: string; isIdentifier: boolean }
   | { type: 'SET_LEG_CARDINALITY'; legId: string; cardinality: Cardinality }
   | { type: 'SET_LEG_ROLE'; legId: string; role: string | undefined }
+  // Spécialisation : une mère, des filles, deux contraintes.
+  /*
+   * L'identifiant vient de l'appelant, qui peut ainsi sélectionner le
+   * symbole créé. Sans position au layout, le symbole se dessine sous sa
+   * mère et la suit, jusqu'à ce qu'on le déplace.
+   */
+  | { type: 'ADD_SPECIALIZATION'; id: string; parentId: string }
+  | { type: 'DELETE_SPECIALIZATION'; id: string }
+  | { type: 'ATTACH_SPECIALIZATION_CHILD'; id: string; entityId: string }
+  | { type: 'DETACH_SPECIALIZATION_CHILD'; id: string; entityId: string }
+  | { type: 'SET_SPECIALIZATION_CONSTRAINT'; id: string; coverage: SpecializationCoverage; disjunction: SpecializationDisjunction }
+  | { type: 'SET_INHERITANCE_STRATEGY'; strategy: InheritanceStrategy }
 
 /** Premier nom « base N » non encore utilisé. */
 function nextName(base: string, usedNames: string[]): string {
@@ -147,8 +162,73 @@ function withLeg(
   }
 }
 
+/** Remplace la liste des spécialisations, absente quand elle est vide. */
+function withSpecializations(mcd: Mcd, specializations: Specialization[]): Mcd {
+  const rest: Mcd = { properties: mcd.properties, entities: mcd.entities, associations: mcd.associations }
+  return specializations.length > 0 ? { ...rest, specializations } : rest
+}
+
+function updateSpecialization(
+  state: McdEditorState,
+  id: string,
+  update: (specialization: Specialization) => Specialization,
+): McdEditorState {
+  if (!findSpecialization(state.mcd, id)) return state
+  return {
+    ...state,
+    mcd: withSpecializations(
+      state.mcd,
+      specializationsOf(state.mcd).map((s) => (s.id === id ? update(s) : s)),
+    ),
+  }
+}
+
 function reduceModel(state: McdEditorState, action: McdAction): McdEditorState {
   switch (action.type) {
+    case 'SET_INHERITANCE_STRATEGY': return { ...state, mpd: { ...(state.mpd ?? DEFAULT_MPD_SETTINGS), inheritance: action.strategy } }
+    case 'ADD_SPECIALIZATION': {
+      if (!findEntity(state.mcd, action.parentId) || findSpecialization(state.mcd, action.id)) return state
+      // Contrainte par défaut : X, exclusive et partielle, la plus courante.
+      const specialization: Specialization = {
+        id: action.id,
+        parentId: action.parentId,
+        childIds: [],
+        coverage: 'partielle',
+        disjunction: 'exclusive',
+      }
+      return {
+        ...state,
+        mcd: withSpecializations(state.mcd, [...specializationsOf(state.mcd), specialization]),
+      }
+    }
+    case 'DELETE_SPECIALIZATION': {
+      if (!findSpecialization(state.mcd, action.id)) return state
+      const layout = { ...state.layout }
+      delete layout[action.id]
+      return {
+        ...state,
+        mcd: withSpecializations(state.mcd, specializationsOf(state.mcd).filter((s) => s.id !== action.id)),
+        layout,
+      }
+    }
+    case 'ATTACH_SPECIALIZATION_CHILD': {
+      // Refus silencieux : la mère elle-même, une entité inconnue, ou une
+      // entité déjà fille quelque part (pas d'héritage multiple).
+      const specialization = findSpecialization(state.mcd, action.id)
+      if (
+        !specialization ||
+        specialization.parentId === action.entityId ||
+        !findEntity(state.mcd, action.entityId) ||
+        specializationOfChild(state.mcd, action.entityId)
+      ) {
+        return state
+      }
+      return updateSpecialization(state, action.id, (s) => ({ ...s, childIds: [...s.childIds, action.entityId] }))
+    }
+    case 'DETACH_SPECIALIZATION_CHILD':
+      return updateSpecialization(state, action.id, (s) => ({ ...s, childIds: s.childIds.filter((id) => id !== action.entityId) }))
+    case 'SET_SPECIALIZATION_CONSTRAINT':
+      return updateSpecialization(state, action.id, (s) => ({ ...s, coverage: action.coverage, disjunction: action.disjunction }))
     case 'SET_DIALECT': return { ...state, mpd: { ...(state.mpd ?? DEFAULT_MPD_SETTINGS), dialect: action.dialect } }
     case 'SET_SQL_TYPE': {
       const settings = state.mpd ?? DEFAULT_MPD_SETTINGS
@@ -284,8 +364,16 @@ function reduceModel(state: McdEditorState, action: McdAction): McdEditorState {
           }
         }
       }
+      // Une spécialisation sans sa mère disparaît, une fille supprimée est détachée.
+      const specializations = specializationsOf(state.mcd)
+        .filter((s) => {
+          if (s.parentId !== action.id) return true
+          delete layout[s.id]
+          return false
+        })
+        .map((s) => (s.childIds.includes(action.id) ? { ...s, childIds: s.childIds.filter((id) => id !== action.id) } : s))
       return {
-        mcd: {
+        mcd: withSpecializations({
           ...state.mcd,
           entities: state.mcd.entities.filter((e) => e.id !== action.id),
           associations: state.mcd.associations.map((a) =>
@@ -293,7 +381,7 @@ function reduceModel(state: McdEditorState, action: McdAction): McdEditorState {
               ? { ...a, legs: a.legs.filter((l) => l.entityId !== action.id) }
               : a,
           ),
-        },
+        }, specializations),
         layout,
       }
     }
@@ -368,6 +456,7 @@ function reduceModel(state: McdEditorState, action: McdAction): McdEditorState {
       return {
         ...state,
         mcd: {
+          ...state.mcd,
           properties: state.mcd.properties.filter((p) => p.id !== action.propertyId),
           entities: state.mcd.entities.map((e) => ({ ...e, attributes: dropRef(e.attributes) })),
           associations: state.mcd.associations.map((a) => ({

@@ -3,11 +3,12 @@ import { useLanguage } from "../lib/useLanguage"
 import type { Dispatch, ReactNode } from 'react'
 import type { Mcd } from '../model/mcd'
 import type { McdAction } from '../model/mcdReducer'
-import { findAssociation, findEntity, findLeg } from '../model/queries'
+import { findAssociation, findEntity, findLeg, findSpecialization } from '../model/queries'
 import type { CanvasSelection } from '../canvas/selection'
 import { EntityForm } from './EntityForm'
 import { AssociationForm } from './AssociationForm'
 import { LegForm } from './LegForm'
+import { SpecializationForm } from './SpecializationForm'
 
 interface InspectorProps {
   mcd: Mcd
@@ -15,19 +16,21 @@ interface InspectorProps {
   dispatch: Dispatch<McdAction>
   /** Consultation seule : les champs s'affichent, désactivés. */
   readOnly?: boolean
+  /** Sélectionne un nœud du canvas, même tout juste créé (une spécialisation). */
+  onSelectNode?: (nodeId: string) => void
 }
 
 /**
  * Panneau d'inspection : édite l'élément sélectionné dans le canvas
  * quand la sélection compte exactement un élément.
  */
-export function Inspector({ mcd, selection, dispatch, readOnly = false }: InspectorProps) {
+export function Inspector({ mcd, selection, dispatch, readOnly = false, onSelectNode }: InspectorProps) {
   useLanguage()
   const selectedCount = selection.nodeIds.size + selection.edgeIds.size
 
   let content: ReactNode = (
     <p className="text-sm text-ink-soft">
-      {t("Sélectionnez une entité, une association ou une patte pour ")}{readOnly ? t("voir son détail") : t("l'éditer")}.
+      {t("Sélectionnez une entité, une association, une patte ou une spécialisation pour ")}{readOnly ? t("voir son détail") : t("l'éditer")}.
     </p>
   )
   if (selectedCount > 1) {
@@ -47,8 +50,11 @@ export function Inspector({ mcd, selection, dispatch, readOnly = false }: Inspec
     if (nodeId !== undefined) {
       const entity = findEntity(mcd, nodeId)
       const association = findAssociation(mcd, nodeId)
+      const specialization = findSpecialization(mcd, nodeId)
       if (entity) {
-        content = <EntityForm mcd={mcd} entity={entity} dispatch={dispatch} />
+        content = <EntityForm mcd={mcd} entity={entity} dispatch={dispatch} onSelectNode={onSelectNode} />
+      } else if (specialization) {
+        content = <SpecializationForm key={specialization.id} mcd={mcd} specialization={specialization} dispatch={dispatch} />
       } else if (association) {
         content = <AssociationForm mcd={mcd} association={association} dispatch={dispatch} />
       }

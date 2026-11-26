@@ -91,8 +91,4 @@ Vise le niveau WCAG 2.1 AA.
 
 Pour le README, les commentaires longs et toute doc destinée aux utilisateurs : français clair et direct. Pas de longs tirets, pas de points-virgules décoratifs, pas de formules creuses. Phrases courtes. Voix active.
 
-## Hors périmètre pour l'instant
-
-- Pas d'héritage ni de spécialisation Merise pour l'instant. Extension possible plus tard.
-
-Déjà livré, à ne plus traiter comme à venir : la génération MLD, MPD et SQL, et l'application native Tauri.
+Déjà livré, à ne plus traiter comme à venir : la génération MLD, MPD et SQL, l'application native Tauri, et l'héritage (spécialisation d'entités, voir `src/model/inheritance.ts` et les règles 18 à 24 d'`invariants.md`). Limite connue : la génération Laravel et Symfony produit les tables et les clés de l'héritage, pas de méthode de relation pour le lien « est un ».

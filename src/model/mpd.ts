@@ -20,11 +20,22 @@ export const SQL_DIALECTS: readonly { id: SqlDialect; label: string }[] = [
   { id: 'postgresql', get label() { return t("PostgreSQL") } },
 ]
 
+/**
+ * Passage d'une spécialisation au MLD, choisi pour tout le document :
+ * une table par sous-type (clé héritée de la mère), une table unique
+ * avec discriminant, ou les attributs de la mère poussés dans chaque fille.
+ */
+export const INHERITANCE_STRATEGIES = ['subtype-tables', 'single-table', 'push-down'] as const
+export type InheritanceStrategy = (typeof INHERITANCE_STRATEGIES)[number]
+export const DEFAULT_INHERITANCE_STRATEGY: InheritanceStrategy = 'subtype-tables'
+
 /** Réglages mémorisés : dialecte + surcharges par colonne (id stable). */
 export interface MpdSettings {
   dialect: SqlDialect
   overrides: Record<string, string>
   identity?: Record<string, boolean>
+  /** Absent : stratégie par défaut, la table par sous-type. */
+  inheritance?: InheritanceStrategy
 }
 
 export const DEFAULT_MPD_SETTINGS: MpdSettings = { dialect: 'mysql', overrides: {} }

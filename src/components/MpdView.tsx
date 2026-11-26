@@ -14,6 +14,7 @@ import { buildFkEdges, initialTableNodes } from '../canvas/mldToFlow'
 import { useTheme } from '../lib/useTheme'
 import { EmptyGeneration, ErrorsBanner } from './GenerationNotices'
 import { Button } from './ui/Button'
+import type { ReactNode } from 'react'
 
 const nodeTypes = { table: TableNode }
 
@@ -24,6 +25,8 @@ interface MpdViewProps {
   readOnly?: boolean
   onDialectChange: (dialect: SqlDialect) => void
   onOverrideChange: (columnId: string, value: string) => void
+  /** Choix de la stratégie d'héritage, présent seulement si le MCD en a besoin. */
+  inheritanceControl?: ReactNode
   /**
    * Comme la vue MCD, la vue reste montée quand elle est inactive,
    * simplement masquée : les positions du diagramme survivent.
@@ -44,6 +47,7 @@ export function MpdView({
   readOnly = false,
   onDialectChange,
   onOverrideChange,
+  inheritanceControl,
   isActive,
 }: MpdViewProps) {
   useLanguage()
@@ -99,6 +103,7 @@ export function MpdView({
             {mappingOpen ? '▸' : '◂'}
           </span>
           {t("Mappage des types")}</Button>
+        {inheritanceControl}
         <p className="text-xs text-ink-soft">
           {t("Types éditables colonne par colonne, choix mémorisés.")}</p>
       </div>

@@ -98,11 +98,43 @@ export interface Association {
 }
 
 /**
+ * Couverture d'une spécialisation : totale si toute occurrence de la
+ * mère est aussi une occurrence d'au moins une fille, partielle sinon.
+ */
+export type SpecializationCoverage = 'totale' | 'partielle'
+
+/**
+ * Disjonction d'une spécialisation : exclusive si une occurrence de la
+ * mère appartient à au plus une fille, recouvrement si elle peut
+ * appartenir à plusieurs.
+ */
+export type SpecializationDisjunction = 'exclusive' | 'recouvrement'
+
+/**
+ * Spécialisation (héritage) : une entité mère se spécialise en entités
+ * filles. Une fille hérite des attributs et de l'identifiant de sa mère,
+ * elle ne déclare pas d'identifiant propre. Les deux contraintes donnent
+ * les notations usuelles : XT (exclusive et totale, une partition),
+ * X (exclusive et partielle), T (recouvrement et totale), et aucune
+ * notation pour le recouvrement partiel.
+ */
+export interface Specialization {
+  id: string
+  parentId: string
+  childIds: string[]
+  coverage: SpecializationCoverage
+  disjunction: SpecializationDisjunction
+}
+
+/**
  * Racine du modèle : le dictionnaire central des propriétés (liste
  * maîtresse) puis les entités et associations qui les référencent.
+ * `specializations` est absent d'un modèle sans héritage, ce qui garde
+ * intacte la forme des fichiers écrits avant lui.
  */
 export interface Mcd {
   properties: Property[]
   entities: Entity[]
   associations: Association[]
+  specializations?: Specialization[]
 }

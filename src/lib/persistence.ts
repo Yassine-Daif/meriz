@@ -7,11 +7,13 @@ import type {
   Leg,
   Mcd,
   Property,
+  Specialization,
 } from '../model/mcd'
 import { ATTRIBUTE_TYPES } from '../model/mcd'
 import type { McdLayout, Position } from '../model/layout'
 import type { McdEditorState } from '../model/mcdReducer'
 import type { MpdSettings } from '../model/mpd'
+import { INHERITANCE_STRATEGIES } from '../model/mpd'
 
 /**
  * Format de fichier Meriz : le modèle et ses positions, plus un champ
@@ -23,15 +25,20 @@ import type { MpdSettings } from '../model/mpd'
  * `mpd` : la seule partie éditable du MPD (dialecte et surcharges de
  * types), la structure restant dérivée du MCD. Champ optionnel `name` :
  * le nom du document, conservé d'un export à une réimportation.
+ * Version 3 : la version 2 plus `mcd.specializations` (héritage). Elle
+ * n'est écrite que pour un modèle qui contient une spécialisation : un
+ * modèle sans héritage reste en version 2, donc lisible par les versions
+ * de Meriz d'avant l'héritage.
  * Version 1 (attributs définis en ligne) : encore ouvrable, migrée
  * automatiquement à la lecture.
  */
 export const MERIZ_FORMAT = 'meriz-mcd'
-export const MERIZ_VERSION = 2
+export const MERIZ_VERSION = 3
+const MERIZ_VERSION_WITHOUT_INHERITANCE = 2
 
 export interface MerizFile {
   format: typeof MERIZ_FORMAT
-  version: typeof MERIZ_VERSION
+  version: typeof MERIZ_VERSION | typeof MERIZ_VERSION_WITHOUT_INHERITANCE
   name?: string
   mcd: Mcd
   layout: McdLayout
@@ -54,7 +61,7 @@ export function serializeModel(
 ): string {
   const file: MerizFile = {
     format: MERIZ_FORMAT,
-    version: MERIZ_VERSION,
+    version: state.mcd.specializations?.length ? MERIZ_VERSION : MERIZ_VERSION_WITHOUT_INHERITANCE,
     name,
     mcd: state.mcd,
     layout: state.layout,
@@ -103,7 +110,8 @@ export function parseMpdSettings(raw: unknown): MpdSettings | null {
   }
   const identity: Record<string, boolean> = {}
   if (isRecord(raw.identity)) for (const [key, value] of Object.entries(raw.identity)) if (typeof value === 'boolean') identity[key] = value
-  return { dialect: raw.dialect, overrides, ...(Object.keys(identity).length ? { identity } : {}) }
+  const inheritance = INHERITANCE_STRATEGIES.find((strategy) => strategy === raw.inheritance)
+  return { dialect: raw.dialect, overrides, ...(Object.keys(identity).length ? { identity } : {}), ...(inheritance ? { inheritance } : {}) }
 }
 
 function isAttributeType(value: unknown): boolean {
@@ -169,6 +177,18 @@ function isAssociation(value: unknown): value is Association {
     value.attributes.every(isPropertyRef) &&
     Array.isArray(value.legs) &&
     value.legs.every(isLeg)
+  )
+}
+
+function isSpecialization(value: unknown): value is Specialization {
+  return (
+    isRecord(value) &&
+    typeof value.id === 'string' &&
+    typeof value.parentId === 'string' &&
+    Array.isArray(value.childIds) &&
+    value.childIds.every((id) => typeof id === 'string') &&
+    (value.coverage === 'totale' || value.coverage === 'partielle') &&
+    (value.disjunction === 'exclusive' || value.disjunction === 'recouvrement')
   )
 }
 
@@ -339,10 +359,10 @@ export function parseModelFile(text: string): ParseResult {
     }
   }
 
-  if (raw.version !== MERIZ_VERSION) {
+  if (raw.version !== MERIZ_VERSION && raw.version !== MERIZ_VERSION_WITHOUT_INHERITANCE) {
     return {
       ok: false,
-      error: t("Version de fichier non prise en charge (attendu : {0} ou 1).", [MERIZ_VERSION]),
+      error: t("Version de fichier non prise en charge (attendu : 1, 2 ou 3)."),
     }
   }
 
@@ -377,9 +397,26 @@ export function parseModelFile(text: string): ParseResult {
     associations.push(value)
   }
 
+  // Les spécialisations n'existent qu'à partir de la version 3.
+  const specializations: Specialization[] = []
+  if (raw.version === MERIZ_VERSION) {
+    if (!Array.isArray(rawMcd.specializations)) {
+      return { ok: false, error: t("Les spécialisations du fichier sont manquantes ou mal formées.") }
+    }
+    for (const value of rawMcd.specializations) {
+      if (!isSpecialization(value)) {
+        return { ok: false, error: t("Le fichier contient une spécialisation mal formée.") }
+      }
+      specializations.push({ id: value.id, parentId: value.parentId, childIds: [...value.childIds], coverage: value.coverage, disjunction: value.disjunction })
+    }
+  }
+
   return {
     ok: true,
-    state: { mcd: { properties, entities, associations }, layout: raw.layout },
+    state: {
+      mcd: { properties, entities, associations, ...(specializations.length > 0 ? { specializations } : {}) },
+      layout: raw.layout,
+    },
     mpdSettings: parseMpdSettings(raw.mpd),
     name: parseName(raw.name),
   }

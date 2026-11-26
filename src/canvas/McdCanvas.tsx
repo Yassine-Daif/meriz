@@ -24,11 +24,13 @@ import type {
 } from '@xyflow/react'
 import { anchorBox, pickAnchors } from './anchors'
 import { mcdToFlow } from './mcdToFlow'
-import type { LegFlowEdge, McdFlowNode } from './mcdToFlow'
+import type { LegFlowEdge, McdFlowEdge, McdFlowNode } from './mcdToFlow'
 import { EntityNode } from './EntityNode'
 import { ARIA_LABELS } from './ariaLabels'
 import { AssociationNode } from './AssociationNode'
 import { LegEdge } from './LegEdge'
+import { SpecializationNode } from './SpecializationNode'
+import { InheritanceArrowDefs, InheritanceEdge } from './InheritanceEdge'
 import type { McdAction, McdEditorState } from '../model/mcdReducer'
 import { canCreateLeg } from '../model/queries'
 import type { CanvasSelection } from './selection'
@@ -49,8 +51,8 @@ import type { CollabInk } from '../model/collabProvider'
 import type { InkPoint } from '../model/inkTrace'
 
 // Déclarés hors composant pour garder des références stables.
-const nodeTypes = { entity: EntityNode, association: AssociationNode }
-const edgeTypes = { leg: LegEdge }
+const nodeTypes = { entity: EntityNode, association: AssociationNode, specialization: SpecializationNode }
+const edgeTypes = { leg: LegEdge, inheritance: InheritanceEdge }
 
 interface McdCanvasProps {
   state: McdEditorState
@@ -126,7 +128,7 @@ export function McdCanvas({
   const canvasOthers = useMemo(() => (others ?? []).filter((other) => !other.view || other.view === 'mcd'), [others])
   const selectionBoxReporter = useRef(onSelectionBox)
   selectionBoxReporter.current = onSelectionBox
-  const store = useStoreApi<McdFlowNode, LegFlowEdge>()
+  const store = useStoreApi<McdFlowNode, McdFlowEdge>()
   const annotationTool = placing || ink?.active === true
   useEffect(() => {
     store.setState({ userSelectionActive: false, userSelectionRect: null, nodesSelectionActive: false })
@@ -289,7 +291,7 @@ export function McdCanvas({
     }
   }, [screenToFlowPosition])
   const [nodes, setNodes] = useState<McdFlowNode[]>([])
-  const [edges, setEdges] = useState<LegFlowEdge[]>([])
+  const [edges, setEdges] = useState<McdFlowEdge[]>([])
 
   /*
    * Resynchronise la vue depuis le modèle. Un nœud en cours de glisser
@@ -421,7 +423,7 @@ export function McdCanvas({
   )
 
   const onEdgesChange = useCallback(
-    (changes: EdgeChange<LegFlowEdge>[]) => {
+    (changes: EdgeChange<McdFlowEdge>[]) => {
       setEdges((current) => applyEdgeChanges(changes, current))
       for (const change of changes) {
         if (change.type === 'select') {
@@ -446,7 +448,7 @@ export function McdCanvas({
    * l'autre, mais c'est la règle du modèle qui le prouve, et c'est elle qui
    * est couverte par un test.
    */
-  const isValidConnection = useCallback<IsValidConnection<LegFlowEdge>>(
+  const isValidConnection = useCallback<IsValidConnection<McdFlowEdge>>(
     (connection) => canCreateLeg(state.mcd, connection.source, connection.target),
     [state.mcd],
   )
@@ -482,7 +484,9 @@ export function McdCanvas({
         dispatch(
           node.type === 'entity'
             ? { type: 'DELETE_ENTITY', id: node.id }
-            : { type: 'DELETE_ASSOCIATION', id: node.id },
+            : node.type === 'specialization'
+              ? { type: 'DELETE_SPECIALIZATION', id: node.id }
+              : { type: 'DELETE_ASSOCIATION', id: node.id },
         )
       }
       // React Flow n'émet pas de désélection pour un nœud supprimé :
@@ -508,7 +512,7 @@ export function McdCanvas({
   } | null>(null)
 
   const onBeforeDelete = useCallback(
-    ({ nodes, edges }: { nodes: McdFlowNode[]; edges: LegFlowEdge[] }) => {
+    ({ nodes, edges }: { nodes: McdFlowNode[]; edges: McdFlowEdge[] }) => {
       const count = nodes.length + edges.length
       if (count <= 2) {
         return Promise.resolve(true)
@@ -529,8 +533,9 @@ export function McdCanvas({
   )
 
   const onEdgesDelete = useCallback(
-    (deleted: LegFlowEdge[]) => {
-      for (const edge of deleted) {
+    (deleted: McdFlowEdge[]) => {
+      // Seules les pattes se suppriment : un trait de spécialisation suit son symbole.
+      for (const edge of deleted.filter((candidate): candidate is LegFlowEdge => candidate.type === 'leg')) {
         dispatch({ type: 'DELETE_LEG', id: edge.id })
       }
       onSelectionChange((previous) => {
@@ -548,7 +553,8 @@ export function McdCanvas({
     <section ref={paneRef} aria-label={t("Zone de dessin du MCD")} className="relative min-h-0 min-w-0 flex-1 bg-canvas">
       <McdDispatchContext.Provider value={dispatch}>
       <RemoteSelectionContext.Provider value={canvasOthers}>
-      <ReactFlow<McdFlowNode, LegFlowEdge>
+      <InheritanceArrowDefs />
+      <ReactFlow<McdFlowNode, McdFlowEdge>
         nodes={nodes}
         edges={anchoredEdges}
         nodeTypes={nodeTypes}

@@ -6,6 +6,7 @@ import type {
   Leg,
   Mcd,
   Property,
+  Specialization,
 } from './mcd'
 
 /** Lectures pures du modèle, partagées par l'interface et la validation. */
@@ -103,6 +104,31 @@ export function findPlacement(mcd: Mcd, propertyId: string): Placement | undefin
     }
   }
   return undefined
+}
+
+/** Les spécialisations du modèle, liste vide pour un modèle sans héritage. */
+export function specializationsOf(mcd: Mcd): Specialization[] {
+  return mcd.specializations ?? []
+}
+
+export function findSpecialization(mcd: Mcd, id: string): Specialization | undefined {
+  return specializationsOf(mcd).find((specialization) => specialization.id === id)
+}
+
+/** La spécialisation dont l'entité est fille, si elle l'est. */
+export function specializationOfChild(mcd: Mcd, entityId: string): Specialization | undefined {
+  return specializationsOf(mcd).find((specialization) => specialization.childIds.includes(entityId))
+}
+
+/**
+ * Notation Merise de la contrainte : XT pour une partition, X pour
+ * l'exclusion seule, T pour la totalité seule, rien pour le
+ * recouvrement partiel.
+ */
+export function constraintLabel(specialization: Specialization): '' | 'X' | 'T' | 'XT' {
+  const exclusive = specialization.disjunction === 'exclusive'
+  const total = specialization.coverage === 'totale'
+  return exclusive && total ? 'XT' : exclusive ? 'X' : total ? 'T' : ''
 }
 
 /** Propriétés du dictionnaire qui ne sont placées nulle part. */

@@ -24,6 +24,7 @@ const SECTIONS: readonly { id: string; title: string }[] = [
   { id: 'sql', get title() { return t("8. Le SQL et les bases de données") } },
   { id: 'code', get title() { return t("9. Du MCD au code de ton framework") } },
   { id: 'pratique', get title() { return t("10. Prendre en main Meriz, pas à pas") } },
+  { id: 'heritage', get title() { return t("11. Héritage et spécialisation") } },
 ]
 
 /** Mini carte d'entité, dans le style réel du canvas. */
@@ -121,6 +122,7 @@ function getGlossary() { return [
   [t("DDL et DML"), t("Les deux familles SQL : définir la structure (CREATE, ALTER, DROP) et manipuler les données (SELECT, INSERT, UPDATE, DELETE).")],
   ['Framework', t("Un cadre de travail tout prêt pour construire une application, comme Laravel ou Symfony en PHP.")],
   ['Migration', t("Un fichier du projet qui crée ou modifie les tables. Une commande le joue, et la base suit.")],
+  [t("Spécialisation"), t("Le lien « est un » entre une entité mère et ses entités filles, qui héritent de ses attributs et de son identifiant.")],
   [t("Modèle, ou entité"), t("La classe qui représente une table dans le code et porte ses liens. On dit modèle chez Laravel, entité chez Symfony.")],
 ] }
 
@@ -399,6 +401,28 @@ INNER JOIN Client ON Commande.numeroClient = Client.numeroClient;`)}
               <li>
                 {t("Vue Code : choisis Laravel ou Symfony, et copie les fichiers dans ton projet.")}</li>
             </ol>
+            <TryButton onSelectView={onSelectView} />
+          </Section>
+
+          <Section id="heritage" title={t("11. Héritage et spécialisation")}>
+            <p>
+              {t("Un étudiant et un enseignant sont tous deux des personnes. Ils partagent un nom et un prénom, mais chacun a aussi ses propres informations. Plutôt que de répéter le nom dans deux entités, on crée une entité mère, Personne, qui se spécialise en deux entités filles, Etudiant et Enseignant.")}</p>
+            <p>
+              {t("Une fille hérite des attributs et de l'identifiant de sa mère. Elle ne porte que ce qui lui est propre, comme le numéro d'étudiant ou le grade. Elle ne déclare donc pas d'identifiant à elle.")}</p>
+            <p>{t("Deux questions fixent la contrainte, écrite dans le symbole :")}</p>
+            <ul className="list-inside list-disc">
+              <li><Translated source="{0} : une personne peut-elle être à la fois étudiante et enseignante ? Si non, la spécialisation est exclusive, notée X." values={[<strong key="slot-0">{t("Disjonction")}</strong>]} /></li>
+              <li><Translated source="{0} : toute personne est-elle forcément l'une des filles ? Si oui, la couverture est totale, notée T." values={[<strong key="slot-0">{t("Couverture")}</strong>]} /></li>
+              <li>{t("Les deux à la fois donnent XT, une partition. Ni l'une ni l'autre : aucune lettre.")}</li>
+            </ul>
+            <p>{t("Au passage au MLD, trois choix existent. Tu le fais dans la vue MLD ou MPD, comme le dialecte SQL.")}</p>
+            <ul className="list-inside list-disc">
+              <li><Translated source="{0} : chaque fille garde sa table, et sa clé primaire est aussi une clé étrangère vers la mère. Le choix le plus fidèle au MCD." values={[<strong key="slot-0">{t("Une table par fille")}</strong>]} /></li>
+              <li><Translated source="{0} : tout tient dans la table de la mère. Les colonnes des filles deviennent facultatives, et un discriminant dit de quelle fille est la ligne. Simple à interroger, mais beaucoup de cases vides." values={[<strong key="slot-0">{t("Une table unique")}</strong>]} /></li>
+              <li><Translated source="{0} : la mère disparaît, chaque fille reçoit ses attributs. Valable surtout quand la couverture est totale, sinon une personne qui n'est d'aucune fille n'a plus de place." values={[<strong key="slot-0">{t("La poussée vers les filles")}</strong>]} /></li>
+            </ul>
+            <p>
+              {t("Dans Meriz : sélectionne l'entité mère, puis « Spécialiser cette entité ». Rattache les filles et choisis la contrainte dans le panneau de droite.")}</p>
             <TryButton onSelectView={onSelectView} />
           </Section>
 

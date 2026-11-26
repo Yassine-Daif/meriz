@@ -10,10 +10,16 @@ import { copyText } from '../lib/clipboard'
 import { relationalLine } from '../model/mld'
 import { EmptyGeneration, ErrorsBanner } from './GenerationNotices'
 import { Button } from './ui/Button'
+import { Notice } from './ui/Notice'
+import type { ReactNode } from 'react'
 
 interface MldViewProps {
   tables: MldTable[]
   hasErrors: boolean
+  /** Choix de la stratégie d'héritage, présent seulement si le MCD en a besoin. */
+  inheritanceControl?: ReactNode
+  /** Ce que la stratégie choisie transforme, à lire avec les tables. */
+  inheritanceNotices?: string[]
 }
 
 /**
@@ -29,7 +35,7 @@ function mldrHeader(date: Date): string {
  * nomme MLDR). Types conceptuels : le passage aux types SQL est
  * affiché au MPD.
  */
-export function MldView({ tables, hasErrors }: MldViewProps) {
+export function MldView({ tables, hasErrors, inheritanceControl, inheritanceNotices = [] }: MldViewProps) {
   useLanguage()
   const { physicalType } = useSqlTypes()
   const setCopyStatus = useToast()
@@ -46,7 +52,7 @@ export function MldView({ tables, hasErrors }: MldViewProps) {
 
   return (
     <section aria-label={t("Vue MLD")} className="flex min-h-0 flex-1 flex-col">
-      <div className="flex items-center gap-3 border-b border-line bg-surface px-4 py-2">
+      <div className="flex flex-wrap items-center gap-3 border-b border-line bg-surface px-4 py-2">
         <Button
           size="sm"
           onClick={() => void handleCopy()}
@@ -54,9 +60,17 @@ export function MldView({ tables, hasErrors }: MldViewProps) {
           {t("Copier la notation")}</Button>
         <p className="text-xs text-ink-soft">
           {counted(tables.length, 'table dérivée du MCD', 'tables dérivées du MCD')}</p>
+        {inheritanceControl}
       </div>
       <div className="min-h-0 flex-1 overflow-auto p-4">
         {hasErrors && <ErrorsBanner />}
+        {inheritanceNotices.length > 0 && (
+          <Notice tone="info" announce={false} className="mb-4">
+            <ul className="flex flex-col gap-1">
+              {inheritanceNotices.map((notice) => <li key={notice}>{notice}</li>)}
+            </ul>
+          </Notice>
+        )}
         <div className="flex flex-wrap items-start gap-4 pb-6">
           {tables.map((table) => (
             <div key={table.id} className="min-w-56 rounded-card border border-line-strong bg-surface shadow-soft">

@@ -283,3 +283,64 @@ export const entiteSansIdentifiant = {
     },
   ],
 } satisfies Mcd
+
+/**
+ * Spécialisation : Personne se spécialise en Etudiant et Enseignant,
+ * exclusive et totale (XT). Etudiant (1,1) suivre Formation (0,n) : une
+ * patte vers une fille. Personne (1,1) habiter Ville (0,n), lue depuis
+ * Personne : une personne habite exactement une ville, donc la clé va
+ * chez Personne. Les filles ne déclarent pas d'identifiant.
+ */
+export const personneEtudiantEnseignant = {
+  properties: [
+    { id: 'prop-num-personne', name: 'numeroPersonne', type: 'entier' },
+    { id: 'prop-nom', name: 'nom', type: 'texte' },
+    { id: 'prop-num-etudiant', name: 'numeroEtudiant', type: 'texte', size: 12 },
+    { id: 'prop-grade', name: 'grade', type: 'texte' },
+    { id: 'prop-code-formation', name: 'codeFormation', type: 'texte', size: 10 },
+    { id: 'prop-code-ville', name: 'codeVille', type: 'entier' },
+  ],
+  entities: [
+    {
+      id: 'ent-personne',
+      name: 'Personne',
+      attributes: [
+        { propertyId: 'prop-num-personne', isIdentifier: true },
+        { propertyId: 'prop-nom', isIdentifier: false },
+      ],
+    },
+    { id: 'ent-etudiant', name: 'Etudiant', attributes: [{ propertyId: 'prop-num-etudiant', isIdentifier: false }] },
+    { id: 'ent-enseignant', name: 'Enseignant', attributes: [{ propertyId: 'prop-grade', isIdentifier: false }] },
+    { id: 'ent-formation', name: 'Formation', attributes: [{ propertyId: 'prop-code-formation', isIdentifier: true }] },
+    { id: 'ent-ville', name: 'Ville', attributes: [{ propertyId: 'prop-code-ville', isIdentifier: true }] },
+  ],
+  associations: [
+    {
+      id: 'asso-suivre',
+      name: 'suivre',
+      attributes: [],
+      legs: [
+        { id: 'leg-suivre-etudiant', entityId: 'ent-etudiant', cardinality: { min: 1, max: 1 } },
+        { id: 'leg-suivre-formation', entityId: 'ent-formation', cardinality: { min: 0, max: 'n' } },
+      ],
+    },
+    {
+      id: 'asso-habiter',
+      name: 'habiter',
+      attributes: [],
+      legs: [
+        { id: 'leg-habiter-personne', entityId: 'ent-personne', cardinality: { min: 1, max: 1 } },
+        { id: 'leg-habiter-ville', entityId: 'ent-ville', cardinality: { min: 0, max: 'n' } },
+      ],
+    },
+  ],
+  specializations: [
+    {
+      id: 'spec-personne',
+      parentId: 'ent-personne',
+      childIds: ['ent-etudiant', 'ent-enseignant'],
+      coverage: 'totale',
+      disjunction: 'exclusive',
+    },
+  ],
+} satisfies Mcd

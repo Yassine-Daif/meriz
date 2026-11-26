@@ -4,7 +4,7 @@ import { mcdReducer } from './mcdReducer'
 import type { McdAction, McdEditorState } from './mcdReducer'
 import { createModelDoc } from './modelDoc'
 import { parseModelFile, serializeModel } from '../lib/persistence'
-import { clientCommande, inscription, tutorat, vols } from './testFixtures'
+import { clientCommande, inscription, personneEtudiantEnseignant, tutorat, vols } from './testFixtures'
 import { exampleLayout } from './example'
 import { findPlacement, unplacedProperties } from './queries'
 
@@ -73,6 +73,10 @@ function expectSameAsReducer(initial: McdEditorState, steps: readonly Step[]): v
 const firstEntity = (state: McdEditorState) => state.mcd.entities[0]!
 const firstAssociation = (state: McdEditorState) => state.mcd.associations[0]!
 const firstLeg = (state: McdEditorState) => firstAssociation(state).legs[0]!
+/** Une entité libre à rattacher : la dernière, ou la seule sur un modèle à une entité. */
+const secondEntity = (state: McdEditorState) => state.mcd.entities[state.mcd.entities.length - 1]!
+const addSpecialization: Step = (state) => ({ type: 'ADD_SPECIALIZATION', id: 'spec-neuve', parentId: firstEntity(state).id })
+const attachSecond: Step = (state) => ({ type: 'ATTACH_SPECIALIZATION_CHILD', id: 'spec-neuve', entityId: secondEntity(state).id })
 
 /** Un pas par action du modèle, chacun visant quelque chose qui existe. */
 const SCENARIOS: Record<string, Step[]> = {
@@ -179,6 +183,19 @@ const SCENARIOS: Record<string, Step[]> = {
     (state) => ({ type: 'SET_LEG_ROLE', legId: firstLeg(state).id, role: 'acheteur' }),
     (state) => ({ type: 'SET_LEG_ROLE', legId: firstLeg(state).id, role: undefined }),
   ],
+  ADD_SPECIALIZATION: [addSpecialization],
+  ATTACH_SPECIALIZATION_CHILD: [addSpecialization, attachSecond],
+  DETACH_SPECIALIZATION_CHILD: [
+    addSpecialization,
+    attachSecond,
+    (state) => ({ type: 'DETACH_SPECIALIZATION_CHILD', id: 'spec-neuve', entityId: secondEntity(state).id }),
+  ],
+  SET_SPECIALIZATION_CONSTRAINT: [
+    addSpecialization,
+    () => ({ type: 'SET_SPECIALIZATION_CONSTRAINT', id: 'spec-neuve', coverage: 'totale', disjunction: 'recouvrement' }),
+  ],
+  DELETE_SPECIALIZATION: [addSpecialization, attachSecond, () => ({ type: 'DELETE_SPECIALIZATION', id: 'spec-neuve' })],
+  SET_INHERITANCE_STRATEGY: [() => ({ type: 'SET_INHERITANCE_STRATEGY', strategy: 'push-down' })],
 }
 
 const FIXTURES: Record<string, McdEditorState> = {
@@ -186,6 +203,7 @@ const FIXTURES: Record<string, McdEditorState> = {
   inscription: stateOf(inscription),
   tutorat: stateOf(tutorat),
   vols: stateOf(vols),
+  héritage: stateOf(personneEtudiantEnseignant),
 }
 
 describe('document Yjs, chaque action rend ce que rend le réducteur', () => {

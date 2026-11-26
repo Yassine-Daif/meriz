@@ -1,5 +1,7 @@
-import type { AttributeType, Association, Mcd } from './mcd'
+import type { AttributeType, Association, Mcd, Specialization } from './mcd'
+import type { InheritanceStrategy } from './mpd'
 import { resolveAttributes } from './queries'
+import { buildHierarchy, pushDownMcd, singleTableMcd } from './inheritance'
 
 /**
  * MLD : modèle logique de données, dérivé du MCD par les règles de
@@ -45,7 +47,7 @@ export function relationalLine(table: MldTable): string {
 }
 
 /** Premier nom libre : « base », puis « base2 », « base3»… */
-function uniqueName(base: string, used: Set<string>): string {
+export function uniqueName(base: string, used: Set<string>): string {
   let candidate = base
   let n = 2
   while (used.has(candidate.toLowerCase())) {
@@ -68,10 +70,42 @@ function uniqueName(base: string, used: Set<string>): string {
  *    de jonction : clé primaire composée des clés des entités reliées,
  *    plus les attributs portés. En réflexif, le rôle préfixe la colonne.
  *
+ * 4. Spécialisation, selon la stratégie du document (inheritance.ts) :
+ *    - table par sous-type : chaque fille garde sa table, et sa clé
+ *      primaire est la clé de sa mère, qui est aussi une clé étrangère ;
+ *    - table unique : les filles se fondent dans la table de la mère
+ *      racine, avec un discriminant ;
+ *    - poussée vers les filles : la mère n'a plus de table, chaque fille
+ *      reçoit ses attributs, et ses associations sont dupliquées.
+ *
  * À appeler sur un modèle valide (validate.ts) : les pattes vers des
- * entités inexistantes sont ignorées silencieusement ici.
+ * entités inexistantes sont ignorées silencieusement ici, comme les
+ * spécialisations incohérentes.
  */
-export function mcdToMld(mcd: Mcd): MldTable[] {
+export function mcdToMld(mcd: Mcd, strategy: InheritanceStrategy = 'subtype-tables'): MldTable[] {
+  const hierarchy = buildHierarchy(mcd)
+  if (hierarchy.ordered.length === 0) {
+    return deriveTables(mcd, [])
+  }
+  switch (strategy) {
+    case 'subtype-tables':
+      return deriveTables(mcd, hierarchy.ordered)
+    case 'single-table': {
+      const rewrite = singleTableMcd(mcd, hierarchy)
+      const tables = deriveTables(rewrite.mcd, [])
+      rewrite.finish(tables)
+      return tables
+    }
+    case 'push-down':
+      return deriveTables(pushDownMcd(mcd, hierarchy), [])
+  }
+}
+
+/**
+ * Règles 1 à 3, plus la clé héritée de la table par sous-type pour les
+ * spécialisations listées (mères d'abord).
+ */
+function deriveTables(mcd: Mcd, inheritance: Specialization[]): MldTable[] {
   // Tables d'entités, et index de leurs clés primaires.
   const tables = new Map<string, MldTable>()
   const primaryKeys = new Map<string, MldColumn[]>()
@@ -92,6 +126,37 @@ export function mcdToMld(mcd: Mcd): MldTable[] {
       entity.id,
       columns.filter((c) => c.isPrimaryKey),
     )
+  }
+
+  // Règle 4, table par sous-type : la fille prend pour clé primaire la
+  // clé de sa mère, qui est aussi une clé étrangère vers elle. Les mères
+  // passent d'abord, donc une petite-fille hérite d'une clé déjà posée.
+  for (const specialization of inheritance) {
+    const parent = tables.get(specialization.parentId)
+    const parentPk = primaryKeys.get(specialization.parentId) ?? []
+    if (!parent) continue
+    for (const childId of specialization.childIds) {
+      const child = tables.get(childId)
+      if (!child) continue
+      for (const column of child.columns) column.isPrimaryKey = false
+      const used = new Set(child.columns.map((c) => c.name.toLowerCase()))
+      const inherited: MldColumn[] = parentPk.map((pk) => ({
+        id: `${specialization.id}:${childId}:${pk.id}`,
+        name: uniqueName(pk.name, used),
+        type: pk.type,
+        size: pk.size,
+        isPrimaryKey: true,
+        nullable: false,
+        references: {
+          tableId: parent.id,
+          tableName: parent.name,
+          columnName: pk.name,
+          group: `${specialization.id}:${childId}`,
+        },
+      }))
+      child.columns.unshift(...inherited)
+      primaryKeys.set(childId, inherited)
+    }
   }
 
   const junctionTables: MldTable[] = []

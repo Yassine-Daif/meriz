@@ -4,7 +4,7 @@ Règles qu'un MCD doit respecter pour être valide. Cette liste sert de spécifi
 
 ## Identifiants techniques
 
-1. Tous les `id` du modèle (propriétés, entités, associations, pattes) sont uniques dans le modèle entier.
+1. Tous les `id` du modèle (propriétés, entités, associations, pattes, spécialisations) sont uniques dans le modèle entier.
 
 ## Dictionnaire des propriétés
 
@@ -21,8 +21,8 @@ Règles qu'un MCD doit respecter pour être valide. Cette liste sert de spécifi
 
 7. Chaque entité a un nom non vide.
 8. Deux entités distinctes n'ont pas le même nom.
-9. Chaque entité a au moins un attribut (une référence).
-10. Chaque entité a au moins une référence marquée `isIdentifier` (identifiant simple ou composé).
+9. Chaque entité a au moins un attribut (une référence). Une entité fille en est dispensée : elle hérite des attributs de sa mère.
+10. Chaque entité a au moins une référence marquée `isIdentifier` (identifiant simple ou composé). Une entité fille en est dispensée : voir la règle 23.
 
 ## Associations
 
@@ -39,3 +39,17 @@ Règles qu'un MCD doit respecter pour être valide. Cette liste sert de spécifi
 ## Cardinalités
 
 17. Les cardinalités valides sont exactement (0,1), (1,1), (0,n), (1,n). Le type `Cardinality` le garantit à la compilation, et `persistence.ts` le revérifie à l'ouverture d'un fichier.
+
+## Spécialisations
+
+Une spécialisation relie une entité mère à ses entités filles. Elle porte deux contraintes : la couverture (totale ou partielle) et la disjonction (exclusive ou avec recouvrement). Notations : XT pour exclusive et totale, X pour exclusive et partielle, T pour recouvrement et totale, aucune pour recouvrement et partielle.
+
+18. La mère et chaque fille référencent l'`id` d'une entité existante.
+19. Une spécialisation a au moins une fille.
+20. Une fille n'est pas sa propre mère et figure une seule fois dans sa spécialisation.
+21. Une entité est fille d'au plus une spécialisation : pas d'héritage multiple. Une fille peut en revanche être mère d'une autre spécialisation.
+22. La hiérarchie ne forme aucun cycle : une entité ne descend pas d'elle-même.
+23. Une fille ne déclare aucun identifiant : elle hérite de celui de sa mère.
+24. Une spécialisation à une seule fille ne porte ni exclusion ni totalité : ces contraintes demandent au moins deux filles.
+
+Avertissement, sans blocage : une association ordinaire qui relie une fille à sa mère double le lien « est un » déjà porté par la spécialisation.
