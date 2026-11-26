@@ -6,6 +6,7 @@ import type { Association, Mcd } from '../model/mcd'
 import type { McdAction } from '../model/mcdReducer'
 import { resolveAttributes, unplacedProperties } from '../model/queries'
 import { AttributesEditor } from './AttributesEditor'
+import { CifEditor } from './CifEditor'
 import { LegConnector } from './LegConnector'
 
 interface AssociationFormProps {
@@ -15,7 +16,8 @@ interface AssociationFormProps {
 }
 
 /**
- * Formulaire d'édition d'une association : nom et attributs portés.
+ * Formulaire d'édition d'une association : nom, pattes, attributs portés,
+ * et CIF dès trois pattes.
  * L'option identifiant n'est jamais proposée ici (invariant du modèle).
  */
 export function AssociationForm({ mcd, association, dispatch }: AssociationFormProps) {
@@ -57,6 +59,10 @@ export function AssociationForm({ mcd, association, dispatch }: AssociationFormP
           dispatch({ type: 'REMOVE_ATTRIBUTE', ownerId: association.id, propertyId })
         }
       />
+      {/* Une CIF déjà posée reste visible sous trois pattes, pour pouvoir la retirer. */}
+      {(association.legs.length >= 3 || (association.cifs?.length ?? 0) > 0) && (
+        <CifEditor key={`cif-${association.id}`} mcd={mcd} association={association} dispatch={dispatch} />
+      )}
     </form>
   )
 }

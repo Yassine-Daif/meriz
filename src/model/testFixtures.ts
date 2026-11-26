@@ -250,6 +250,21 @@ export const livraisonTernaire = {
 } satisfies Mcd
 
 /**
+ * La même livraison, avec une CIF : un produit est livré dans un magasin
+ * par un seul fournisseur, {Produit, Magasin} → Fournisseur. La clé de
+ * la jonction se réduit à (referenceProduit, numeroMagasin).
+ */
+export const livraisonCif = {
+  ...livraisonTernaire,
+  associations: [
+    {
+      ...livraisonTernaire.associations[0]!,
+      cifs: [{ id: 'cif-livrer', sourceLegIds: ['leg-livrer-produit', 'leg-livrer-magasin'], targetLegId: 'leg-livrer-fournisseur' }],
+    },
+  ],
+} satisfies Mcd
+
+/**
  * Modèle volontairement incomplet : `Note` n'a aucun identifiant. La
  * génération doit tenir debout quand même, puisqu'elle n'est jamais
  * bloquée par les erreurs de validation.

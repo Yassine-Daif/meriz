@@ -63,3 +63,13 @@ Une patte peut porter l'identification relative : l'entité au bout de cette pat
 27. Une entité faible garde au moins un identifiant propre, qui complète la clé de l'entité forte.
 28. L'identification relative ne forme aucun cycle : une entité faible ne dépend pas, de proche en proche, d'elle-même.
 29. Une fille de spécialisation n'est pas identifiée relativement : elle hérite déjà la clé de sa mère.
+
+## Contraintes d'intégrité fonctionnelle (CIF)
+
+Une CIF porte sur une association d'au moins trois pattes : une occurrence de chaque entité source détermine au plus une occurrence de l'entité cible. Exemple : dans livrer(Fournisseur, Produit, Magasin), {Produit, Magasin} → Fournisseur. Au MLD, la cible quitte la clé primaire de la table de jonction et reste une clé étrangère NOT NULL.
+
+30. Une CIF porte sur une association d'au moins trois pattes. En binaire, la cardinalité maximale 1 dit déjà la dépendance.
+31. La cible et les sources d'une CIF sont des pattes de son association. Il y a au moins une source, la cible n'en fait pas partie, et aucune source n'est répétée.
+32. Une association ne porte pas deux fois la même CIF.
+
+Avertissements, sans blocage : une source à cardinalité maximale 1 rend la CIF inutile, l'association gagnerait à être découpée (33). Une CIF dont la cible ou une source a déjà quitté la clé à cause d'une CIF précédente reste sans effet sur la clé (34).

@@ -4,6 +4,7 @@ import type {
   PropertyRef,
   Cardinality,
   Entity,
+  FunctionalConstraint,
   Leg,
   Mcd,
   Property,
@@ -26,8 +27,8 @@ import { INHERITANCE_STRATEGIES } from '../model/mpd'
  * types), la structure restant dérivée du MCD. Champ optionnel `name` :
  * le nom du document, conservé d'un export à une réimportation.
  * Version 3 : la version 2 plus la modélisation avancée, l'héritage
- * (`mcd.specializations`, facultatif) et l'identification relative
- * (`relative` sur une patte). Elle n'est écrite que pour un modèle qui
+ * (`mcd.specializations`, facultatif), l'identification relative
+ * (`relative` sur une patte) et les CIF (`cifs` sur une association). Elle n'est écrite que pour un modèle qui
  * s'en sert : sinon le fichier reste en version 2, lisible par les
  * versions de Meriz d'avant. Une version d'avant refuse alors un fichier
  * en version 3 au lieu d'en perdre le sens sans le dire.
@@ -57,7 +58,10 @@ export type ParseResult =
 
 /** Le modèle utilise-t-il ce que seule la version 3 sait porter ? */
 function needsVersion3(mcd: Mcd): boolean {
-  return (mcd.specializations?.length ?? 0) > 0 || mcd.associations.some((a) => a.legs.some((leg) => leg.relative))
+  return (
+    (mcd.specializations?.length ?? 0) > 0 ||
+    mcd.associations.some((a) => (a.cifs?.length ?? 0) > 0 || a.legs.some((leg) => leg.relative))
+  )
 }
 
 /** Sérialise l'état complet (nom, modèle, positions, réglages MPD) en JSON indenté. */
@@ -176,6 +180,16 @@ function isEntity(value: unknown): value is Entity {
   )
 }
 
+function isCif(value: unknown): value is FunctionalConstraint {
+  return (
+    isRecord(value) &&
+    typeof value.id === 'string' &&
+    typeof value.targetLegId === 'string' &&
+    Array.isArray(value.sourceLegIds) &&
+    value.sourceLegIds.every((id) => typeof id === 'string')
+  )
+}
+
 function isAssociation(value: unknown): value is Association {
   return (
     isRecord(value) &&
@@ -184,7 +198,8 @@ function isAssociation(value: unknown): value is Association {
     Array.isArray(value.attributes) &&
     value.attributes.every(isPropertyRef) &&
     Array.isArray(value.legs) &&
-    value.legs.every(isLeg)
+    value.legs.every(isLeg) &&
+    (value.cifs === undefined || (Array.isArray(value.cifs) && value.cifs.every(isCif)))
   )
 }
 
@@ -402,7 +417,13 @@ export function parseModelFile(text: string): ParseResult {
           t("Le fichier contient une association mal formée (attributs, pattes ou cardinalités invalides)."),
       }
     }
-    associations.push(value)
+    // Les CIF ne se lisent qu'en version 3, et une liste vide disparaît.
+    const { cifs, ...association } = value
+    associations.push(
+      raw.version === MERIZ_VERSION && cifs && cifs.length > 0
+        ? { ...association, cifs: cifs.map((cif) => ({ id: cif.id, sourceLegIds: [...cif.sourceLegIds], targetLegId: cif.targetLegId })) }
+        : association,
+    )
   }
 
   // Spécialisations et identification relative n'existent qu'en version 3.

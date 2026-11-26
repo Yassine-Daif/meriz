@@ -215,6 +215,12 @@ export function pushDownMcd(mcd: Mcd, hierarchy: Hierarchy): Mcd {
     // ordinaire, et une note le dit.
     const legsOf = (variant: { legs: Leg[] }) =>
       variants.length > 1 ? variant.legs.map(({ relative: _relative, ...leg }) => leg) : variant.legs
+    // Les CIF suivent leurs pattes, renommées dans chaque variante (même ordre).
+    const cifsOf = (variant: { legs: Leg[] }) => {
+      const renamed = new Map(association.legs.map((leg, i) => [leg.id, variant.legs[i]?.id ?? leg.id]))
+      const rename = (id: string) => renamed.get(id) ?? id
+      return association.cifs?.map((cif) => ({ ...cif, sourceLegIds: cif.sourceLegIds.map(rename), targetLegId: rename(cif.targetLegId) }))
+    }
     return variants.map((variant) =>
       variant.names.length === 0
         ? association
@@ -223,6 +229,7 @@ export function pushDownMcd(mcd: Mcd, hierarchy: Hierarchy): Mcd {
             id: `${association.id}:${variant.legs.map((leg) => leg.entityId).join(':')}`,
             name: `${association.name}_${variant.names.join('_')}`,
             legs: legsOf(variant),
+            ...(association.cifs ? { cifs: cifsOf(variant) } : {}),
           },
     )
   })

@@ -1,4 +1,5 @@
 import type { AttributeType, Association, Mcd, Specialization } from './mcd'
+import { junctionKey } from './cif'
 import type { InheritanceStrategy } from './mpd'
 import { resolveAttributes } from './queries'
 import { buildHierarchy, pushDownMcd, singleTableMcd } from './inheritance'
@@ -69,6 +70,8 @@ export function uniqueName(base: string, used: Set<string>): string {
  * 3. Tout autre cas (toutes pattes max = n, ternaire et plus) → table
  *    de jonction : clé primaire composée des clés des entités reliées,
  *    plus les attributs portés. En réflexif, le rôle préfixe la colonne.
+ *    Une CIF retire sa cible de la clé : la colonne reste une clé
+ *    étrangère NOT NULL, hors de la clé primaire.
  *
  * 4. Spécialisation, selon la stratégie du document (inheritance.ts) :
  *    - table par sous-type : chaque fille garde sa table, et sa clé
@@ -311,6 +314,7 @@ function buildJunctionTable(
 ): MldTable {
   const usedNames = new Set<string>()
   const columns: MldColumn[] = []
+  const { key } = junctionKey(association, legs)
 
   for (const leg of legs) {
     const target = tables.get(leg.entityId)!
@@ -323,7 +327,7 @@ function buildJunctionTable(
         name: uniqueName(base, usedNames),
         type: pk.type,
         size: pk.size,
-        isPrimaryKey: true,
+        isPrimaryKey: key.has(leg.id),
         nullable: false,
         references: {
           tableId: target.id,

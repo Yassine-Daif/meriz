@@ -113,6 +113,7 @@ export function LegEdge({ id, sourceX, sourceY, targetX, targetY, sourcePosition
           >
             {data.cardinality.min},{data.cardinality.max}
             {data.relative && ' (R)'}
+            {data.cif && ' · CIF'}
             {data.role !== undefined && ` · ${data.role}`}
           </div>
         </EdgeLabelRenderer>

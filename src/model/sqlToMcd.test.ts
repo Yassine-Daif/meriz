@@ -5,7 +5,7 @@ import { buildMpd, DEFAULT_MPD_SETTINGS, mpdToSql } from './mpd'
 import type { SqlDialect } from './mpd'
 import { parseSqlSchema } from './sqlImport'
 import { sqlToMcd } from './sqlToMcd'
-import { clientCommande, commandeLignes, inscription, livraisonTernaire, personneEtudiantEnseignant, tutorat } from './testFixtures'
+import { clientCommande, commandeLignes, inscription, livraisonCif, livraisonTernaire, personneEtudiantEnseignant, tutorat } from './testFixtures'
 import { validate, validationErrors } from './validate'
 
 /** Ce que le SQL garde d'un MCD : structure, maximums, identifiants, rôles. Pas les noms d'associations. */
@@ -26,6 +26,14 @@ function shape(mcd: Mcd) {
           .map((leg) => `${name(leg.entityId)}:${leg.cardinality.max}${leg.relative ? ':R' : ''}${leg.role ? `:${leg.role}` : ''}`)
           .sort()
           .join(' | ') + ` [${association.attributes.map((a) => property(a.propertyId)).sort().join(',')}]`,
+      )
+      .sort(),
+    cifs: mcd.associations
+      .flatMap((association) =>
+        (association.cifs ?? []).map((cif) => {
+          const leg = (id: string) => name(association.legs.find((l) => l.id === id)?.entityId ?? '')
+          return `${cif.sourceLegIds.map(leg).sort().join(',')} > ${leg(cif.targetLegId)}`
+        }),
       )
       .sort(),
     specializations: (mcd.specializations ?? []).map((s) => `${name(s.parentId)} > ${s.childIds.map(name).sort().join(',')}`).sort(),
@@ -51,6 +59,7 @@ const FIXTURES: [string, Mcd][] = [
   ['commandeLignes', commandeLignes],
   ['personneEtudiantEnseignant', personneEtudiantEnseignant],
   ['livraisonTernaire', livraisonTernaire],
+  ['livraisonCif', livraisonCif],
 ]
 
 describe('SQL vers MCD, aller-retour', () => {

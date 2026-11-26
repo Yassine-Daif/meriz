@@ -94,14 +94,31 @@ export interface Leg {
 }
 
 /**
+ * Contrainte d'intégrité fonctionnelle (CIF) sur une association d'au
+ * moins trois pattes : une occurrence de chaque entité source détermine
+ * au plus une occurrence de l'entité cible. Dans livrer(Fournisseur,
+ * Produit, Magasin), {Produit, Magasin} → Fournisseur dit qu'un produit
+ * est livré dans un magasin par un seul fournisseur. Les pattes sont
+ * désignées par leur id, ce qui distingue les rôles d'un réflexif.
+ */
+export interface FunctionalConstraint {
+  id: string
+  sourceLegIds: string[]
+  targetLegId: string
+}
+
+/**
  * Association : lien entre entités (au moins deux pattes).
  * Peut porter des attributs (`attributes` éventuellement vide).
+ * `cifs` est absent d'une association sans CIF, ce qui garde intacte la
+ * forme des fichiers écrits avant elles.
  */
 export interface Association {
   id: string
   name: string
   attributes: PropertyRef[]
   legs: Leg[]
+  cifs?: FunctionalConstraint[]
 }
 
 /**

@@ -8,6 +8,7 @@ import type {
   AttributeType,
   Cardinality,
   Entity,
+  FunctionalConstraint,
   Leg,
   Mcd,
   Property,
@@ -71,6 +72,10 @@ export type McdAction =
   | { type: 'SET_LEG_CARDINALITY'; legId: string; cardinality: Cardinality }
   | { type: 'SET_LEG_ROLE'; legId: string; role: string | undefined }
   | { type: 'SET_LEG_RELATIVE'; legId: string; relative: boolean }
+  // CIF d'une association n-aire : l'identifiant vient de l'appelant.
+  | { type: 'ADD_CIF'; associationId: string; id: string; targetLegId: string; sourceLegIds: string[] }
+  | { type: 'SET_CIF'; associationId: string; id: string; targetLegId: string; sourceLegIds: string[] }
+  | { type: 'DELETE_CIF'; associationId: string; id: string }
   // Spécialisation : une mère, des filles, deux contraintes.
   /*
    * L'identifiant vient de l'appelant, qui peut ainsi sélectionner le
@@ -161,6 +166,26 @@ function withLeg(
       ),
     },
   }
+}
+
+/** Remplace les CIF d'une association, champ absent quand il n'y en a plus. */
+function withCifs(association: Association, cifs: FunctionalConstraint[]): Association {
+  const { cifs: _cifs, ...rest } = association
+  void _cifs
+  return cifs.length > 0 ? { ...rest, cifs } : rest
+}
+
+/**
+ * Garde les pattes retenues. Les CIF suivent : une patte retirée quitte
+ * les sources, et une CIF sans cible ou sans source disparaît.
+ */
+function keepLegs(association: Association, keep: (leg: Leg) => boolean): Association {
+  const legs = association.legs.filter(keep)
+  const ids = new Set(legs.map((leg) => leg.id))
+  const cifs = (association.cifs ?? [])
+    .map((cif) => ({ ...cif, sourceLegIds: cif.sourceLegIds.filter((id) => ids.has(id)) }))
+    .filter((cif) => ids.has(cif.targetLegId) && cif.sourceLegIds.length > 0)
+  return withCifs({ ...association, legs }, cifs)
 }
 
 /** Remplace la liste des spécialisations, absente quand elle est vide. */
@@ -378,9 +403,7 @@ function reduceModel(state: McdEditorState, action: McdAction): McdEditorState {
           ...state.mcd,
           entities: state.mcd.entities.filter((e) => e.id !== action.id),
           associations: state.mcd.associations.map((a) =>
-            a.legs.some((l) => l.entityId === action.id)
-              ? { ...a, legs: a.legs.filter((l) => l.entityId !== action.id) }
-              : a,
+            a.legs.some((l) => l.entityId === action.id) ? keepLegs(a, (l) => l.entityId !== action.id) : a,
           ),
         }, specializations),
         layout,
@@ -410,9 +433,7 @@ function reduceModel(state: McdEditorState, action: McdAction): McdEditorState {
         mcd: {
           ...state.mcd,
           associations: state.mcd.associations.map((a) =>
-            a.legs.some((l) => l.id === action.id)
-              ? { ...a, legs: a.legs.filter((l) => l.id !== action.id) }
-              : a,
+            a.legs.some((l) => l.id === action.id) ? keepLegs(a, (l) => l.id !== action.id) : a,
           ),
         },
         layout,
@@ -522,6 +543,26 @@ function reduceModel(state: McdEditorState, action: McdAction): McdEditorState {
         void _relative
         return action.relative ? { ...leg, relative: true } : leg
       })
+    }
+
+    case 'ADD_CIF': {
+      const cif: FunctionalConstraint = { id: action.id, sourceLegIds: action.sourceLegIds, targetLegId: action.targetLegId }
+      // Un identifiant déjà pris : l'action est sans effet, pas de doublon.
+      return withAssociation(state, action.associationId, (a) =>
+        a.cifs?.some((existing) => existing.id === action.id) ? a : withCifs(a, [...(a.cifs ?? []), cif]),
+      )
+    }
+
+    case 'SET_CIF': {
+      // La cible ne peut pas être sa propre source.
+      const sourceLegIds = action.sourceLegIds.filter((id) => id !== action.targetLegId)
+      return withAssociation(state, action.associationId, (a) =>
+        withCifs(a, (a.cifs ?? []).map((cif) => (cif.id === action.id ? { ...cif, targetLegId: action.targetLegId, sourceLegIds } : cif))),
+      )
+    }
+
+    case 'DELETE_CIF': {
+      return withAssociation(state, action.associationId, (a) => withCifs(a, (a.cifs ?? []).filter((cif) => cif.id !== action.id)))
     }
 
     case 'SET_LEG_ROLE': {

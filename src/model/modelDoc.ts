@@ -1,7 +1,7 @@
 import { parseMpdSettings } from '../lib/persistence'
 import * as Y from 'yjs'
 import { Awareness } from 'y-protocols/awareness'
-import type { Association, AttributeType, Cardinality, Entity, Leg, Mcd, Property, PropertyRef, Specialization, SpecializationCoverage, SpecializationDisjunction } from './mcd'
+import type { Association, AttributeType, Cardinality, Entity, FunctionalConstraint, Leg, Mcd, Property, PropertyRef, Specialization, SpecializationCoverage, SpecializationDisjunction } from './mcd'
 import type { McdLayout, Position } from './layout'
 import type { McdAction, McdEditorState } from './mcdReducer'
 import { mcdReducer } from './mcdReducer'
@@ -178,13 +178,27 @@ function readEntity(node: YNode): Entity {
   return { id: node.get('id') as string, name: node.get('name') as string, attributes: readRefs(node) }
 }
 
-function readAssociation(node: YNode): Association {
+/* Les sources d'une CIF sont des nœuds `{ id: legId }`, comme les filles d'une spécialisation. */
+function readCif(node: YNode): FunctionalConstraint {
   return {
+    id: node.get('id') as string,
+    sourceLegIds: firstOfEachId(node.get('sourceLegIds') as Y.Array<YNode>).map((source) => source.get('id') as string),
+    targetLegId: node.get('targetLegId') as string,
+  }
+}
+
+function readAssociation(node: YNode): Association {
+  const association: Association = {
     id: node.get('id') as string,
     name: node.get('name') as string,
     attributes: readRefs(node),
     legs: firstOfEachId(node.get('legs') as Y.Array<YNode>).map(readLeg),
   }
+  const cifs = node.get('cifs')
+  if (cifs instanceof Y.Array && cifs.length > 0) {
+    association.cifs = firstOfEachId(cifs as Y.Array<YNode>).map(readCif)
+  }
+  return association
 }
 
 /*
@@ -391,23 +405,6 @@ const ENTITY_SHAPE: ListShape<Entity> = {
   },
 }
 
-const ASSOCIATION_SHAPE: ListShape<Association> = {
-  id: (association) => association.id,
-  create: (association) => {
-    const node: YNode = new Y.Map()
-    node.set('id', association.id)
-    node.set('name', association.name)
-    node.set('attributes', freshList(association.attributes, REF_SHAPE))
-    node.set('legs', freshList(association.legs, LEG_SHAPE))
-    return node
-  },
-  update: (node, association) => {
-    setIfChanged(node, 'name', association.name)
-    reconcileList(node.get('attributes') as Y.Array<YNode>, association.attributes, REF_SHAPE)
-    reconcileList(node.get('legs') as Y.Array<YNode>, association.legs, LEG_SHAPE)
-  },
-}
-
 const CHILD_SHAPE: ListShape<string> = {
   id: (entityId) => entityId,
   create: (entityId) => {
@@ -416,6 +413,43 @@ const CHILD_SHAPE: ListShape<string> = {
     return node
   },
   update: () => {},
+}
+
+const CIF_SHAPE: ListShape<FunctionalConstraint> = {
+  id: (cif) => cif.id,
+  create: (cif) => {
+    const node: YNode = new Y.Map()
+    node.set('id', cif.id)
+    node.set('sourceLegIds', freshList(cif.sourceLegIds, CHILD_SHAPE))
+    node.set('targetLegId', cif.targetLegId)
+    return node
+  },
+  update: (node, cif) => {
+    reconcileList(node.get('sourceLegIds') as Y.Array<YNode>, cif.sourceLegIds, CHILD_SHAPE)
+    setIfChanged(node, 'targetLegId', cif.targetLegId)
+  },
+}
+
+const ASSOCIATION_SHAPE: ListShape<Association> = {
+  id: (association) => association.id,
+  create: (association) => {
+    const node: YNode = new Y.Map()
+    node.set('id', association.id)
+    node.set('name', association.name)
+    node.set('attributes', freshList(association.attributes, REF_SHAPE))
+    node.set('legs', freshList(association.legs, LEG_SHAPE))
+    if (association.cifs) node.set('cifs', freshList(association.cifs, CIF_SHAPE))
+    return node
+  },
+  update: (node, association) => {
+    setIfChanged(node, 'name', association.name)
+    reconcileList(node.get('attributes') as Y.Array<YNode>, association.attributes, REF_SHAPE)
+    reconcileList(node.get('legs') as Y.Array<YNode>, association.legs, LEG_SHAPE)
+    // Une association d'avant les CIF n'a pas encore de liste : elle naît à la première.
+    const cifs = node.get('cifs')
+    if (cifs instanceof Y.Array) reconcileList(cifs as Y.Array<YNode>, association.cifs ?? [], CIF_SHAPE)
+    else if (association.cifs) node.set('cifs', freshList(association.cifs, CIF_SHAPE))
+  },
 }
 
 const SPECIALIZATION_SHAPE: ListShape<Specialization> = {

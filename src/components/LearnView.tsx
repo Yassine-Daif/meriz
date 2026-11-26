@@ -26,6 +26,7 @@ const SECTIONS: readonly { id: string; title: string }[] = [
   { id: 'pratique', get title() { return t("10. Prendre en main Meriz, pas à pas") } },
   { id: 'heritage', get title() { return t("11. Héritage et spécialisation") } },
   { id: 'relative', get title() { return t("12. Identification relative") } },
+  { id: 'cif', get title() { return t("13. Contrainte d'intégrité fonctionnelle (CIF)") } },
 ]
 
 /** Mini carte d'entité, dans le style réel du canvas. */
@@ -125,6 +126,7 @@ function getGlossary() { return [
   ['Migration', t("Un fichier du projet qui crée ou modifie les tables. Une commande le joue, et la base suit.")],
   [t("Spécialisation"), t("Le lien « est un » entre une entité mère et ses entités filles, qui héritent de ses attributs et de son identifiant.")],
   [t("Identification relative"), t("Une entité faible est identifiée par une entité forte plus son propre identifiant. La patte qui les relie est notée 1,1 (R).")],
+  [t("CIF"), t("Contrainte d'intégrité fonctionnelle : dans une association d'au moins trois pattes, des entités sources déterminent une entité cible.")],
   [t("Modèle, ou entité"), t("La classe qui représente une table dans le code et porte ses liens. On dit modèle chez Laravel, entité chez Symfony.")],
 ] }
 
@@ -441,6 +443,22 @@ INNER JOIN Client ON Commande.numeroClient = Client.numeroClient;`)}
               {t("Au MLD, la table Ligne reçoit numeroCommande, qui est à la fois une clé étrangère vers Commande et une partie de sa clé primaire. Sa clé primaire devient composée : (numeroCommande, numeroLigne). Une table qui référence Ligne reçoit donc les deux colonnes.")}</p>
             <p>
               {t("Dans Meriz : sélectionne la patte entre l'association et l'entité faible, mets-la en 1,1, puis coche « Identification relative ». L'association doit être binaire, et l'entité faible doit garder un identifiant propre.")}</p>
+            <TryButton onSelectView={onSelectView} />
+          </Section>
+
+          <Section id="cif" title={t("13. Contrainte d'intégrité fonctionnelle (CIF)")}>
+            <p>
+              {t("Prends l'association livrer, qui relie Fournisseur, Produit et Magasin. Chaque livraison associe un fournisseur, un produit et un magasin.")}</p>
+            <p>
+              {t("Imagine la règle : un produit donné, dans un magasin donné, vient toujours du même fournisseur. Le couple (Produit, Magasin) détermine le Fournisseur. C'est une CIF, notée {Produit, Magasin} → Fournisseur. Produit et Magasin sont les sources, Fournisseur est la cible.")}</p>
+            <p>
+              {t("Une CIF dit « au plus un », jamais « au moins un ». Elle ne remplace pas une cardinalité : en binaire, le maximum 1 d'une patte dit déjà la même chose. Elle sert à partir de trois pattes.")}</p>
+            <p>
+              {t("Au MLD, la table livrer perd la cible dans sa clé primaire. La clé devient (referenceProduit, numeroMagasin), et numeroFournisseur reste une clé étrangère obligatoire, hors de la clé.")}</p>
+            <p>
+              {t("Erreur fréquente : mettre 1,1 sur une patte de ternaire pour dire cette règle. La cardinalité se lit pour une seule entité, pas pour un couple. Pose plutôt une CIF.")}</p>
+            <p>
+              {t("Dans Meriz : sélectionne une association d'au moins trois pattes, puis « Ajouter une CIF ». Choisis la cible et coche les sources. La CIF s'écrit sous le nom de l'association, et la patte cible porte la mention CIF.")}</p>
             <TryButton onSelectView={onSelectView} />
           </Section>
 

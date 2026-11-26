@@ -31,7 +31,7 @@ export interface SqlImportResult {
 /** Sujets du rapport : chacun regroupe les éléments qu'il concerne. */
 type Issue =
   | 'no-key' | 'unknown-type' | 'renamed' | 'missing-target' | 'not-key-target' | 'junction-target'
-  | 'junction-extra' | 'mixed-key' | 'role' | 'minimum' | 'junction-minimum' | 'subtype' | 'naming'
+  | 'junction-extra' | 'mixed-key' | 'role' | 'minimum' | 'junction-minimum' | 'subtype' | 'naming' | 'cif'
 
 function issueText(issue: Issue, items: string): string {
   switch (issue) {
@@ -42,6 +42,7 @@ function issueText(issue: Issue, items: string): string {
     case 'not-key-target': return t("Clés étrangères qui ne visent pas une clé primaire, gardées en attributs : {0}.", [items])
     case 'junction-target': return t("Clés étrangères vers une table de jonction, gardées en attributs : {0}.", [items])
     case 'junction-extra': return t("Clés étrangères hors clé primaire dans une table de jonction, gardées en attributs : {0}.", [items])
+    case 'cif': return t("CIF déduites d'une clé étrangère obligatoire hors clé primaire, à vérifier : {0}.", [items])
     case 'mixed-key': return t("Clés primaires qui mêlent plusieurs clés étrangères et des colonnes propres, lues comme des entités : {0}.", [items])
     case 'role': return t("Rôles inventés pour des liens réflexifs : {0}.", [items])
     case 'minimum': return t("Cardinalités minimales devinées côté table visée : {0}.", [items])
@@ -102,8 +103,13 @@ function placeNodes(mcd: Mcd): McdLayout {
       .map((p) => ({ x: p.x + ENTITY.width / 2, y: p.y + ENTITY.height / 2 }))
     const x = centres.reduce((sum, p) => sum + p.x, 0) / Math.max(centres.length, 1)
     let y = centres.reduce((sum, p) => sum + p.y, 0) / Math.max(centres.length, 1)
-    // Lien réflexif : l'association passe sous l'entité.
-    if (centres.every((p) => p.x === x && p.y === y)) y += ENTITY.height + 60
+    // Sur une entité (lien réflexif, ternaire alignée) : l'association passe dessous.
+    const overlaps = () =>
+      mcd.entities.some((entity) => {
+        const p = layout[entity.id]!
+        return Math.abs(p.x + ENTITY.width / 2 - x) < (ENTITY.width + ASSOCIATION.width) / 2 && Math.abs(p.y + ENTITY.height / 2 - y) < (ENTITY.height + ASSOCIATION.height) / 2
+      })
+    if (overlaps()) y += ENTITY.height + 60
     while (taken.has(`${Math.round(x)}:${Math.round(y)}`)) y += 60
     taken.add(`${Math.round(x)}:${Math.round(y)}`)
     layout[association.id] = { x: x - ASSOCIATION.width / 2, y: y - ASSOCIATION.height / 2 }
@@ -208,6 +214,10 @@ export function sqlToMcd(schema: SqlSchema): SqlImportResult {
 
   /* Liens retenus : chaque clé étrangère utilisable devient une patte, sauf vers une jonction. */
   const ordinary: Link[] = []
+  /** Clé étrangère obligatoire hors clé primaire d'une jonction : la cible d'une CIF. */
+  const cifTargets = new Map<SqlTable, Link[]>()
+  const required = (table: SqlTable, columns: string[]) =>
+    columns.every((name) => table.columns.some((column) => lower(column.name) === lower(name) && column.notNull))
   for (const table of tables) {
     const kind = kinds.get(table)!
     const key = kind === 'subtype' || kind === 'weak' ? keyLink(table) : undefined
@@ -215,7 +225,10 @@ export function sqlToMcd(schema: SqlSchema): SqlImportResult {
       const label = `${table.name}.${link.fk.columns.join(', ')}`
       if (kind === 'junction') {
         if (within(link.fk.columns, table.primaryKey) && link.target !== table) carry(table, link.fk.columns)
-        else flag('junction-extra', label)
+        else if (link.target !== table && kinds.get(link.target) !== 'junction' && required(table, link.fk.columns)) {
+          carry(table, link.fk.columns)
+          cifTargets.set(table, [...(cifTargets.get(table) ?? []), link])
+        } else flag('junction-extra', label)
       } else if (kinds.get(link.target) === 'junction') flag('junction-target', label)
       else {
         carry(table, link.fk.columns)
@@ -284,8 +297,10 @@ export function sqlToMcd(schema: SqlSchema): SqlImportResult {
       relatives++
     } else if (kind === 'junction') {
       const inKey = links.get(table)!.filter((link) => link.target !== table && within(link.fk.columns, table.primaryKey))
-      const reflexive = new Set(inKey.map((link) => link.target)).size < inKey.length
-      const legs = inKey.map((link, i) => {
+      const targets = cifTargets.get(table) ?? []
+      const all = [...inKey, ...targets]
+      const reflexive = new Set(all.map((link) => link.target)).size < all.length
+      const legs = all.map((link, i) => {
         const role = rolePrefix(link) ?? (reflexive ? `${lower(link.target.name)}${i + 1}` : undefined)
         if (reflexive && !rolePrefix(link)) flag('role', `${table.name} (${role})`)
         return leg(entityIds.get(link.target)!, { min: 0, max: 'n' }, role ? { role } : {})
@@ -293,7 +308,13 @@ export function sqlToMcd(schema: SqlSchema): SqlImportResult {
       const attributes = table.columns
         .filter((column) => !carried(table).has(lower(column.name)))
         .map((column) => ({ propertyId: addProperty(table, column), isIdentifier: false }))
-      addAssociation(table.name, legs, attributes)
+      const association = addAssociation(table.name, legs, attributes)
+      // La clé détermine chaque cible : {pattes de la clé} → patte hors clé.
+      if (targets.length > 0) {
+        const sourceLegIds = legs.slice(0, inKey.length).map((l) => l.id)
+        association.cifs = legs.slice(inKey.length).map((target) => ({ id: id('cif'), sourceLegIds, targetLegId: target.id }))
+        flag('cif', table.name)
+      }
       flag('junction-minimum', table.name)
     }
   }

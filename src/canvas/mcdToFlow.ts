@@ -2,6 +2,7 @@ import { t } from "../i18n/runtime"
 import type { Edge, Node } from '@xyflow/react'
 import type { Association, Cardinality, Entity, Mcd, Specialization } from '../model/mcd'
 import type { McdLayout } from '../model/layout'
+import { cifLabel } from '../model/cif'
 import { constraintLabel, resolveAttributes, specializationsOf } from '../model/queries'
 import type { ResolvedAttribute } from '../model/queries'
 
@@ -15,7 +16,12 @@ export type EntityFlowNode = Node<
   'entity'
 >
 export type AssociationFlowNode = Node<
-  { association: Association; attributes: ResolvedAttribute[] },
+  {
+    association: Association
+    attributes: ResolvedAttribute[]
+    /** Les CIF en toutes lettres : « Produit, Magasin → Fournisseur ». */
+    cifs: string[]
+  },
   'association'
 >
 export type SpecializationFlowNode = Node<
@@ -32,6 +38,8 @@ export type LegFlowEdge = Edge<
     role?: string
     /** Patte d'identification relative, notée (R) après la cardinalité. */
     relative?: boolean
+    /** Patte cible d'une CIF, notée « CIF » après la cardinalité. */
+    cif?: boolean
     /** Position choisie de l'étiquette (layout), sinon défaut sur la ligne. */
     labelPosition?: { x: number; y: number }
   },
@@ -71,15 +79,16 @@ export function mcdToFlow(
         ariaLabel: t("Entité {0}", [entity.name]),
       }),
     ),
-    ...mcd.associations.map(
-      (association): AssociationFlowNode => ({
+    ...mcd.associations.map((association): AssociationFlowNode => {
+      const cifs = (association.cifs ?? []).map((cif) => cifLabel(mcd, association, cif))
+      return {
         id: association.id,
         type: 'association',
         position: layout[association.id] ?? FALLBACK_POSITION,
-        data: { association, attributes: resolveAttributes(mcd, association.attributes) },
-        ariaLabel: t("Association {0}", [association.name]),
-      }),
-    ),
+        data: { association, attributes: resolveAttributes(mcd, association.attributes), cifs },
+        ariaLabel: t("Association {0}", [association.name]) + cifs.map((cif) => t(", CIF : {0}", [cif])).join(''),
+      }
+    }),
     ...specializationsOf(mcd).map((specialization): SpecializationFlowNode => {
       // Sans position enregistrée, le symbole se pose sous sa mère.
       const parent = layout[specialization.parentId] ?? FALLBACK_POSITION
@@ -116,15 +125,17 @@ export function mcdToFlow(
   const edges: McdFlowEdge[] = mcd.associations.flatMap((association) =>
     association.legs.map((leg): LegFlowEdge => {
       const entityName = mcd.entities.find((e) => e.id === leg.entityId)?.name ?? leg.entityId
+      const cif = association.cifs?.some((c) => c.targetLegId === leg.id) ?? false
       return {
         id: leg.id,
         type: 'leg',
         source: association.id,
         target: leg.entityId,
-        data: { cardinality: leg.cardinality, role: leg.role, relative: leg.relative, labelPosition: layout[leg.id] },
+        data: { cardinality: leg.cardinality, role: leg.role, relative: leg.relative, cif, labelPosition: layout[leg.id] },
         ariaLabel:
           t("Patte de {0} vers {1}, cardinalité {2},{3}", [association.name, entityName, leg.cardinality.min, leg.cardinality.max]) +
-          (leg.relative ? t(", identification relative") : ''),
+          (leg.relative ? t(", identification relative") : '') +
+          (cif ? t(", cible d'une CIF") : ''),
       }
     }),
   )

@@ -4,7 +4,7 @@ import { mcdReducer } from './mcdReducer'
 import type { McdAction, McdEditorState } from './mcdReducer'
 import { createModelDoc } from './modelDoc'
 import { parseModelFile, serializeModel } from '../lib/persistence'
-import { clientCommande, commandeLignes, inscription, personneEtudiantEnseignant, tutorat, vols } from './testFixtures'
+import { clientCommande, commandeLignes, inscription, livraisonCif, personneEtudiantEnseignant, tutorat, vols } from './testFixtures'
 import { exampleLayout } from './example'
 import { findPlacement, unplacedProperties } from './queries'
 
@@ -201,6 +201,19 @@ const SCENARIOS: Record<string, Step[]> = {
   ],
   DELETE_SPECIALIZATION: [addSpecialization, attachSecond, () => ({ type: 'DELETE_SPECIALIZATION', id: 'spec-neuve' })],
   SET_INHERITANCE_STRATEGY: [() => ({ type: 'SET_INHERITANCE_STRATEGY', strategy: 'push-down' })],
+  ADD_CIF: [addCif],
+  SET_CIF: [
+    addCif,
+    (state) => ({ type: 'SET_CIF', associationId: firstAssociation(state).id, id: 'cif-neuve', targetLegId: firstLeg(state).id, sourceLegIds: firstAssociation(state).legs.slice(1).map((leg) => leg.id) }),
+  ],
+  DELETE_CIF: [addCif, (state) => ({ type: 'DELETE_CIF', associationId: firstAssociation(state).id, id: 'cif-neuve' })],
+  DELETE_LEG_SOUS_CIF: [addCif, (state) => ({ type: 'DELETE_LEG', id: firstLeg(state).id })],
+}
+
+/** Une CIF sur la première association : la dernière patte, déterminée par les autres. */
+function addCif(state: McdEditorState): McdAction {
+  const legs = firstAssociation(state).legs
+  return { type: 'ADD_CIF', associationId: firstAssociation(state).id, id: 'cif-neuve', targetLegId: legs[legs.length - 1]!.id, sourceLegIds: legs.slice(0, -1).map((leg) => leg.id) }
 }
 
 const FIXTURES: Record<string, McdEditorState> = {
@@ -210,6 +223,7 @@ const FIXTURES: Record<string, McdEditorState> = {
   vols: stateOf(vols),
   héritage: stateOf(personneEtudiantEnseignant),
   identificationRelative: stateOf(commandeLignes),
+  cif: stateOf(livraisonCif),
 }
 
 describe('document Yjs, chaque action rend ce que rend le réducteur', () => {
@@ -294,6 +308,12 @@ function randomStep(seed: number): Step {
         { type: 'ADD_ATTRIBUTE', ownerId: association.id },
         { type: 'DELETE_ASSOCIATION', id: association.id },
       )
+      if (association.legs.length >= 2) {
+        candidates.push({ type: 'ADD_CIF', associationId: association.id, id: `cif-${Math.floor(random() * 3)}`, targetLegId: association.legs[0]!.id, sourceLegIds: association.legs.slice(1).map((l) => l.id) })
+      }
+      for (const cif of association.cifs ?? []) {
+        candidates.push({ type: 'DELETE_CIF', associationId: association.id, id: cif.id })
+      }
       if (entity) {
         candidates.push({ type: 'ADD_LEG', associationId: association.id, entityId: entity.id })
       }

@@ -1,5 +1,6 @@
 import { t } from "../i18n/runtime"
 import type { Leg, Mcd } from './mcd'
+import { cifLabel, isWellFormedCif, junctionKey, legLabel } from './cif'
 import { findProperty, resolveAttributes, specializationsOf } from './queries'
 
 /**
@@ -221,6 +222,7 @@ export function validate(mcd: Mcd): ValidationProblem[] {
 
   validateSpecializations(mcd, error, warning)
   validateRelativeIdentification(mcd, error)
+  validateCifs(mcd, error, warning)
 
   /* -------------------------- Avertissements -------------------------- */
 
@@ -274,7 +276,9 @@ export function validate(mcd: Mcd): ValidationProblem[] {
     // Ternaire et plus : deviendra une table de liaison.
     if (legs.length >= 3) {
       warning(
-        t("L'association {0} relie {1} entités : elle deviendra une table de liaison à clé primaire composée.", [label, legs.length]),
+        junctionKey(association, legs).key.size < legs.length
+          ? t("L'association {0} relie {1} entités : elle deviendra une table de liaison, dont la clé primaire est réduite par ses CIF.", [label, legs.length])
+          : t("L'association {0} relie {1} entités : elle deviendra une table de liaison à clé primaire composée.", [label, legs.length]),
         association.id,
       )
     }
@@ -438,6 +442,41 @@ function validateRelativeIdentification(mcd: Mcd, error: Report): void {
   for (const weakId of strongOf.keys()) {
     if (reaches(weakId, weakId, new Set())) {
       error(t("L'identification relative qui passe par {0} forme un cycle : aucune clé ne peut être construite.", [entityName(weakId)]), weakId)
+    }
+  }
+}
+
+/** Règles 30 à 34 d'invariants.md : les CIF. */
+function validateCifs(mcd: Mcd, error: Report, warning: Report): void {
+  for (const association of mcd.associations) {
+    const cifs = association.cifs ?? []
+    if (cifs.length === 0) continue
+    const label = displayName(association.name)
+    if (association.legs.length < 3) {
+      error(t("L'association {0} porte une CIF, mais une CIF demande au moins trois pattes. En binaire, la cardinalité maximale 1 dit déjà la dépendance.", [label]), association.id)
+      continue
+    }
+    const seen = new Set<string>()
+    for (const cif of cifs) {
+      if (!isWellFormedCif(association, cif)) {
+        error(t("Une CIF de l'association {0} est incomplète : il lui faut une patte cible et au moins une patte source, toutes dans l'association, la cible hors des sources.", [label]), association.id)
+        continue
+      }
+      const text = cifLabel(mcd, association, cif)
+      const signature = `${[...cif.sourceLegIds].sort().join(',')}>${cif.targetLegId}`
+      if (seen.has(signature)) {
+        error(t("L'association {0} porte deux fois la même CIF ({1}).", [label, text]), association.id)
+      }
+      seen.add(signature)
+      for (const id of cif.sourceLegIds) {
+        const leg = association.legs.find((l) => l.id === id)
+        if (leg?.cardinality.max === 1) {
+          warning(t("Dans la CIF {1} de l'association {0}, {2} a une cardinalité maximale 1 : cette entité détermine déjà toute l'association. La CIF n'ajoute rien, et l'association gagnerait à être découpée.", [label, text, legLabel(mcd, leg)]), association.id)
+        }
+      }
+    }
+    for (const cif of junctionKey(association, association.legs).ignored) {
+      warning(t("La CIF {1} de l'association {0} reste sans effet sur la clé : une autre CIF en a déjà retiré la cible ou une source.", [label, cifLabel(mcd, association, cif)]), association.id)
     }
   }
 }
