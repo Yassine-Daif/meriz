@@ -458,5 +458,13 @@ export const englishExtras: Readonly<Record<string, string>> = {
   "L'entité faible {0} doit garder un identifiant propre qui complète celui de l'entité forte, comme un numéro de ligne.": "The weak entity {0} must keep an identifier of its own that completes the one of the strong entity, such as a line number.",
   "L'entité {0} est une fille de spécialisation : elle hérite déjà sa clé et ne peut pas être identifiée relativement.": "The entity {0} is a subtype of a specialisation: it already inherits its key and cannot be identified relatively.",
   "L'identification relative qui passe par {0} forme un cycle : aucune clé ne peut être construite.": "The relative identification through {0} forms a cycle: no key can be built.",
-  "L'identification relative portée par {0} devient une clé étrangère ordinaire, une par fille.": "The relative identification carried by {0} becomes an ordinary foreign key, one per subtype."
+  "L'identification relative portée par {0} devient une clé étrangère ordinaire, une par fille.": "The relative identification carried by {0} becomes an ordinary foreign key, one per subtype.",
+  "Exporter le MCD en image (PNG, SVG, PDF)": "Export the MCD as an image (PNG, SVG, PDF)",
+  "Exporter le MCD en SVG (vectoriel)": "Export the MCD as SVG (vector)",
+  "Image SVG": "SVG image",
+  "Schéma SVG exporté.": "SVG diagram exported.",
+  "Exporter le MCD en PDF (impression)": "Export the MCD as PDF (print)",
+  "Document PDF": "PDF document",
+  "PDF exporté.": "PDF exported.",
+  "Préparation du PDF…": "Preparing the PDF…",
 }

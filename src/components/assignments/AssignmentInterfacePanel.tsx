@@ -52,7 +52,7 @@ export function AssignmentInterfacePanel({ client, assignment, onSaved, onPrevie
       {WORK_VIEWS.map(view => <label key={view} className="flex min-w-0 items-center gap-2 text-sm"><input type="checkbox" checked={value.views.includes(view)} disabled={value.views.length === 1 && value.views.includes(view)} onChange={event => change({ ...value, views: WORK_VIEWS.filter(v => v === view ? event.target.checked : value.views.includes(v)) })} />{VIEWS.find(v => v.id === view)!.label}</label>)}
     </fieldset>
     <fieldset disabled={pending} className="space-y-3"><legend className="mb-2 text-sm font-medium">{t('Exports disponibles')}</legend>
-      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={value.export_image} onChange={e => change({ ...value, export_image: e.target.checked })} />{t('Exporter le MCD en image PNG')}</label>
+      <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={value.export_image} onChange={e => change({ ...value, export_image: e.target.checked })} />{t('Exporter le MCD en image (PNG, SVG, PDF)')}</label>
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={value.export_model} onChange={e => change({ ...value, export_model: e.target.checked })} />{t('Enregistrer une copie en fichier')}</label>
     </fieldset>
     <p className="text-xs text-ink-soft">{t('Ces réglages encadrent les outils dans Meriz. Ils ne bloquent pas les logiciels extérieurs. Les exports SQL et code restent accessibles lorsque leurs vues sont autorisées.')}</p>

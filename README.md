@@ -36,7 +36,7 @@ L'interface Débutant garde le dictionnaire, les types courants sous leurs vrais
 ## Documents, compte et confort
 
 - **Documents nommés.** Plusieurs documents à créer, ouvrir, renommer, dupliquer et supprimer depuis l'accueil. Sans compte, ils sont enregistrés sur cet appareil. Connecté, vos documents personnels sont synchronisés avec votre compte.
-- **Fichiers.** Import et export au format `.meriz.json`, nom du document compris, et export du MCD en PNG.
+- **Fichiers.** Import et export au format `.meriz.json`, nom du document compris, et export du MCD en PNG, SVG ou PDF. Le SVG s'affiche net à tout zoom dans un navigateur, mais Inkscape ou Illustrator ne le voient pas comme des formes éditables : le schéma y est du HTML dans un `foreignObject`. Le PDF tient sur une page A4, en thème clair, à environ 300 dpi, sans texte sélectionnable.
 - **Compte optionnel.** Inscription, connexion et déconnexion. La modélisation et la génération restent utilisables sans compte. Les classes, les groupes et le partage passent par le serveur.
 - **Accès au compte.** Vérification de l'adresse email, renvoi du lien de vérification et réinitialisation d'un mot de passe oublié par email.
 - **Profil.** Prénom, nom, pastille personnalisée, présentation et contact. La présentation et le contact se partagent au choix avec les classes. L'email de connexion reste privé.
