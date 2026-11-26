@@ -21,11 +21,12 @@ interface LegFormProps {
   dispatch: Dispatch<McdAction>
 }
 
-/** Formulaire d'édition d'une patte : cardinalité et rôle. */
+/** Formulaire d'édition d'une patte : cardinalité, rôle, identification relative. */
 export function LegForm({ mcd, association, leg, dispatch }: LegFormProps) {
   useLanguage()
   const roleId = useId()
   const radioName = useId()
+  const relativeHelpId = useId()
   const entity = findEntity(mcd, leg.entityId)
 
   return (
@@ -85,6 +86,21 @@ export function LegForm({ mcd, association, leg, dispatch }: LegFormProps) {
         />
         <p className="mt-0.5 text-xs text-ink-soft">
           {t("Utile quand plusieurs pattes visent la même entité.")}</p>
+      </div>
+
+      <div>
+        <label className="flex items-center gap-2 text-sm">
+          <input
+            type="checkbox"
+            checked={leg.relative === true}
+            aria-describedby={relativeHelpId}
+            onChange={(event) =>
+              dispatch({ type: 'SET_LEG_RELATIVE', legId: leg.id, relative: event.target.checked })
+            }
+          />
+          {t("Identification relative")}</label>
+        <p id={relativeHelpId} className="mt-0.5 text-xs text-ink-soft">
+          {t("L'entité de cette patte est identifiée par l'entité en face plus son propre identifiant. La patte est alors 1,1.")}</p>
       </div>
     </form>
   )

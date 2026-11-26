@@ -220,6 +220,7 @@ export function validate(mcd: Mcd): ValidationProblem[] {
   }
 
   validateSpecializations(mcd, error, warning)
+  validateRelativeIdentification(mcd, error)
 
   /* -------------------------- Avertissements -------------------------- */
 
@@ -389,6 +390,54 @@ function validateSpecializations(mcd: Mcd, error: Report, warning: Report): void
       if (linked.has(childId) && linked.has(parentId)) {
         warning(t("L'association {0} relie {1} à sa mère {2} : la spécialisation exprime déjà ce lien.", [displayName(association.name), entityName(childId), entityName(parentId)]), association.id)
       }
+    }
+  }
+}
+
+/** Règles 25 à 29 d'invariants.md : l'identification relative. */
+function validateRelativeIdentification(mcd: Mcd, error: Report): void {
+  const entityName = (id: string) => displayName(mcd.entities.find((e) => e.id === id)?.name ?? id)
+  const childIds = new Set(specializationsOf(mcd).flatMap((s) => s.childIds))
+  /** Entité faible vers ses entités fortes. */
+  const strongOf = new Map<string, string[]>()
+
+  for (const association of mcd.associations) {
+    for (const leg of association.legs) {
+      if (!leg.relative) continue
+      const weak = entityName(leg.entityId)
+      if (leg.cardinality.min !== 1 || leg.cardinality.max !== 1) {
+        error(t("L'identification relative de {0} dans l'association {1} demande une cardinalité (1,1).", [weak, displayName(association.name)]), leg.id)
+      }
+      if (association.legs.length !== 2) {
+        error(t("L'identification relative de {0} n'est possible que dans une association binaire, pas dans {1}.", [weak, displayName(association.name)]), leg.id)
+        continue
+      }
+      const strong = association.legs.find((other) => other.id !== leg.id)
+      if (strong) {
+        strongOf.set(leg.entityId, [...(strongOf.get(leg.entityId) ?? []), strong.entityId])
+      }
+    }
+  }
+
+  for (const weakId of strongOf.keys()) {
+    const weak = mcd.entities.find((e) => e.id === weakId)
+    if (!weak) continue
+    // L'identifiant propre complète la clé de l'entité forte : le numéro de ligne.
+    if (!weak.attributes.some((ref) => ref.isIdentifier)) {
+      error(t("L'entité faible {0} doit garder un identifiant propre qui complète celui de l'entité forte, comme un numéro de ligne.", [entityName(weakId)]), weakId)
+    }
+    if (childIds.has(weakId)) {
+      error(t("L'entité {0} est une fille de spécialisation : elle hérite déjà sa clé et ne peut pas être identifiée relativement.", [entityName(weakId)]), weakId)
+    }
+  }
+
+  // Cycle : une entité faible ne peut pas dépendre, de proche en proche,
+  // d'elle-même. Chaque entité du cycle est signalée.
+  const reaches = (from: string, target: string, seen: Set<string>): boolean =>
+    (strongOf.get(from) ?? []).some((next) => next === target || (!seen.has(next) && reaches(next, target, seen.add(next))))
+  for (const weakId of strongOf.keys()) {
+    if (reaches(weakId, weakId, new Set())) {
+      error(t("L'identification relative qui passe par {0} forme un cycle : aucune clé ne peut être construite.", [entityName(weakId)]), weakId)
     }
   }
 }

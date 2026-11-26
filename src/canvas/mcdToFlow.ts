@@ -30,6 +30,8 @@ export type LegFlowEdge = Edge<
   {
     cardinality: Cardinality
     role?: string
+    /** Patte d'identification relative, notée (R) après la cardinalité. */
+    relative?: boolean
     /** Position choisie de l'étiquette (layout), sinon défaut sur la ligne. */
     labelPosition?: { x: number; y: number }
   },
@@ -119,8 +121,10 @@ export function mcdToFlow(
         type: 'leg',
         source: association.id,
         target: leg.entityId,
-        data: { cardinality: leg.cardinality, role: leg.role, labelPosition: layout[leg.id] },
-        ariaLabel: t("Patte de {0} vers {1}, cardinalité {2},{3}", [association.name, entityName, leg.cardinality.min, leg.cardinality.max]),
+        data: { cardinality: leg.cardinality, role: leg.role, relative: leg.relative, labelPosition: layout[leg.id] },
+        ariaLabel:
+          t("Patte de {0} vers {1}, cardinalité {2},{3}", [association.name, entityName, leg.cardinality.min, leg.cardinality.max]) +
+          (leg.relative ? t(", identification relative") : ''),
       }
     }),
   )

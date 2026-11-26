@@ -344,3 +344,69 @@ export const personneEtudiantEnseignant = {
     },
   ],
 } satisfies Mcd
+
+/**
+ * Identification relative : une Ligne est identifiée par sa Commande
+ * plus son numéro de ligne. Commande (1,n) contenir Ligne (1,1 R),
+ * Ligne (1,1) concerner Produit (0,n), et Retour (1,1) retourner
+ * Ligne (0,n), une table qui référence l'entité faible.
+ */
+export const commandeLignes = {
+  properties: [
+    { id: 'prop-num-commande', name: 'numeroCommande', type: 'entier' },
+    { id: 'prop-date-commande', name: 'dateCommande', type: 'date' },
+    { id: 'prop-num-ligne', name: 'numeroLigne', type: 'entier' },
+    { id: 'prop-quantite', name: 'quantite', type: 'entier' },
+    { id: 'prop-code-produit', name: 'codeProduit', type: 'texte', size: 20 },
+    { id: 'prop-num-retour', name: 'numeroRetour', type: 'entier' },
+  ],
+  entities: [
+    {
+      id: 'ent-commande',
+      name: 'Commande',
+      attributes: [
+        { propertyId: 'prop-num-commande', isIdentifier: true },
+        { propertyId: 'prop-date-commande', isIdentifier: false },
+      ],
+    },
+    {
+      id: 'ent-ligne',
+      name: 'Ligne',
+      attributes: [
+        { propertyId: 'prop-num-ligne', isIdentifier: true },
+        { propertyId: 'prop-quantite', isIdentifier: false },
+      ],
+    },
+    { id: 'ent-produit', name: 'Produit', attributes: [{ propertyId: 'prop-code-produit', isIdentifier: true }] },
+    { id: 'ent-retour', name: 'Retour', attributes: [{ propertyId: 'prop-num-retour', isIdentifier: true }] },
+  ],
+  associations: [
+    {
+      id: 'asso-contenir',
+      name: 'contenir',
+      attributes: [],
+      legs: [
+        { id: 'leg-contenir-commande', entityId: 'ent-commande', cardinality: { min: 1, max: 'n' } },
+        { id: 'leg-contenir-ligne', entityId: 'ent-ligne', cardinality: { min: 1, max: 1 }, relative: true },
+      ],
+    },
+    {
+      id: 'asso-concerner',
+      name: 'concerner',
+      attributes: [],
+      legs: [
+        { id: 'leg-concerner-ligne', entityId: 'ent-ligne', cardinality: { min: 1, max: 1 } },
+        { id: 'leg-concerner-produit', entityId: 'ent-produit', cardinality: { min: 0, max: 'n' } },
+      ],
+    },
+    {
+      id: 'asso-retourner',
+      name: 'retourner',
+      attributes: [],
+      legs: [
+        { id: 'leg-retourner-retour', entityId: 'ent-retour', cardinality: { min: 1, max: 1 } },
+        { id: 'leg-retourner-ligne', entityId: 'ent-ligne', cardinality: { min: 0, max: 'n' } },
+      ],
+    },
+  ],
+} satisfies Mcd

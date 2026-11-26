@@ -25,6 +25,7 @@ const SECTIONS: readonly { id: string; title: string }[] = [
   { id: 'code', get title() { return t("9. Du MCD au code de ton framework") } },
   { id: 'pratique', get title() { return t("10. Prendre en main Meriz, pas à pas") } },
   { id: 'heritage', get title() { return t("11. Héritage et spécialisation") } },
+  { id: 'relative', get title() { return t("12. Identification relative") } },
 ]
 
 /** Mini carte d'entité, dans le style réel du canvas. */
@@ -123,6 +124,7 @@ function getGlossary() { return [
   ['Framework', t("Un cadre de travail tout prêt pour construire une application, comme Laravel ou Symfony en PHP.")],
   ['Migration', t("Un fichier du projet qui crée ou modifie les tables. Une commande le joue, et la base suit.")],
   [t("Spécialisation"), t("Le lien « est un » entre une entité mère et ses entités filles, qui héritent de ses attributs et de son identifiant.")],
+  [t("Identification relative"), t("Une entité faible est identifiée par une entité forte plus son propre identifiant. La patte qui les relie est notée 1,1 (R).")],
   [t("Modèle, ou entité"), t("La classe qui représente une table dans le code et porte ses liens. On dit modèle chez Laravel, entité chez Symfony.")],
 ] }
 
@@ -423,6 +425,20 @@ INNER JOIN Client ON Commande.numeroClient = Client.numeroClient;`)}
             </ul>
             <p>
               {t("Dans Meriz : sélectionne l'entité mère, puis « Spécialiser cette entité ». Rattache les filles et choisis la contrainte dans le panneau de droite.")}</p>
+            <TryButton onSelectView={onSelectView} />
+          </Section>
+
+          <Section id="relative" title={t("12. Identification relative")}>
+            <p>
+              {t("Une ligne de commande n'existe pas seule. La ligne 1 de la commande 42 n'est pas la ligne 1 de la commande 43. Son numéro ne suffit pas à l'identifier : il faut aussi connaître sa commande.")}</p>
+            <p>
+              {t("On dit que Ligne est une entité faible, identifiée relativement à Commande, l'entité forte. Ligne garde son propre identifiant, le numéro de ligne, et l'identifiant de Commande le complète.")}</p>
+            <p>
+              <Translated source="Sur le schéma, la patte côté Ligne porte la cardinalité 1,1 suivie de {0}, pour « relative » : chaque ligne appartient à une seule commande, pour toujours." values={[<strong key="slot-0">(R)</strong>]} /></p>
+            <p>
+              {t("Au MLD, la table Ligne reçoit numeroCommande, qui est à la fois une clé étrangère vers Commande et une partie de sa clé primaire. Sa clé primaire devient composée : (numeroCommande, numeroLigne). Une table qui référence Ligne reçoit donc les deux colonnes.")}</p>
+            <p>
+              {t("Dans Meriz : sélectionne la patte entre l'association et l'entité faible, mets-la en 1,1, puis coche « Identification relative ». L'association doit être binaire, et l'entité faible doit garder un identifiant propre.")}</p>
             <TryButton onSelectView={onSelectView} />
           </Section>
 

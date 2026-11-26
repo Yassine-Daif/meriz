@@ -210,6 +210,11 @@ export function pushDownMcd(mcd: Mcd, hierarchy: Hierarchy): Mcd {
         })),
       )
     }
+    // Dupliquée, une identification relative donnerait à l'entité faible
+    // une clé par fille, toutes obligatoires : elle redevient une patte
+    // ordinaire, et une note le dit.
+    const legsOf = (variant: { legs: Leg[] }) =>
+      variants.length > 1 ? variant.legs.map(({ relative: _relative, ...leg }) => leg) : variant.legs
     return variants.map((variant) =>
       variant.names.length === 0
         ? association
@@ -217,7 +222,7 @@ export function pushDownMcd(mcd: Mcd, hierarchy: Hierarchy): Mcd {
             ...association,
             id: `${association.id}:${variant.legs.map((leg) => leg.entityId).join(':')}`,
             name: `${association.name}_${variant.names.join('_')}`,
-            legs: variant.legs,
+            legs: legsOf(variant),
           },
     )
   })
@@ -244,6 +249,9 @@ export function inheritanceNotices(mcd: Mcd, strategy: InheritanceStrategy): str
       for (const association of mcd.associations) {
         if (association.legs.some((leg) => leg.entityId === specialization.parentId)) {
           notices.push(t("L'association {0} touche {1} : elle est dupliquée pour chaque fille.", [association.name, parent]))
+          if (association.legs.some((leg) => leg.relative) && specialization.childIds.length > 1) {
+            notices.push(t("L'identification relative portée par {0} devient une clé étrangère ordinaire, une par fille.", [association.name]))
+          }
         }
       }
     }

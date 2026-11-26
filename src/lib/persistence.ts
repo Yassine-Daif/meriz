@@ -25,10 +25,12 @@ import { INHERITANCE_STRATEGIES } from '../model/mpd'
  * `mpd` : la seule partie éditable du MPD (dialecte et surcharges de
  * types), la structure restant dérivée du MCD. Champ optionnel `name` :
  * le nom du document, conservé d'un export à une réimportation.
- * Version 3 : la version 2 plus `mcd.specializations` (héritage). Elle
- * n'est écrite que pour un modèle qui contient une spécialisation : un
- * modèle sans héritage reste en version 2, donc lisible par les versions
- * de Meriz d'avant l'héritage.
+ * Version 3 : la version 2 plus la modélisation avancée, l'héritage
+ * (`mcd.specializations`, facultatif) et l'identification relative
+ * (`relative` sur une patte). Elle n'est écrite que pour un modèle qui
+ * s'en sert : sinon le fichier reste en version 2, lisible par les
+ * versions de Meriz d'avant. Une version d'avant refuse alors un fichier
+ * en version 3 au lieu d'en perdre le sens sans le dire.
  * Version 1 (attributs définis en ligne) : encore ouvrable, migrée
  * automatiquement à la lecture.
  */
@@ -53,6 +55,11 @@ export type ParseResult =
   | { ok: true; state: McdEditorState; mpdSettings: MpdSettings | null; name: string | null }
   | { ok: false; error: string }
 
+/** Le modèle utilise-t-il ce que seule la version 3 sait porter ? */
+function needsVersion3(mcd: Mcd): boolean {
+  return (mcd.specializations?.length ?? 0) > 0 || mcd.associations.some((a) => a.legs.some((leg) => leg.relative))
+}
+
 /** Sérialise l'état complet (nom, modèle, positions, réglages MPD) en JSON indenté. */
 export function serializeModel(
   state: McdEditorState,
@@ -61,7 +68,7 @@ export function serializeModel(
 ): string {
   const file: MerizFile = {
     format: MERIZ_FORMAT,
-    version: state.mcd.specializations?.length ? MERIZ_VERSION : MERIZ_VERSION_WITHOUT_INHERITANCE,
+    version: needsVersion3(state.mcd) ? MERIZ_VERSION : MERIZ_VERSION_WITHOUT_INHERITANCE,
     name,
     mcd: state.mcd,
     layout: state.layout,
@@ -154,7 +161,8 @@ function isLeg(value: unknown): value is Leg {
     typeof value.id === 'string' &&
     typeof value.entityId === 'string' &&
     isCardinality(value.cardinality) &&
-    (value.role === undefined || typeof value.role === 'string')
+    (value.role === undefined || typeof value.role === 'string') &&
+    (value.relative === undefined || value.relative === true)
   )
 }
 
@@ -397,17 +405,26 @@ export function parseModelFile(text: string): ParseResult {
     associations.push(value)
   }
 
-  // Les spécialisations n'existent qu'à partir de la version 3.
+  // Spécialisations et identification relative n'existent qu'en version 3.
   const specializations: Specialization[] = []
   if (raw.version === MERIZ_VERSION) {
-    if (!Array.isArray(rawMcd.specializations)) {
+    if (rawMcd.specializations !== undefined && !Array.isArray(rawMcd.specializations)) {
       return { ok: false, error: t("Les spécialisations du fichier sont manquantes ou mal formées.") }
     }
-    for (const value of rawMcd.specializations) {
+    for (const value of rawMcd.specializations ?? []) {
       if (!isSpecialization(value)) {
         return { ok: false, error: t("Le fichier contient une spécialisation mal formée.") }
       }
       specializations.push({ id: value.id, parentId: value.parentId, childIds: [...value.childIds], coverage: value.coverage, disjunction: value.disjunction })
+    }
+  }
+
+  if (raw.version !== MERIZ_VERSION) {
+    for (const association of associations) {
+      association.legs = association.legs.map(({ relative: _relative, ...leg }) => {
+        void _relative
+        return leg
+      })
     }
   }
 

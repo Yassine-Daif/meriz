@@ -84,6 +84,13 @@ export interface Leg {
   entityId: string
   cardinality: Cardinality
   role?: string
+  /**
+   * Identification relative : l'entité au bout de cette patte est
+   * identifiée en partie par l'entité en face (une ligne de commande par
+   * sa commande, plus son numéro de ligne). La patte est alors (1,1),
+   * sur une association binaire. Absent quand la patte est ordinaire.
+   */
+  relative?: true
 }
 
 /**

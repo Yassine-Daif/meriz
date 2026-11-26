@@ -101,8 +101,10 @@ export function symfonyEntityFile(table: SchemaTable, schema: CodeSchema, dialec
     if (relation.kind === 'manyToOne' || relation.kind === 'oneToOne') {
       const attribute = relation.kind === 'manyToOne' ? 'ManyToOne' : 'OneToOne'
       const lines: string[] = [`    /** ${relation.comment} */`]
-      // Dans une jonction, l'identité passe par les relations.
-      if (table.origin === 'junction') {
+      // Dans une jonction, l'identité passe par les relations. Une entité
+      // faible aussi : la clé reçue de l'entité forte fait partie de sa clé.
+      const keyColumns = new Set(table.columns.filter((c) => c.isPrimaryKey).map((c) => c.columnName))
+      if (table.origin === 'junction' || relation.key.every((pair) => keyColumns.has(pair.foreignColumn))) {
         lines.push('    #[ORM\\Id]')
       }
       lines.push(

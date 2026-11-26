@@ -4,7 +4,7 @@ import { mcdReducer } from './mcdReducer'
 import type { McdAction, McdEditorState } from './mcdReducer'
 import { createModelDoc } from './modelDoc'
 import { parseModelFile, serializeModel } from '../lib/persistence'
-import { clientCommande, inscription, personneEtudiantEnseignant, tutorat, vols } from './testFixtures'
+import { clientCommande, commandeLignes, inscription, personneEtudiantEnseignant, tutorat, vols } from './testFixtures'
 import { exampleLayout } from './example'
 import { findPlacement, unplacedProperties } from './queries'
 
@@ -183,6 +183,11 @@ const SCENARIOS: Record<string, Step[]> = {
     (state) => ({ type: 'SET_LEG_ROLE', legId: firstLeg(state).id, role: 'acheteur' }),
     (state) => ({ type: 'SET_LEG_ROLE', legId: firstLeg(state).id, role: undefined }),
   ],
+  SET_LEG_RELATIVE: [(state) => ({ type: 'SET_LEG_RELATIVE', legId: firstLeg(state).id, relative: true })],
+  SET_LEG_RELATIVE_RETIRE: [
+    (state) => ({ type: 'SET_LEG_RELATIVE', legId: firstLeg(state).id, relative: true }),
+    (state) => ({ type: 'SET_LEG_RELATIVE', legId: firstLeg(state).id, relative: false }),
+  ],
   ADD_SPECIALIZATION: [addSpecialization],
   ATTACH_SPECIALIZATION_CHILD: [addSpecialization, attachSecond],
   DETACH_SPECIALIZATION_CHILD: [
@@ -204,6 +209,7 @@ const FIXTURES: Record<string, McdEditorState> = {
   tutorat: stateOf(tutorat),
   vols: stateOf(vols),
   héritage: stateOf(personneEtudiantEnseignant),
+  identificationRelative: stateOf(commandeLignes),
 }
 
 describe('document Yjs, chaque action rend ce que rend le réducteur', () => {
@@ -297,6 +303,7 @@ function randomStep(seed: number): Step {
         { type: 'DELETE_LEG', id: leg.id },
         { type: 'SET_LEG_CARDINALITY', legId: leg.id, cardinality: random() < 0.5 ? { min: 0, max: 'n' } : { min: 1, max: 1 } },
         { type: 'SET_LEG_ROLE', legId: leg.id, role: random() < 0.5 ? 'role' : undefined },
+        { type: 'SET_LEG_RELATIVE', legId: leg.id, relative: random() < 0.5 },
         { type: 'MOVE_NODE', id: leg.id, position },
       )
     }

@@ -168,6 +168,9 @@ function readLeg(node: YNode): Leg {
   if (typeof role === 'string') {
     leg.role = role
   }
+  if (node.get('relative') === true) {
+    leg.relative = true
+  }
   return leg
 }
 
@@ -238,7 +241,7 @@ function setIfChanged(node: YNode, key: string, value: string | number | boolean
 }
 
 /** Champ optionnel : absent du document quand il est absent du modèle. */
-function setOptional(node: YNode, key: string, value: string | number | undefined): void {
+function setOptional(node: YNode, key: string, value: string | number | boolean | undefined): void {
   if (value === undefined) {
     if (node.has(key)) {
       node.delete(key)
@@ -360,12 +363,16 @@ const LEG_SHAPE: ListShape<Leg> = {
     if (leg.role !== undefined) {
       node.set('role', leg.role)
     }
+    if (leg.relative) {
+      node.set('relative', true)
+    }
     return node
   },
   update: (node, leg) => {
     setIfChanged(node, 'entityId', leg.entityId)
     setCardinality(node, leg.cardinality)
     setOptional(node, 'role', leg.role)
+    setOptional(node, 'relative', leg.relative)
   },
 }
 

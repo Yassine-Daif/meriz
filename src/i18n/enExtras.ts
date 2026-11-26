@@ -442,5 +442,21 @@ export const englishExtras: Readonly<Record<string, string>> = {
   "Exclusive": "Exclusive",
   "Avec recouvrement": "Overlapping",
   "Partielle": "Partial",
-  "Totale": "Total"
+  "Totale": "Total",
+  ", identification relative": ", relative identification",
+  "12. Identification relative": "12. Relative identification",
+  "Identification relative": "Relative identification",
+  "Une entité faible est identifiée par une entité forte plus son propre identifiant. La patte qui les relie est notée 1,1 (R).": "A weak entity is identified by a strong entity plus its own identifier. The leg between them is written 1,1 (R).",
+  "Une ligne de commande n'existe pas seule. La ligne 1 de la commande 42 n'est pas la ligne 1 de la commande 43. Son numéro ne suffit pas à l'identifier : il faut aussi connaître sa commande.": "An order line does not exist on its own. Line 1 of order 42 is not line 1 of order 43. Its number is not enough to identify it: you also need to know its order.",
+  "On dit que Ligne est une entité faible, identifiée relativement à Commande, l'entité forte. Ligne garde son propre identifiant, le numéro de ligne, et l'identifiant de Commande le complète.": "We say that Line is a weak entity, identified relative to Order, the strong entity. Line keeps its own identifier, the line number, and the identifier of Order completes it.",
+  "Sur le schéma, la patte côté Ligne porte la cardinalité 1,1 suivie de {0}, pour « relative » : chaque ligne appartient à une seule commande, pour toujours.": "On the diagram, the leg on the Line side carries the cardinality 1,1 followed by {0}, for “relative”: each line belongs to one order, for good.",
+  "Au MLD, la table Ligne reçoit numeroCommande, qui est à la fois une clé étrangère vers Commande et une partie de sa clé primaire. Sa clé primaire devient composée : (numeroCommande, numeroLigne). Une table qui référence Ligne reçoit donc les deux colonnes.": "In the logical model, the Line table receives numeroCommande, which is both a foreign key to Order and part of its primary key. Its primary key becomes composite: (numeroCommande, numeroLigne). A table that references Line therefore receives both columns.",
+  "Dans Meriz : sélectionne la patte entre l'association et l'entité faible, mets-la en 1,1, puis coche « Identification relative ». L'association doit être binaire, et l'entité faible doit garder un identifiant propre.": "In Meriz: select the leg between the association and the weak entity, set it to 1,1, then tick “Relative identification”. The association must be binary, and the weak entity must keep an identifier of its own.",
+  "L'entité de cette patte est identifiée par l'entité en face plus son propre identifiant. La patte est alors 1,1.": "The entity on this leg is identified by the entity opposite plus its own identifier. The leg is then 1,1.",
+  "L'identification relative de {0} dans l'association {1} demande une cardinalité (1,1).": "The relative identification of {0} in the association {1} requires a (1,1) cardinality.",
+  "L'identification relative de {0} n'est possible que dans une association binaire, pas dans {1}.": "The relative identification of {0} is only possible in a binary association, not in {1}.",
+  "L'entité faible {0} doit garder un identifiant propre qui complète celui de l'entité forte, comme un numéro de ligne.": "The weak entity {0} must keep an identifier of its own that completes the one of the strong entity, such as a line number.",
+  "L'entité {0} est une fille de spécialisation : elle hérite déjà sa clé et ne peut pas être identifiée relativement.": "The entity {0} is a subtype of a specialisation: it already inherits its key and cannot be identified relatively.",
+  "L'identification relative qui passe par {0} forme un cycle : aucune clé ne peut être construite.": "The relative identification through {0} forms a cycle: no key can be built.",
+  "L'identification relative portée par {0} devient une clé étrangère ordinaire, une par fille.": "The relative identification carried by {0} becomes an ordinary foreign key, one per subtype."
 }

@@ -70,6 +70,7 @@ export type McdAction =
   | { type: 'SET_ATTRIBUTE_IDENTIFIER'; entityId: string; propertyId: string; isIdentifier: boolean }
   | { type: 'SET_LEG_CARDINALITY'; legId: string; cardinality: Cardinality }
   | { type: 'SET_LEG_ROLE'; legId: string; role: string | undefined }
+  | { type: 'SET_LEG_RELATIVE'; legId: string; relative: boolean }
   // Spécialisation : une mère, des filles, deux contraintes.
   /*
    * L'identifiant vient de l'appelant, qui peut ainsi sélectionner le
@@ -513,6 +514,14 @@ function reduceModel(state: McdEditorState, action: McdAction): McdEditorState {
 
     case 'SET_LEG_CARDINALITY': {
       return withLeg(state, action.legId, (l) => ({ ...l, cardinality: action.cardinality }))
+    }
+
+    case 'SET_LEG_RELATIVE': {
+      // Faux : le champ disparait, la patte redevient ordinaire.
+      return withLeg(state, action.legId, ({ relative: _relative, ...leg }) => {
+        void _relative
+        return action.relative ? { ...leg, relative: true } : leg
+      })
     }
 
     case 'SET_LEG_ROLE': {

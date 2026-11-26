@@ -78,6 +78,11 @@ export function uniqueName(base: string, used: Set<string>): string {
  *    - poussée vers les filles : la mère n'a plus de table, chaque fille
  *      reçoit ses attributs, et ses associations sont dupliquées.
  *
+ * 5. Identification relative : l'entité faible reçoit la clé de chaque
+ *    entité forte, en tête de sa clé primaire, comme clé étrangère NOT
+ *    NULL. Son identifiant propre complète la clé. L'association qui
+ *    porte la patte relative n'ajoute pas d'autre clé étrangère.
+ *
  * À appeler sur un modèle valide (validate.ts) : les pattes vers des
  * entités inexistantes sont ignorées silencieusement ici, comme les
  * spécialisations incohérentes.
@@ -102,8 +107,8 @@ export function mcdToMld(mcd: Mcd, strategy: InheritanceStrategy = 'subtype-tabl
 }
 
 /**
- * Règles 1 à 3, plus la clé héritée de la table par sous-type pour les
- * spécialisations listées (mères d'abord).
+ * Règles 1 à 3 et 5, plus la clé héritée de la table par sous-type pour
+ * les spécialisations listées.
  */
 function deriveTables(mcd: Mcd, inheritance: Specialization[]): MldTable[] {
   // Tables d'entités, et index de leurs clés primaires.
@@ -128,36 +133,12 @@ function deriveTables(mcd: Mcd, inheritance: Specialization[]): MldTable[] {
     )
   }
 
-  // Règle 4, table par sous-type : la fille prend pour clé primaire la
-  // clé de sa mère, qui est aussi une clé étrangère vers elle. Les mères
-  // passent d'abord, donc une petite-fille hérite d'une clé déjà posée.
-  for (const specialization of inheritance) {
-    const parent = tables.get(specialization.parentId)
-    const parentPk = primaryKeys.get(specialization.parentId) ?? []
-    if (!parent) continue
-    for (const childId of specialization.childIds) {
-      const child = tables.get(childId)
-      if (!child) continue
-      for (const column of child.columns) column.isPrimaryKey = false
-      const used = new Set(child.columns.map((c) => c.name.toLowerCase()))
-      const inherited: MldColumn[] = parentPk.map((pk) => ({
-        id: `${specialization.id}:${childId}:${pk.id}`,
-        name: uniqueName(pk.name, used),
-        type: pk.type,
-        size: pk.size,
-        isPrimaryKey: true,
-        nullable: false,
-        references: {
-          tableId: parent.id,
-          tableName: parent.name,
-          columnName: pk.name,
-          group: `${specialization.id}:${childId}`,
-        },
-      }))
-      child.columns.unshift(...inherited)
-      primaryKeys.set(childId, inherited)
-    }
-  }
+  // Règles 4 et 5 : clés reçues d'une autre entité. Une fille (table par
+  // sous-type) prend la clé de sa mère ; une entité faible ajoute à son
+  // identifiant la clé de chaque entité forte. Ces clés se résolvent dans
+  // l'ordre des dépendances, avant toute clé étrangère ordinaire, pour
+  // qu'une table qui référence une entité faible reçoive sa clé complète.
+  const relativeAssociations = resolveBorrowedKeys(mcd, inheritance, tables, primaryKeys)
 
   const junctionTables: MldTable[] = []
 
@@ -176,8 +157,12 @@ function deriveTables(mcd: Mcd, inheritance: Specialization[]): MldTable[] {
       // valeur nulle) ; à minima égaux, la première patte la reçoit
       // (choix déterministe, signalé par un avertissement).
       const maxOneLegs = legs.filter((leg) => leg.cardinality.max === 1)
-      const fkLeg =
-        maxOneLegs.length === 2
+      // Identification relative : la clé va chez l'entité faible, et elle
+      // y est déjà posée (règle 5). Seuls les attributs portés migrent.
+      const identifying = relativeAssociations.has(association.id)
+      const fkLeg = identifying
+        ? legs.find((leg) => leg.relative)!
+        : maxOneLegs.length === 2
           ? (maxOneLegs.find((leg) => leg.cardinality.min === 1) ?? maxOneLegs[0]!)
           : maxOneLegs[0]!
       const targetLeg = fkLeg === a ? b : a
@@ -187,7 +172,7 @@ function deriveTables(mcd: Mcd, inheritance: Specialization[]): MldTable[] {
       const usedNames = new Set(holder.columns.map((c) => c.name.toLowerCase()))
       const nullable = fkLeg.cardinality.min === 0
 
-      for (const pk of targetPk) {
+      for (const pk of identifying ? [] : targetPk) {
         // La colonne pointe vers l'entité de la patte visée : c'est
         // son rôle qui la nomme (réflexif : « tuteur_numeroEtudiant »).
         // En collision avec une colonne existante, le nom de l'entité
@@ -231,6 +216,90 @@ function deriveTables(mcd: Mcd, inheritance: Specialization[]): MldTable[] {
   }
 
   return [...tables.values(), ...junctionTables]
+}
+
+/** Une clé reçue : de quelle entité, sous quel groupe de clé étrangère. */
+interface BorrowedKey {
+  from: string
+  group: string
+  /** Une fille remplace son identifiant, une entité faible le complète. */
+  replaces: boolean
+  role?: string
+}
+
+/**
+ * Pose les clés reçues (règles 4 et 5) et renvoie les associations
+ * d'identification relative traitées. Une entité attend que ses sources
+ * soient résolues ; un cycle laisse ses entités telles quelles, la
+ * validation le signale.
+ */
+function resolveBorrowedKeys(
+  mcd: Mcd,
+  inheritance: Specialization[],
+  tables: Map<string, MldTable>,
+  primaryKeys: Map<string, MldColumn[]>,
+): Set<string> {
+  const borrowed = new Map<string, BorrowedKey[]>()
+  const add = (entityId: string, key: BorrowedKey) => borrowed.set(entityId, [...(borrowed.get(entityId) ?? []), key])
+  const legOwner = new Map<string, string>()
+
+  for (const specialization of inheritance) {
+    for (const childId of specialization.childIds) {
+      add(childId, { from: specialization.parentId, group: `${specialization.id}:${childId}`, replaces: true })
+    }
+  }
+  for (const association of mcd.associations) {
+    const legs = association.legs.filter((leg) => tables.has(leg.entityId))
+    const weak = legs.find((leg) => leg.relative)
+    const strong = legs.find((leg) => leg !== weak)
+    // Seule une patte relative valide compte : binaire et (1,1).
+    if (legs.length !== 2 || !weak || !strong || weak.cardinality.min !== 1 || weak.cardinality.max !== 1) continue
+    add(weak.entityId, { from: strong.entityId, group: weak.id, replaces: false, role: strong.role?.trim() || weak.role?.trim() })
+    legOwner.set(weak.id, association.id)
+  }
+
+  const handled = new Set<string>()
+  const pending = new Set(borrowed.keys())
+  let progress = true
+  while (progress) {
+    progress = false
+    for (const entityId of pending) {
+      const keys = borrowed.get(entityId)!
+      if (keys.some((key) => pending.has(key.from))) continue
+      pending.delete(entityId)
+      progress = true
+      const table = tables.get(entityId)!
+      if (keys.some((key) => key.replaces)) {
+        for (const column of table.columns) column.isPrimaryKey = false
+      }
+      const used = new Set(table.columns.map((c) => c.name.toLowerCase()))
+      const received: MldColumn[] = keys.flatMap((key) => {
+        const source = tables.get(key.from)!
+        return (primaryKeys.get(key.from) ?? []).map((pk) => {
+          let base = key.role ? `${key.role}_${pk.name}` : pk.name
+          // Même convention que la règle 2 : en collision, le nom de
+          // l'entité forte préfixe la colonne. Une fille garde le nom de sa mère.
+          if (!key.replaces && !key.role && used.has(base.toLowerCase())) base = `${source.name}_${pk.name}`
+          return {
+            id: `${key.group}:${pk.id}`,
+            name: uniqueName(base, used),
+            type: pk.type,
+            size: pk.size,
+            isPrimaryKey: true,
+            nullable: false,
+            references: { tableId: source.id, tableName: source.name, columnName: pk.name, group: key.group },
+          }
+        })
+      })
+      table.columns.unshift(...received)
+      primaryKeys.set(entityId, table.columns.filter((c) => c.isPrimaryKey))
+      for (const key of keys) {
+        const associationId = legOwner.get(key.group)
+        if (associationId) handled.add(associationId)
+      }
+    }
+  }
+  return handled
 }
 
 function buildJunctionTable(

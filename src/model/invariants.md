@@ -53,3 +53,13 @@ Une spécialisation relie une entité mère à ses entités filles. Elle porte d
 24. Une spécialisation à une seule fille ne porte ni exclusion ni totalité : ces contraintes demandent au moins deux filles.
 
 Avertissement, sans blocage : une association ordinaire qui relie une fille à sa mère double le lien « est un » déjà porté par la spécialisation.
+
+## Identification relative
+
+Une patte peut porter l'identification relative : l'entité au bout de cette patte, dite faible, est identifiée en partie par l'entité en face, dite forte. Exemple : une ligne de commande est identifiée par sa commande plus son numéro de ligne.
+
+25. Une patte relative porte la cardinalité (1,1).
+26. Une patte relative appartient à une association binaire.
+27. Une entité faible garde au moins un identifiant propre, qui complète la clé de l'entité forte.
+28. L'identification relative ne forme aucun cycle : une entité faible ne dépend pas, de proche en proche, d'elle-même.
+29. Une fille de spécialisation n'est pas identifiée relativement : elle hérite déjà la clé de sa mère.

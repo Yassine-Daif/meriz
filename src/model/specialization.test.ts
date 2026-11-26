@@ -213,8 +213,11 @@ describe('spécialisation, fichier', () => {
     const file = JSON.parse(serializeModel(base, DEFAULT_MPD_SETTINGS))
     file.mcd.specializations[0].coverage = 'complete'
     expect(parseModelFile(JSON.stringify(file)).ok).toBe(false)
-    delete file.mcd.specializations
+    file.mcd.specializations = 'aucune'
     expect(parseModelFile(JSON.stringify(file)).ok).toBe(false)
+    // Une version 3 peut ne porter qu'une identification relative.
+    delete file.mcd.specializations
+    expect(parseModelFile(JSON.stringify(file)).ok).toBe(true)
   })
 
   it('ignore une spécialisation glissée dans un fichier en version 2', () => {
