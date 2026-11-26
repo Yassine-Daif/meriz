@@ -28,6 +28,7 @@ import type { CollaborationInfo } from './useCollaboration'
 import { CodeView } from './CodeView'
 import { InheritanceStrategyControl } from './InheritanceStrategyControl'
 import { inheritanceNotices } from '../model/inheritance'
+import { SharedCopyNotice } from './SharedCopyNotice'
 import { CollaborationBanner } from './CollaborationBanner'
 import type { CommentsAccess } from './useComments'
 import { TopBar } from './TopBar'
@@ -89,6 +90,8 @@ interface EditorProps {
    */
   onStartCollaboration?: () => void
   onStopCollaboration?: (state: McdEditorState) => void
+  /** Modèle reçu par lien : le garder comme document. Message d'erreur, ou null. */
+  onKeepCopy?: () => Promise<string | null>
 }
 
 /** Consultation seule : aucune action n'atteint le modèle. */
@@ -115,6 +118,7 @@ export function Editor({
   collaboration,
   onStartCollaboration,
   onStopCollaboration,
+  onKeepCopy,
 }: EditorProps) {
   const locale = useLanguage()
   /*
@@ -393,6 +397,7 @@ export function Editor({
           <NavRail allowedViews={allowedViews} activeView={activeView} onSelectView={setActiveView} />
 
           <main ref={viewRef} id="contenu" className="flex min-h-0 min-w-0 flex-1 flex-col">
+            {onKeepCopy && <SharedCopyNotice onKeepCopy={onKeepCopy} />}
             {interfaceSettings && <p className="border-b border-line bg-surface px-4 py-2 text-xs text-ink-soft">{t('Les outils disponibles pour cet exercice sont choisis par votre professeur.')}</p>}
             {activeView === 'dictionnaire' && (
               <DictionaryView mcd={state.mcd} dispatch={dispatch} readOnly={locked} />

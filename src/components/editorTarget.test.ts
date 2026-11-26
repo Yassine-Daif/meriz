@@ -153,3 +153,15 @@ describe('ce que propose la barre de l éditeur', () => {
     expect(editorChrome(groupe).contentLabel).toBe('Groupe « Révisions »')
   })
 })
+
+describe('modèle reçu par lien', () => {
+  const partage: EditorTarget = { kind: 'shared' }
+
+  it('s ouvre en lecture seule, sans renommage ni actions de documents', () => {
+    expect(editorChrome(partage)).toMatchObject({ readOnly: true, canRename: false, documentActions: false })
+  })
+
+  it('ramène à l accueil des documents en fermant', () => {
+    expect(returnTarget(partage)).toBeNull()
+  })
+})

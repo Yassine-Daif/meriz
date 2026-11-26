@@ -15,6 +15,8 @@ const Editor = lazy(() => import('./components/Editor').then((m) => ({ default: 
 import { readVerification, urlWithoutVerification } from './lib/verificationLanding'
 import type { VerificationResult } from './lib/verificationLanding'
 import { readPasswordReset, urlWithoutPasswordReset } from './lib/passwordResetLanding'
+import { readShareLink, urlWithoutShare } from './lib/shareLink'
+import type { ParseResult } from './lib/persistence'
 import type { PasswordResetLink } from './lib/passwordResetLanding'
 import { AuthPage } from './components/AuthPage'
 import { EmailVerifiedPage } from './components/EmailVerifiedPage'
@@ -48,6 +50,7 @@ import { useInterfaceMode } from './components/useInterfaceMode'
 import { InterfaceModeControl } from './components/InterfaceModeControl'
 import { useAssignmentInterface } from './components/useAssignmentInterface'
 import { Button } from './components/ui/Button'
+import { useToast } from './components/ui/toastContext'
 
 
 /**
@@ -92,6 +95,19 @@ export function App() {
   const [resetLink, setResetLink] = useState<PasswordResetLink | null>(() =>
     typeof window === 'undefined' ? null : readPasswordReset(window.location.href),
   )
+  /*
+   * Lien de partage : le modèle voyage dans le fragment de l'adresse. Lu
+   * au démarrage, puis à chaque changement de fragment (un lien collé
+   * dans un onglet déjà ouvert).
+   */
+  const [sharedLink, setSharedLink] = useState<ParseResult | null>(() =>
+    typeof window === 'undefined' ? null : readShareLink(window.location.href),
+  )
+  useEffect(() => {
+    const onHashChange = () => setSharedLink(readShareLink(window.location.href))
+    window.addEventListener('hashchange', onHashChange)
+    return () => window.removeEventListener('hashchange', onHashChange)
+  }, [])
   /** Adresse connue d'avance, posée dans le champ de la connexion. */
   const [knownEmail, setKnownEmail] = useState<string | undefined>(undefined)
   const [homeAnnouncement, setHomeAnnouncement] = useState<string | null>(null)
@@ -136,6 +152,8 @@ export function App() {
     importFile,
     openAssignmentModel,
     openReadOnlyModel,
+    openSharedModel,
+    keepSharedCopy,
     openCollaboration,
     observeCollaboration,
     rename,
@@ -150,6 +168,25 @@ export function App() {
     clearAnnouncement,
     onSpaceChange,
   })
+
+  /*
+   * Le modèle reçu s'ouvre une fois l'espace prêt : ouvert pendant le
+   * chargement du compte, le changement d'espace le refermerait aussitôt.
+   * Le fragment quitte l'adresse, il n'a rien à faire dans l'historique.
+   */
+  const spaceReady = account.kind !== 'loading' && account.kind !== 'offline-unknown'
+  const showToast = useToast()
+  useEffect(() => {
+    if (sharedLink === null || !spaceReady) return
+    window.history.replaceState(null, '', urlWithoutShare(window.location.href))
+    if (sharedLink.ok) {
+      openSharedModel(sharedLink)
+    } else {
+      // Un message d'erreur, à l'accueil comme dans un éditeur déjà ouvert.
+      showToast({ kind: 'error', text: t("Erreur : {0}", [sharedLink.error]) })
+    }
+    setSharedLink(null)
+  }, [sharedLink, spaceReady, openSharedModel, showToast])
 
   // La remise à zéro du nouvel espace passe avant le parcours d'inscription.
   useEffect(() => {
@@ -466,6 +503,7 @@ export function App() {
         collaboration={collaboration}
         onStartCollaboration={startCollaboration}
         onStopCollaboration={current.target.kind === 'coedit' ? observeCollaboration : undefined}
+        onKeepCopy={current.target.kind === 'shared' ? async () => (await keepSharedCopy())?.message ?? null : undefined}
       />
       {importDialog}
     </Suspense>

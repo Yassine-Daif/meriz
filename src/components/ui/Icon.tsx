@@ -21,6 +21,7 @@ const paths = {
   close: <path d="m6 6 12 12M18 6 6 18"/>,
   download: <><path d="M12 3v12m-5-5 5 5 5-5M4 17v4h16v-4"/></>,
   folder: <path d="M3 6h6l2 3h10v12H3z"/>,
+  link: <><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></>,
 } satisfies Record<string, ReactNode>
 export type IconName = keyof typeof paths
 export function Icon({ name, size = 18, className = '' }: { name: IconName; size?: number; className?: string }) {

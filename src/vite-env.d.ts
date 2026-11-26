@@ -6,7 +6,11 @@
 // VITE_REVERB_* : serveur de direct (websocket), lu uniquement par
 // src/lib/echoConfig.ts. Absentes, l'observation reste en
 // rafraîchissement régulier.
+// VITE_PUBLIC_URL : adresse publique de Meriz, utilisée par les liens de
+// partage (src/lib/shareLink.ts). Indispensable à l'application native,
+// dont l'adresse locale ne s'ouvre pas ailleurs.
 interface ImportMetaEnv {
+  readonly VITE_PUBLIC_URL?: string
   readonly VITE_API_URL?: string
   readonly VITE_REVERB_APP_KEY?: string
   readonly VITE_REVERB_HOST?: string

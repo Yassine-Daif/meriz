@@ -10,6 +10,8 @@ import { fileNameFor, serializeModel } from '../lib/persistence'
 import { exportToPdf, exportToPng, exportToSvg } from '../lib/exportImage'
 import { saveFileAs } from '../lib/download'
 import { ImportFileButton } from './ImportFileButton'
+import { ShareLinkDialog } from './ShareLinkDialog'
+import { buildShareLink, SHARE_LINK_LIMIT, shareBase } from '../lib/shareLink'
 
 interface FileActionsProps {
   exportImage?: boolean
@@ -93,6 +95,34 @@ export function FileActions({
     }
   }
 
+  // Lien à copier à la main quand le presse-papier est refusé.
+  const [manualLink, setManualLink] = useState<string | null>(null)
+  const base = shareBase()
+
+  const handleShare = async () => {
+    if (base === null) {
+      setStatus({ kind: 'error', text: t("Erreur : le partage par lien demande la version web de Meriz, ou une adresse publique configurée (VITE_PUBLIC_URL).") })
+      return
+    }
+    const link = buildShareLink(base, state, mpdSettings, documentName)
+    if (!link.ok) {
+      setStatus({
+        kind: 'error',
+        text: t("Erreur : modèle trop lourd pour un lien ({0} caractères, limite {1}). Enregistrez une copie en fichier pour le partager.", [link.length, SHARE_LINK_LIMIT]),
+      })
+      return
+    }
+    const frozen = t("C'est une copie figée : vos modifications suivantes n'y seront pas.")
+    const long = link.long ? ' ' + t("Ce lien est long : certaines messageries peuvent le couper.") : ''
+    try {
+      await navigator.clipboard.writeText(link.url)
+      setStatus({ kind: 'info', text: t("Lien copié.") + ' ' + frozen + long })
+    } catch {
+      setManualLink(link.url)
+      setStatus({ kind: 'info', text: frozen + long })
+    }
+  }
+
   const handleImport = async (file: File) => {
     if (!onImportFile) return
     const error = await onImportFile(file)
@@ -138,11 +168,14 @@ export function FileActions({
           {onNewDocument && <button type="button" className={buttonClass + ' !justify-start'} onClick={() => { closeMenu(); onNewDocument() }}><Icon name="plus" />{t("Nouveau")}</button>}
           {onImportFile && <ImportFileButton className={buttonClass + ' !justify-start'} onFile={file => { closeMenu(); void handleImport(file) }}><Icon name="folder" />{t("Ouvrir")}</ImportFileButton>}
           {exportModel && <button type="button" className={buttonClass + ' !justify-start'} onClick={() => { closeMenu(); void handleSave() }}><Icon name="save" />{t("Enregistrer une copie en fichier")}</button>}
+          {exportModel && <button type="button" className={buttonClass + ' !justify-start'} onClick={() => { closeMenu(); void handleShare() }}><Icon name="link" />{t("Partager par lien")}</button>}
           {exportImage && (['png', 'svg', 'pdf'] as const).map(format => <button key={format} type="button" className={buttonClass + ' !justify-start'} disabled={!mcdVisible} onClick={() => { closeMenu(); void handleExport(format) }}><Icon name="image" />{EXPORTS[format].label()}</button>)}
         </div>
       </details>
       {exportModel && <button type="button" className={buttonClass} title={t("Enregistrer une copie en fichier")} aria-label={t("Enregistrer une copie en fichier")} onClick={() => void handleSave()}><Icon name="save" /><span className="hidden md:inline">{t("Enregistrer")}</span></button>}
+      {exportModel && base !== null && <button type="button" className={buttonClass} title={t("Partager par lien")} aria-label={t("Partager par lien")} onClick={() => void handleShare()}><Icon name="link" /><span className="hidden xl:inline">{t("Partager")}</span></button>}
       {exportImage && <button type="button" className={buttonClass} disabled={!mcdVisible} title={t("Exporter le MCD en image PNG")} aria-label={t("Exporter le MCD en image PNG")} onClick={() => void handleExport('png')}><Icon name="image" /><span className="hidden lg:inline">{t("Image")}</span></button>}
+      <ShareLinkDialog url={manualLink} onClose={() => setManualLink(null)} />
     </div>
   )
 }

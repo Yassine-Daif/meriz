@@ -29,6 +29,8 @@ import type { CollaborationInfo } from './useCollaboration'
  */
 export type EditorTarget =
   | { kind: 'document' }
+  /** Un modèle reçu par lien : une copie figée, consultée sans compte. */
+  | { kind: 'shared' }
   | {
       kind: 'assignment'
       classroomId: string
@@ -185,6 +187,15 @@ export function editorChrome(target: EditorTarget): EditorChrome {
   switch (target.kind) {
     case 'document':
       return { canRename: true, documentActions: true, readOnly: false }
+    case 'shared':
+      // Rien ne s'enregistre : garder le modèle passe par « Garder une copie ».
+      return {
+        contentLabel: t("Lien partagé"),
+        backLabel: t("Retour à l'accueil"),
+        canRename: false,
+        documentActions: false,
+        readOnly: true,
+      }
     case 'assignment':
       return {
         contentLabel: FIELD_LABEL[target.field],
@@ -248,7 +259,7 @@ export function editorChrome(target: EditorTarget): EditorChrome {
  * revient par la porte d'entrée, celle de la page d'origine.
  */
 export function returnTarget(target: EditorTarget): { page: ConnectedPage; opening: Opening } | null {
-  if (target.kind === "document") {
+  if (target.kind === "document" || target.kind === 'shared') {
     return null
   }
   if (target.kind === 'group') {

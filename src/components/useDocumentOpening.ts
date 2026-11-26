@@ -275,6 +275,35 @@ export function useDocumentOpening({
   )
 
   /**
+   * Ouvre un modèle reçu par lien. C'est une copie figée : rien n'est
+   * écrit dans les documents de l'appareil ni du compte, tant que la
+   * personne ne choisit pas « Garder une copie ».
+   */
+  const openSharedModel = useCallback(
+    (shared: { state: McdEditorState; mpdSettings: MpdSettings | null; name: string | null }) => {
+      const now = new Date().toISOString()
+      const document: OpenedDocument = {
+        meta: { id: `shared:${now}`, name: shared.name ?? t("Modèle partagé"), createdAt: now, updatedAt: now },
+        state: shared.state,
+        mpdSettings: shared.mpdSettings ?? DEFAULT_MPD_SETTINGS,
+      }
+      clearAnnouncement()
+      setOpened((previous) => {
+        previous?.saver.dispose()
+        return { spaceKey, document, saver: createInertSaver(), cloud, target: { kind: 'shared' } }
+      })
+    },
+    [spaceKey, cloud, clearAnnouncement],
+  )
+
+  /** Garde le modèle partagé ouvert comme document de l'espace courant, puis l'ouvre. */
+  const keepSharedCopy = useCallback(async (): Promise<ApiError | null> => {
+    if (current?.target.kind !== 'shared') return null
+    const { meta, state, mpdSettings } = current.document
+    return createAndOpen(meta.name, state, mpdSettings)
+  }, [current, createAndOpen])
+
+  /**
    * Corriger à deux le travail d'un élève. Le document part **vide** :
    * il se remplit par la synchronisation Yjs. Semer ici le contenu déjà
    * affiché doublerait tout le modèle à la fusion.
@@ -393,6 +422,8 @@ export function useDocumentOpening({
     importFile,
     openAssignmentModel,
     openReadOnlyModel,
+    openSharedModel,
+    keepSharedCopy,
     openCollaboration,
     observeCollaboration,
     rename,
