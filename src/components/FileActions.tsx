@@ -1,4 +1,6 @@
 import { useToast } from './ui/toastContext'
+import { SqlImportDialog } from './SqlImportDialog'
+import type { ImportSql } from './SqlImportDialog'
 import { t } from "../i18n/runtime"
 import { useLanguage } from "../lib/useLanguage"
 import { Icon } from './ui/Icon'
@@ -27,6 +29,8 @@ interface FileActionsProps {
   onNewDocument?: () => void
   /** Importe un fichier comme nouveau document : message d'erreur, ou null. */
   onImportFile?: (file: File) => Promise<string | null>
+  /** Reconstruit un MCD depuis un script SQL, comme nouveau document. */
+  onImportSql?: ImportSql
 }
 
 type ExportFormat = 'png' | 'svg' | 'pdf'
@@ -62,9 +66,11 @@ export function FileActions({
   mcdVisible,
   onNewDocument,
   onImportFile,
+  onImportSql,
 }: FileActionsProps) {
   useLanguage()
   const menu = useRef<HTMLDetailsElement>(null)
+  const [sqlOpen, setSqlOpen] = useState(false)
   const [menuAt, setMenuAt] = useState({ left: 12, top: 60, width: 260 })
   useEffect(() => {
     const closeOutside = (event: globalThis.PointerEvent) => { if (event.target instanceof Node && !menu.current?.contains(event.target)) menu.current?.removeAttribute('open') }
@@ -167,6 +173,7 @@ export function FileActions({
         <div style={menuAt} className="editor-file-menu fixed z-50 flex max-w-[calc(100vw-24px)] flex-col gap-1 rounded-card border border-line-strong bg-surface p-2 shadow-soft">
           {onNewDocument && <button type="button" className={buttonClass + ' !justify-start'} onClick={() => { closeMenu(); onNewDocument() }}><Icon name="plus" />{t("Nouveau")}</button>}
           {onImportFile && <ImportFileButton className={buttonClass + ' !justify-start'} onFile={file => { closeMenu(); void handleImport(file) }}><Icon name="folder" />{t("Ouvrir")}</ImportFileButton>}
+          {onImportSql && <button type="button" className={buttonClass + ' !justify-start'} onClick={() => { closeMenu(); setSqlOpen(true) }}><Icon name="download" />{t("Importer un script SQL")}</button>}
           {exportModel && <button type="button" className={buttonClass + ' !justify-start'} onClick={() => { closeMenu(); void handleSave() }}><Icon name="save" />{t("Enregistrer une copie en fichier")}</button>}
           {exportModel && <button type="button" className={buttonClass + ' !justify-start'} onClick={() => { closeMenu(); void handleShare() }}><Icon name="link" />{t("Partager par lien")}</button>}
           {exportImage && (['png', 'svg', 'pdf'] as const).map(format => <button key={format} type="button" className={buttonClass + ' !justify-start'} disabled={!mcdVisible} onClick={() => { closeMenu(); void handleExport(format) }}><Icon name="image" />{EXPORTS[format].label()}</button>)}
@@ -176,6 +183,7 @@ export function FileActions({
       {exportModel && base !== null && <button type="button" className={buttonClass} title={t("Partager par lien")} aria-label={t("Partager par lien")} onClick={() => void handleShare()}><Icon name="link" /><span className="hidden xl:inline">{t("Partager")}</span></button>}
       {exportImage && <button type="button" className={buttonClass} disabled={!mcdVisible} title={t("Exporter le MCD en image PNG")} aria-label={t("Exporter le MCD en image PNG")} onClick={() => void handleExport('png')}><Icon name="image" /><span className="hidden lg:inline">{t("Image")}</span></button>}
       <ShareLinkDialog url={manualLink} onClose={() => setManualLink(null)} />
+      {onImportSql && <SqlImportDialog open={sqlOpen} onClose={() => setSqlOpen(false)} onCreate={onImportSql} />}
     </div>
   )
 }

@@ -150,6 +150,7 @@ export function App() {
     newDocument,
     openExample,
     importFile,
+    importSql,
     openAssignmentModel,
     openReadOnlyModel,
     openSharedModel,
@@ -390,6 +391,7 @@ export function App() {
               onNewDocument={newDocument}
               onOpenExample={openExample}
               onImportFile={importFile}
+              onImportSql={importSql}
               onOpenWorkDocument={openWorkDocument}
               onOpenReadOnlyModel={openReadOnlyModel}
             />
@@ -427,6 +429,7 @@ export function App() {
           onNewDocument={newDocument}
           onOpenExample={openExample}
           onImportFile={importFile}
+          onImportSql={importSql}
           onShowSignIn={() => showAuth('sign-in')}
           onShowSignUp={() => showAuth('sign-up')}
           announcement={homeAnnouncement}
@@ -500,6 +503,7 @@ export function App() {
         backLabel={chrome.backLabel}
         onNewDocument={chrome.documentActions ? () => void newDocument() : undefined}
         onImportFile={chrome.documentActions ? importFile : undefined}
+        onImportSql={chrome.documentActions ? importSql : undefined}
         collaboration={collaboration}
         onStartCollaboration={startCollaboration}
         onStopCollaboration={current.target.kind === 'coedit' ? observeCollaboration : undefined}

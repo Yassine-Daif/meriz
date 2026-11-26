@@ -186,6 +186,13 @@ export function useDocumentOpening({
     [createAndOpen],
   )
 
+  /** Nouveau document depuis un MCD reconstruit d'un script SQL. */
+  const importSql = useCallback(
+    async (name: string, state: McdEditorState, mpdSettings: MpdSettings): Promise<string | null> =>
+      (await createAndOpen(name, state, mpdSettings))?.message ?? null,
+    [createAndOpen],
+  )
+
   /**
    * Ouvre l'outil MCD sur la base ou le corrigé d'un devoir. Le contenu
    * vient du serveur ; un contenu absent ou illisible donne un modèle
@@ -420,6 +427,7 @@ export function useDocumentOpening({
     newDocument,
     openExample,
     importFile,
+    importSql,
     openAssignmentModel,
     openReadOnlyModel,
     openSharedModel,

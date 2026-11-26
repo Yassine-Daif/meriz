@@ -403,6 +403,8 @@ INNER JOIN Client ON Commande.numeroClient = Client.numeroClient;`)}
               <li>
                 {t("Vue Code : choisis Laravel ou Symfony, et copie les fichiers dans ton projet.")}</li>
             </ol>
+            <p className="mt-3">
+              {t("Tu pars d'une base existante ? Menu Fichier, « Importer un script SQL » : Meriz lit les CREATE TABLE et propose un MCD. C'est une aide, pas une conversion exacte. Le SQL ne dit pas les cardinalités minimales ni le nom des associations : relis le rapport et corrige.")}</p>
             <TryButton onSelectView={onSelectView} />
           </Section>
 

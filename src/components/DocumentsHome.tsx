@@ -1,4 +1,5 @@
 import { t } from "../i18n/runtime"
+import type { ImportSql } from './SqlImportDialog'
 import { useLanguage } from "../lib/useLanguage"
 import type { ApiError } from '../lib/apiClient'
 import type { DocumentRepository } from '../lib/documentRepository'
@@ -23,6 +24,7 @@ interface DocumentsHomeProps {
   onOpenExample: () => Promise<ApiError | null>
   /** Importe un fichier comme nouveau document : message d'erreur, ou null. */
   onImportFile: (file: File) => Promise<string | null>
+  onImportSql: ImportSql
   onShowSignIn: () => void
   onShowSignUp: () => void
   /** Message à annoncer à l'arrivée (ex. connexion réussie). */
@@ -77,6 +79,7 @@ export function DocumentsHome({
   onNewDocument,
   onOpenExample,
   onImportFile,
+  onImportSql,
   onShowSignIn,
   onShowSignUp,
   announcement,
@@ -139,6 +142,7 @@ export function DocumentsHome({
               onNewDocument={onNewDocument}
               onOpenExample={onOpenExample}
               onImportFile={onImportFile}
+              onImportSql={onImportSql}
               announcement={announcement}
             />
           </div>
