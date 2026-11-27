@@ -37,6 +37,7 @@ import { NavRail } from './NavRail'
 import { McdView } from './McdView'
 import { DictionaryView } from './DictionaryView'
 import { MldView } from './MldView'
+import { UmlView } from './UmlView'
 import { MpdView } from './MpdView'
 import { SqlView } from './SqlView'
 import { LearnView } from './LearnView'
@@ -446,6 +447,8 @@ export function Editor({
               }
               readOnly={locked}
             />
+
+            {activeView === 'uml' && <UmlView mcd={state.mcd} layout={state.layout} />}
 
             {activeView === 'mld' && (
               <MldView

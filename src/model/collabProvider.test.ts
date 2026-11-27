@@ -706,7 +706,7 @@ describe('observation silencieuse et contexte de présence', () => {
     eleve.provider.start()
     prof.provider.start()
     const before = prof.doc.snapshot()
-    for (const view of ['dictionnaire', 'mcd', 'mld', 'mpd', 'sql', 'code'] as const) {
+    for (const view of ['dictionnaire', 'mcd', 'uml', 'mld', 'mpd', 'sql', 'code'] as const) {
       eleve.provider.publish({ cursor: null, selection: ['ent-client'], view })
       expect(prof.provider.others()[0]?.view).toBe(view)
       expect(prof.provider.others()[0]?.selection).toEqual(['ent-client'])

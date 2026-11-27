@@ -9,6 +9,7 @@ import { t } from "../i18n/runtime"
 export type ViewId =
   | 'dictionnaire'
   | 'mcd'
+  | 'uml'
   | 'mld'
   | 'mpd'
   | 'sql'
@@ -24,6 +25,7 @@ export interface ViewInfo {
 export const VIEWS: readonly ViewInfo[] = [
   { id: 'dictionnaire', get label() { return t("Dictionnaire") } },
   { id: 'mcd', get label() { return t("MCD") } },
+  { id: 'uml', get label() { return t("UML") } },
   { id: 'mld', get label() { return t("MLD") } },
   { id: 'mpd', get label() { return t("MPD") } },
   { id: 'sql', get label() { return t("SQL") } },

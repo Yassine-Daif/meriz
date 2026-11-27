@@ -13,7 +13,7 @@ export function recommendedMode(category: UsageCategory | null | undefined): Int
 }
 export const BEGINNER_VIEWS: readonly ViewId[] = ['dictionnaire', 'mcd', 'mld', 'apprendre', 'apropos']
 export function visibleViews(mode: InterfaceMode): readonly ViewId[] {
-  return mode === 'beginner' ? BEGINNER_VIEWS : [...BEGINNER_VIEWS, 'mpd', 'sql', 'code']
+  return mode === 'beginner' ? BEGINNER_VIEWS : [...BEGINNER_VIEWS, 'uml', 'mpd', 'sql', 'code']
 }
 
 const KEY = 'meriz-interface-mode'

@@ -58,7 +58,7 @@ export interface CollabSelectionBox extends CollabCursor {
 }
 
 /** Ce qu'un participant montre de lui : où il est, ce qu'il a choisi. */
-export type CollabView = 'dictionnaire' | 'mcd' | 'mld' | 'mpd' | 'sql' | 'code'
+export type CollabView = 'dictionnaire' | 'mcd' | 'uml' | 'mld' | 'mpd' | 'sql' | 'code'
 
 export interface CollabPresence {
   view?: CollabView | null
@@ -216,7 +216,7 @@ export function visibleCollaborators(participants: CollabUser[], others: RemoteP
 }
 
 export function readCollabView(raw: unknown): CollabView | null {
-  return raw === 'dictionnaire' || raw === 'mcd' || raw === 'mld' || raw === 'mpd' || raw === 'sql' || raw === 'code' ? raw : null
+  return raw === 'dictionnaire' || raw === 'mcd' || raw === 'uml' || raw === 'mld' || raw === 'mpd' || raw === 'sql' || raw === 'code' ? raw : null
 }
 
 export function createCollabProvider({ sync, transport, me, readOnly = false }: CollabProviderOptions): CollabProvider {
