@@ -1,0 +1,258 @@
+{
+  "format": "meriz-mcd",
+  "version": 3,
+  "name": "Hôtel",
+  "mcd": {
+    "properties": [
+      {
+        "id": "prop-numero-hotel",
+        "name": "numeroHotel",
+        "type": "entier"
+      },
+      {
+        "id": "prop-nom-hotel",
+        "name": "nomHotel",
+        "type": "texte",
+        "size": 100
+      },
+      {
+        "id": "prop-ville-hotel",
+        "name": "villeHotel",
+        "type": "texte",
+        "size": 50
+      },
+      {
+        "id": "prop-nombre-etoiles",
+        "name": "nombreEtoiles",
+        "type": "entier"
+      },
+      {
+        "id": "prop-numero-chambre",
+        "name": "numeroChambre",
+        "type": "entier"
+      },
+      {
+        "id": "prop-etage",
+        "name": "etage",
+        "type": "entier"
+      },
+      {
+        "id": "prop-prix-nuit",
+        "name": "prixNuit",
+        "type": "decimal"
+      },
+      {
+        "id": "prop-numero-sejour",
+        "name": "numeroSejour",
+        "type": "entier"
+      },
+      {
+        "id": "prop-date-arrivee",
+        "name": "dateArrivee",
+        "type": "date"
+      },
+      {
+        "id": "prop-date-depart",
+        "name": "dateDepart",
+        "type": "date"
+      },
+      {
+        "id": "prop-numero-client",
+        "name": "numeroClient",
+        "type": "entier"
+      },
+      {
+        "id": "prop-nom-client",
+        "name": "nomClient",
+        "type": "texte",
+        "size": 50
+      },
+      {
+        "id": "prop-telephone-client",
+        "name": "telephoneClient",
+        "type": "texte",
+        "size": 15
+      }
+    ],
+    "entities": [
+      {
+        "id": "ent-hotel",
+        "name": "Hotel",
+        "attributes": [
+          {
+            "propertyId": "prop-numero-hotel",
+            "isIdentifier": true
+          },
+          {
+            "propertyId": "prop-nom-hotel",
+            "isIdentifier": false
+          },
+          {
+            "propertyId": "prop-ville-hotel",
+            "isIdentifier": false
+          },
+          {
+            "propertyId": "prop-nombre-etoiles",
+            "isIdentifier": false
+          }
+        ]
+      },
+      {
+        "id": "ent-chambre",
+        "name": "Chambre",
+        "attributes": [
+          {
+            "propertyId": "prop-numero-chambre",
+            "isIdentifier": true
+          },
+          {
+            "propertyId": "prop-etage",
+            "isIdentifier": false
+          },
+          {
+            "propertyId": "prop-prix-nuit",
+            "isIdentifier": false
+          }
+        ]
+      },
+      {
+        "id": "ent-sejour",
+        "name": "Sejour",
+        "attributes": [
+          {
+            "propertyId": "prop-numero-sejour",
+            "isIdentifier": true
+          },
+          {
+            "propertyId": "prop-date-arrivee",
+            "isIdentifier": false
+          },
+          {
+            "propertyId": "prop-date-depart",
+            "isIdentifier": false
+          }
+        ]
+      },
+      {
+        "id": "ent-client",
+        "name": "Client",
+        "attributes": [
+          {
+            "propertyId": "prop-numero-client",
+            "isIdentifier": true
+          },
+          {
+            "propertyId": "prop-nom-client",
+            "isIdentifier": false
+          },
+          {
+            "propertyId": "prop-telephone-client",
+            "isIdentifier": false
+          }
+        ]
+      }
+    ],
+    "associations": [
+      {
+        "id": "asso-comporter",
+        "name": "comporter",
+        "attributes": [],
+        "legs": [
+          {
+            "id": "leg-comporter-chambre",
+            "entityId": "ent-chambre",
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            },
+            "relative": true
+          },
+          {
+            "id": "leg-comporter-hotel",
+            "entityId": "ent-hotel",
+            "cardinality": {
+              "min": 1,
+              "max": "n"
+            }
+          }
+        ]
+      },
+      {
+        "id": "asso-occuper",
+        "name": "occuper",
+        "attributes": [],
+        "legs": [
+          {
+            "id": "leg-occuper-sejour",
+            "entityId": "ent-sejour",
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            }
+          },
+          {
+            "id": "leg-occuper-chambre",
+            "entityId": "ent-chambre",
+            "cardinality": {
+              "min": 0,
+              "max": "n"
+            }
+          }
+        ]
+      },
+      {
+        "id": "asso-effectuer",
+        "name": "effectuer",
+        "attributes": [],
+        "legs": [
+          {
+            "id": "leg-effectuer-sejour",
+            "entityId": "ent-sejour",
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            }
+          },
+          {
+            "id": "leg-effectuer-client",
+            "entityId": "ent-client",
+            "cardinality": {
+              "min": 0,
+              "max": "n"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "layout": {
+    "ent-hotel": {
+      "x": 0,
+      "y": 120
+    },
+    "ent-chambre": {
+      "x": 460,
+      "y": 120
+    },
+    "ent-sejour": {
+      "x": 920,
+      "y": 120
+    },
+    "ent-client": {
+      "x": 920,
+      "y": 460
+    },
+    "asso-comporter": {
+      "x": 240,
+      "y": 0
+    },
+    "asso-occuper": {
+      "x": 700,
+      "y": 0
+    },
+    "asso-effectuer": {
+      "x": 1180,
+      "y": 330
+    }
+  }
+}

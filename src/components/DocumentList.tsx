@@ -12,6 +12,8 @@ import { DocumentRow } from './DocumentRow'
 import { ImportFileButton } from './ImportFileButton'
 import { ModelImportDialog } from './ModelImportDialog'
 import type { ImportModel } from './ModelImportDialog'
+import { ExerciseBankDialog } from './ExerciseBankDialog'
+import type { OpenExercise } from './ExerciseBankDialog'
 import { Button } from './ui/Button'
 import { buttonClass } from './ui/buttonClass'
 import { Notice } from './ui/Notice'
@@ -30,6 +32,8 @@ interface DocumentListProps {
   onImportFile: (file: File) => Promise<string | null>
   /** Reconstruit un MCD depuis un autre outil (SQL, Looping, Mocodo) et l'ouvre. */
   onImportModel: ImportModel
+  /** Ouvre un cas de la banque d'exercices : message d'erreur, ou null. */
+  onOpenExercise: OpenExercise
   /** Message à annoncer à l'arrivée (ex. connexion réussie). */
   announcement?: string | null
   /**
@@ -58,6 +62,7 @@ export function DocumentList({
   onOpenExample,
   onImportFile,
   onImportModel,
+  onOpenExercise,
   announcement = null,
   assignments,
 }: DocumentListProps) {
@@ -70,6 +75,7 @@ export function DocumentList({
   const [status, setStatus] = useState<StatusMessage | null>(null)
   const [busy, setBusy] = useState(false)
   const [importOpen, setImportOpen] = useState(false)
+  const [exercisesOpen, setExercisesOpen] = useState(false)
   const [pendingDelete, setPendingDelete] = useState<DocumentMeta | null>(null)
   const listHeadingRef = useRef<HTMLHeadingElement>(null)
 
@@ -173,6 +179,8 @@ export function DocumentList({
           {t("Ouvrir un fichier")}</ImportFileButton>
         <Button variant="secondary" onClick={() => setImportOpen(true)} disabled={busy}>
           {t("Importer depuis un autre outil")}</Button>
+        <Button variant="secondary" onClick={() => setExercisesOpen(true)} disabled={busy}>
+          {t("Banque d'exercices")}</Button>
         <Button variant="ghost" onClick={() => void run(onOpenExample)} disabled={busy}>
           {t("Découvrir avec l'exemple")}</Button>
       </div>
@@ -257,6 +265,7 @@ export function DocumentList({
       )}
 
       <ModelImportDialog open={importOpen} onClose={() => setImportOpen(false)} onCreate={onImportModel} />
+      <ExerciseBankDialog open={exercisesOpen} onClose={() => setExercisesOpen(false)} onOpen={onOpenExercise} />
       <ConfirmDialog
         open={pendingDelete !== null}
         title={deleteCopy.title}

@@ -1,5 +1,6 @@
 import { t } from "../i18n/runtime"
 import type { ImportModel } from './ModelImportDialog'
+import type { OpenExercise } from './ExerciseBankDialog'
 import { useLanguage } from "../lib/useLanguage"
 import type { ApiError } from '../lib/apiClient'
 import type { DocumentRepository } from '../lib/documentRepository'
@@ -25,6 +26,8 @@ interface DocumentsHomeProps {
   /** Importe un fichier comme nouveau document : message d'erreur, ou null. */
   onImportFile: (file: File) => Promise<string | null>
   onImportModel: ImportModel
+  /** Ouvre un cas de la banque d'exercices : message d'erreur, ou null. */
+  onOpenExercise: OpenExercise
   onShowSignIn: () => void
   onShowSignUp: () => void
   /** Message à annoncer à l'arrivée (ex. connexion réussie). */
@@ -80,6 +83,7 @@ export function DocumentsHome({
   onOpenExample,
   onImportFile,
   onImportModel,
+  onOpenExercise,
   onShowSignIn,
   onShowSignUp,
   announcement,
@@ -143,6 +147,7 @@ export function DocumentsHome({
               onOpenExample={onOpenExample}
               onImportFile={onImportFile}
               onImportModel={onImportModel}
+              onOpenExercise={onOpenExercise}
               announcement={announcement}
             />
           </div>

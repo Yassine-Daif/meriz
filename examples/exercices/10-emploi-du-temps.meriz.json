@@ -1,0 +1,158 @@
+{
+  "format": "meriz-mcd",
+  "version": 3,
+  "name": "Emploi du temps",
+  "mcd": {
+    "properties": [
+      {
+        "id": "prop-code-classe",
+        "name": "codeClasse",
+        "type": "texte",
+        "size": 10
+      },
+      {
+        "id": "prop-effectif",
+        "name": "effectif",
+        "type": "entier"
+      },
+      {
+        "id": "prop-code-matiere",
+        "name": "codeMatiere",
+        "type": "texte",
+        "size": 10
+      },
+      {
+        "id": "prop-libelle-matiere",
+        "name": "libelleMatiere",
+        "type": "texte",
+        "size": 50
+      },
+      {
+        "id": "prop-numero-enseignant",
+        "name": "numeroEnseignant",
+        "type": "entier"
+      },
+      {
+        "id": "prop-nom-enseignant",
+        "name": "nomEnseignant",
+        "type": "texte",
+        "size": 50
+      },
+      {
+        "id": "prop-heures-par-semaine",
+        "name": "heuresParSemaine",
+        "type": "entier"
+      }
+    ],
+    "entities": [
+      {
+        "id": "ent-classe",
+        "name": "Classe",
+        "attributes": [
+          {
+            "propertyId": "prop-code-classe",
+            "isIdentifier": true
+          },
+          {
+            "propertyId": "prop-effectif",
+            "isIdentifier": false
+          }
+        ]
+      },
+      {
+        "id": "ent-matiere",
+        "name": "Matiere",
+        "attributes": [
+          {
+            "propertyId": "prop-code-matiere",
+            "isIdentifier": true
+          },
+          {
+            "propertyId": "prop-libelle-matiere",
+            "isIdentifier": false
+          }
+        ]
+      },
+      {
+        "id": "ent-enseignant",
+        "name": "Enseignant",
+        "attributes": [
+          {
+            "propertyId": "prop-numero-enseignant",
+            "isIdentifier": true
+          },
+          {
+            "propertyId": "prop-nom-enseignant",
+            "isIdentifier": false
+          }
+        ]
+      }
+    ],
+    "associations": [
+      {
+        "id": "asso-enseigner",
+        "name": "enseigner",
+        "attributes": [
+          {
+            "propertyId": "prop-heures-par-semaine",
+            "isIdentifier": false
+          }
+        ],
+        "legs": [
+          {
+            "id": "leg-enseigner-classe",
+            "entityId": "ent-classe",
+            "cardinality": {
+              "min": 1,
+              "max": "n"
+            }
+          },
+          {
+            "id": "leg-enseigner-matiere",
+            "entityId": "ent-matiere",
+            "cardinality": {
+              "min": 1,
+              "max": "n"
+            }
+          },
+          {
+            "id": "leg-enseigner-enseignant",
+            "entityId": "ent-enseignant",
+            "cardinality": {
+              "min": 1,
+              "max": "n"
+            }
+          }
+        ],
+        "cifs": [
+          {
+            "id": "cif-enseigner-enseignant",
+            "sourceLegIds": [
+              "leg-enseigner-classe",
+              "leg-enseigner-matiere"
+            ],
+            "targetLegId": "leg-enseigner-enseignant"
+          }
+        ]
+      }
+    ]
+  },
+  "layout": {
+    "ent-classe": {
+      "x": 0,
+      "y": 120
+    },
+    "ent-matiere": {
+      "x": 920,
+      "y": 120
+    },
+    "ent-enseignant": {
+      "x": 460,
+      "y": 440
+    },
+    "asso-enseigner": {
+      "x": 460,
+      "y": 160
+    }
+  }
+}

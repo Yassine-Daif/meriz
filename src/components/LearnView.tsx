@@ -8,6 +8,7 @@ import { useLanguage } from "../lib/useLanguage"
 import type { ReactNode } from 'react'
 import { MoreInfo } from './ui/MoreInfo'
 import type { ViewId } from './views'
+import { EXERCISE_LEVELS, exercises, levelLabel } from '../lib/exerciseBank'
 
 interface LearnViewProps {
   onSelectView: (view: ViewId) => void
@@ -27,6 +28,7 @@ const SECTIONS: readonly { id: string; title: string }[] = [
   { id: 'heritage', get title() { return t("11. Héritage et spécialisation") } },
   { id: 'relative', get title() { return t("12. Identification relative") } },
   { id: 'cif', get title() { return t("13. Contrainte d'intégrité fonctionnelle (CIF)") } },
+  { id: 'exercices', get title() { return t("14. Exercices") } },
 ]
 
 /** Mini carte d'entité, dans le style réel du canvas. */
@@ -460,6 +462,32 @@ INNER JOIN Client ON Commande.numeroClient = Client.numeroClient;`)}
             <p>
               {t("Dans Meriz : sélectionne une association d'au moins trois pattes, puis « Ajouter une CIF ». Choisis la cible et coche les sources. La CIF s'écrit sous le nom de l'association, et la patte cible porte la mention CIF.")}</p>
             <TryButton onSelectView={onSelectView} />
+          </Section>
+
+          <Section id="exercices" title={t("14. Exercices")}>
+            <p>
+              {t("Douze cas, du plus simple au plus riche. Chaque énoncé donne le domaine et ses règles de gestion : à toi d'en tirer le MCD.")}</p>
+            <p>
+              {t("Pour en charger un, retourne à l'accueil et choisis « Banque d'exercices ». « Commencer l'exercice » ouvre un document dont le dictionnaire est déjà rempli. « Ouvrir le corrigé » ouvre la solution, vérifiée par Meriz.")}</p>
+            {EXERCISE_LEVELS.map((level) => (
+              <div key={level} className="mt-1">
+                <h4 className="text-sm font-semibold text-ink">{levelLabel(level)}</h4>
+                <div className="mt-1 flex flex-col gap-1.5">
+                  {exercises().filter((exercise) => exercise.level === level).map((exercise) => (
+                    <details key={exercise.id} className="rounded-control border border-line bg-shell px-3 py-2">
+                      <summary className="cursor-pointer font-medium text-ink">
+                        {Number(exercise.id.slice(0, 2))}. {exercise.title}
+                      </summary>
+                      <p className="mt-2">{exercise.context}</p>
+                      <ul className="mt-1 list-disc space-y-1 pl-5">
+                        {exercise.rules.map((rule) => <li key={rule}>{rule}</li>)}
+                      </ul>
+                      <p className="mt-1 text-xs">{t("Notions : {0}", [exercise.notions.join(', ')])}</p>
+                    </details>
+                  ))}
+                </div>
+              </div>
+            ))}
           </Section>
 
           <section

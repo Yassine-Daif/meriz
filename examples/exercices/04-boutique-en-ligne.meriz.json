@@ -1,0 +1,185 @@
+{
+  "format": "meriz-mcd",
+  "version": 2,
+  "name": "Boutique en ligne",
+  "mcd": {
+    "properties": [
+      {
+        "id": "prop-numero-client",
+        "name": "numeroClient",
+        "type": "entier"
+      },
+      {
+        "id": "prop-nom-client",
+        "name": "nomClient",
+        "type": "texte",
+        "size": 50
+      },
+      {
+        "id": "prop-email-client",
+        "name": "emailClient",
+        "type": "texte",
+        "size": 100
+      },
+      {
+        "id": "prop-numero-commande",
+        "name": "numeroCommande",
+        "type": "entier"
+      },
+      {
+        "id": "prop-date-commande",
+        "name": "dateCommande",
+        "type": "date"
+      },
+      {
+        "id": "prop-reference-produit",
+        "name": "referenceProduit",
+        "type": "texte",
+        "size": 20
+      },
+      {
+        "id": "prop-libelle-produit",
+        "name": "libelleProduit",
+        "type": "texte",
+        "size": 100
+      },
+      {
+        "id": "prop-prix-unitaire",
+        "name": "prixUnitaire",
+        "type": "decimal"
+      },
+      {
+        "id": "prop-quantite",
+        "name": "quantite",
+        "type": "entier"
+      }
+    ],
+    "entities": [
+      {
+        "id": "ent-client",
+        "name": "Client",
+        "attributes": [
+          {
+            "propertyId": "prop-numero-client",
+            "isIdentifier": true
+          },
+          {
+            "propertyId": "prop-nom-client",
+            "isIdentifier": false
+          },
+          {
+            "propertyId": "prop-email-client",
+            "isIdentifier": false
+          }
+        ]
+      },
+      {
+        "id": "ent-commande",
+        "name": "Commande",
+        "attributes": [
+          {
+            "propertyId": "prop-numero-commande",
+            "isIdentifier": true
+          },
+          {
+            "propertyId": "prop-date-commande",
+            "isIdentifier": false
+          }
+        ]
+      },
+      {
+        "id": "ent-produit",
+        "name": "Produit",
+        "attributes": [
+          {
+            "propertyId": "prop-reference-produit",
+            "isIdentifier": true
+          },
+          {
+            "propertyId": "prop-libelle-produit",
+            "isIdentifier": false
+          },
+          {
+            "propertyId": "prop-prix-unitaire",
+            "isIdentifier": false
+          }
+        ]
+      }
+    ],
+    "associations": [
+      {
+        "id": "asso-passer",
+        "name": "passer",
+        "attributes": [],
+        "legs": [
+          {
+            "id": "leg-passer-client",
+            "entityId": "ent-client",
+            "cardinality": {
+              "min": 0,
+              "max": "n"
+            }
+          },
+          {
+            "id": "leg-passer-commande",
+            "entityId": "ent-commande",
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            }
+          }
+        ]
+      },
+      {
+        "id": "asso-contenir",
+        "name": "contenir",
+        "attributes": [
+          {
+            "propertyId": "prop-quantite",
+            "isIdentifier": false
+          }
+        ],
+        "legs": [
+          {
+            "id": "leg-contenir-commande",
+            "entityId": "ent-commande",
+            "cardinality": {
+              "min": 1,
+              "max": "n"
+            }
+          },
+          {
+            "id": "leg-contenir-produit",
+            "entityId": "ent-produit",
+            "cardinality": {
+              "min": 0,
+              "max": "n"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "layout": {
+    "ent-client": {
+      "x": 0,
+      "y": 120
+    },
+    "ent-commande": {
+      "x": 460,
+      "y": 120
+    },
+    "ent-produit": {
+      "x": 920,
+      "y": 120
+    },
+    "asso-passer": {
+      "x": 250,
+      "y": 0
+    },
+    "asso-contenir": {
+      "x": 700,
+      "y": 0
+    }
+  }
+}

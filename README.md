@@ -27,6 +27,8 @@ Le code généré pose la couche de données, pas une application complète. Il 
 
 Pour démarrer, le bouton « Découvrir avec l'exemple » ouvre le modèle Client passe Commande. Un modèle plus complet est fourni dans [examples/universite.meriz.json](examples/universite.meriz.json) : importez-le avec « Ouvrir un fichier ».
 
+Pour s'entraîner, le bouton « Banque d'exercices » propose douze cas, du club de sport à l'université, sur trois niveaux. Chaque cas a un énoncé avec ses règles de gestion et un corrigé vérifié par Meriz. On commence avec le dictionnaire des données déjà rempli, ou l'on ouvre directement le corrigé. Les corrigés sont dans [examples/exercices](examples/exercices), et les énoncés se relisent dans la page Apprendre.
+
 ## Une interface adaptée au niveau
 
 À la première ouverture d'un document, Meriz propose une interface Débutant ou Complète. Le choix est modifiable dans le profil et les préférences. Il est conservé dans le compte, ou sur l'appareil sans compte. Une préférence locale ne remplace pas celle d'un compte connecté.

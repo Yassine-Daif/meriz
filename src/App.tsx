@@ -151,6 +151,7 @@ export function App() {
     openExample,
     importFile,
     importModel,
+    openExercise,
     openAssignmentModel,
     openReadOnlyModel,
     openSharedModel,
@@ -392,6 +393,7 @@ export function App() {
               onOpenExample={openExample}
               onImportFile={importFile}
               onImportModel={importModel}
+              onOpenExercise={openExercise}
               onOpenWorkDocument={openWorkDocument}
               onOpenReadOnlyModel={openReadOnlyModel}
             />
@@ -430,6 +432,7 @@ export function App() {
           onOpenExample={openExample}
           onImportFile={importFile}
           onImportModel={importModel}
+          onOpenExercise={openExercise}
           onShowSignIn={() => showAuth('sign-in')}
           onShowSignUp={() => showAuth('sign-up')}
           announcement={homeAnnouncement}

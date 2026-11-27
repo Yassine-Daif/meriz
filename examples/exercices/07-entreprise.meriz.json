@@ -1,0 +1,150 @@
+{
+  "format": "meriz-mcd",
+  "version": 2,
+  "name": "Entreprise",
+  "mcd": {
+    "properties": [
+      {
+        "id": "prop-matricule",
+        "name": "matricule",
+        "type": "texte",
+        "size": 10
+      },
+      {
+        "id": "prop-nom-employe",
+        "name": "nomEmploye",
+        "type": "texte",
+        "size": 50
+      },
+      {
+        "id": "prop-prenom-employe",
+        "name": "prenomEmploye",
+        "type": "texte",
+        "size": 50
+      },
+      {
+        "id": "prop-salaire",
+        "name": "salaire",
+        "type": "decimal"
+      },
+      {
+        "id": "prop-code-service",
+        "name": "codeService",
+        "type": "texte",
+        "size": 10
+      },
+      {
+        "id": "prop-libelle-service",
+        "name": "libelleService",
+        "type": "texte",
+        "size": 50
+      }
+    ],
+    "entities": [
+      {
+        "id": "ent-employe",
+        "name": "Employe",
+        "attributes": [
+          {
+            "propertyId": "prop-matricule",
+            "isIdentifier": true
+          },
+          {
+            "propertyId": "prop-nom-employe",
+            "isIdentifier": false
+          },
+          {
+            "propertyId": "prop-prenom-employe",
+            "isIdentifier": false
+          },
+          {
+            "propertyId": "prop-salaire",
+            "isIdentifier": false
+          }
+        ]
+      },
+      {
+        "id": "ent-service",
+        "name": "Service",
+        "attributes": [
+          {
+            "propertyId": "prop-code-service",
+            "isIdentifier": true
+          },
+          {
+            "propertyId": "prop-libelle-service",
+            "isIdentifier": false
+          }
+        ]
+      }
+    ],
+    "associations": [
+      {
+        "id": "asso-travailler",
+        "name": "travailler",
+        "attributes": [],
+        "legs": [
+          {
+            "id": "leg-travailler-employe",
+            "entityId": "ent-employe",
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            }
+          },
+          {
+            "id": "leg-travailler-service",
+            "entityId": "ent-service",
+            "cardinality": {
+              "min": 1,
+              "max": "n"
+            }
+          }
+        ]
+      },
+      {
+        "id": "asso-encadrer",
+        "name": "encadrer",
+        "attributes": [],
+        "legs": [
+          {
+            "id": "leg-encadrer-employe-chef",
+            "entityId": "ent-employe",
+            "cardinality": {
+              "min": 0,
+              "max": "n"
+            },
+            "role": "chef"
+          },
+          {
+            "id": "leg-encadrer-employe-subordonne",
+            "entityId": "ent-employe",
+            "cardinality": {
+              "min": 0,
+              "max": 1
+            },
+            "role": "subordonne"
+          }
+        ]
+      }
+    ]
+  },
+  "layout": {
+    "ent-employe": {
+      "x": 0,
+      "y": 160
+    },
+    "ent-service": {
+      "x": 620,
+      "y": 160
+    },
+    "asso-travailler": {
+      "x": 330,
+      "y": 200
+    },
+    "asso-encadrer": {
+      "x": 40,
+      "y": 0
+    }
+  }
+}

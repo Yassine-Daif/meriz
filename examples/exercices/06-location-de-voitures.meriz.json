@@ -1,0 +1,251 @@
+{
+  "format": "meriz-mcd",
+  "version": 2,
+  "name": "Location de voitures",
+  "mcd": {
+    "properties": [
+      {
+        "id": "prop-numero-client",
+        "name": "numeroClient",
+        "type": "entier"
+      },
+      {
+        "id": "prop-nom-client",
+        "name": "nomClient",
+        "type": "texte",
+        "size": 50
+      },
+      {
+        "id": "prop-telephone-client",
+        "name": "telephoneClient",
+        "type": "texte",
+        "size": 15
+      },
+      {
+        "id": "prop-numero-location",
+        "name": "numeroLocation",
+        "type": "entier"
+      },
+      {
+        "id": "prop-date-debut",
+        "name": "dateDebut",
+        "type": "date"
+      },
+      {
+        "id": "prop-date-fin",
+        "name": "dateFin",
+        "type": "date"
+      },
+      {
+        "id": "prop-kilometrage-depart",
+        "name": "kilometrageDepart",
+        "type": "entier"
+      },
+      {
+        "id": "prop-immatriculation",
+        "name": "immatriculation",
+        "type": "texte",
+        "size": 10
+      },
+      {
+        "id": "prop-marque",
+        "name": "marque",
+        "type": "texte",
+        "size": 30
+      },
+      {
+        "id": "prop-modele",
+        "name": "modele",
+        "type": "texte",
+        "size": 30
+      },
+      {
+        "id": "prop-code-agence",
+        "name": "codeAgence",
+        "type": "texte",
+        "size": 10
+      },
+      {
+        "id": "prop-ville-agence",
+        "name": "villeAgence",
+        "type": "texte",
+        "size": 50
+      }
+    ],
+    "entities": [
+      {
+        "id": "ent-client",
+        "name": "Client",
+        "attributes": [
+          {
+            "propertyId": "prop-numero-client",
+            "isIdentifier": true
+          },
+          {
+            "propertyId": "prop-nom-client",
+            "isIdentifier": false
+          },
+          {
+            "propertyId": "prop-telephone-client",
+            "isIdentifier": false
+          }
+        ]
+      },
+      {
+        "id": "ent-location",
+        "name": "Location",
+        "attributes": [
+          {
+            "propertyId": "prop-numero-location",
+            "isIdentifier": true
+          },
+          {
+            "propertyId": "prop-date-debut",
+            "isIdentifier": false
+          },
+          {
+            "propertyId": "prop-date-fin",
+            "isIdentifier": false
+          },
+          {
+            "propertyId": "prop-kilometrage-depart",
+            "isIdentifier": false
+          }
+        ]
+      },
+      {
+        "id": "ent-voiture",
+        "name": "Voiture",
+        "attributes": [
+          {
+            "propertyId": "prop-immatriculation",
+            "isIdentifier": true
+          },
+          {
+            "propertyId": "prop-marque",
+            "isIdentifier": false
+          },
+          {
+            "propertyId": "prop-modele",
+            "isIdentifier": false
+          }
+        ]
+      },
+      {
+        "id": "ent-agence",
+        "name": "Agence",
+        "attributes": [
+          {
+            "propertyId": "prop-code-agence",
+            "isIdentifier": true
+          },
+          {
+            "propertyId": "prop-ville-agence",
+            "isIdentifier": false
+          }
+        ]
+      }
+    ],
+    "associations": [
+      {
+        "id": "asso-effectuer",
+        "name": "effectuer",
+        "attributes": [],
+        "legs": [
+          {
+            "id": "leg-effectuer-client",
+            "entityId": "ent-client",
+            "cardinality": {
+              "min": 0,
+              "max": "n"
+            }
+          },
+          {
+            "id": "leg-effectuer-location",
+            "entityId": "ent-location",
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            }
+          }
+        ]
+      },
+      {
+        "id": "asso-concerner",
+        "name": "concerner",
+        "attributes": [],
+        "legs": [
+          {
+            "id": "leg-concerner-location",
+            "entityId": "ent-location",
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            }
+          },
+          {
+            "id": "leg-concerner-voiture",
+            "entityId": "ent-voiture",
+            "cardinality": {
+              "min": 0,
+              "max": "n"
+            }
+          }
+        ]
+      },
+      {
+        "id": "asso-rattacher",
+        "name": "rattacher",
+        "attributes": [],
+        "legs": [
+          {
+            "id": "leg-rattacher-voiture",
+            "entityId": "ent-voiture",
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            }
+          },
+          {
+            "id": "leg-rattacher-agence",
+            "entityId": "ent-agence",
+            "cardinality": {
+              "min": 1,
+              "max": "n"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "layout": {
+    "ent-client": {
+      "x": 0,
+      "y": 120
+    },
+    "ent-location": {
+      "x": 460,
+      "y": 120
+    },
+    "ent-voiture": {
+      "x": 920,
+      "y": 120
+    },
+    "ent-agence": {
+      "x": 920,
+      "y": 460
+    },
+    "asso-effectuer": {
+      "x": 240,
+      "y": 0
+    },
+    "asso-concerner": {
+      "x": 700,
+      "y": 0
+    },
+    "asso-rattacher": {
+      "x": 1180,
+      "y": 330
+    }
+  }
+}

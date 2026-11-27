@@ -9,7 +9,9 @@ import { createPoller } from '../lib/poller'
 import type { AssignmentField } from '../lib/assignmentsApi'
 import { createInertSaver } from '../lib/documentRepository'
 import type { DocumentRepository } from '../lib/documentRepository'
-import { importModelFile } from '../lib/importFile'
+import { loadSolution, starterState } from '../lib/exerciseBank'
+import type { Exercise } from '../lib/exerciseBank'
+import { importModelFile, importModelText } from '../lib/importFile'
 import { parseModelFile } from '../lib/persistence'
 import { builtInExample } from '../i18n/builtInExample'
 import { DEFAULT_MPD_SETTINGS } from '../model/mpd'
@@ -190,6 +192,30 @@ export function useDocumentOpening({
   const importModel = useCallback(
     async (name: string, state: McdEditorState, mpdSettings: MpdSettings): Promise<string | null> =>
       (await createAndOpen(name, state, mpdSettings))?.message ?? null,
+    [createAndOpen],
+  )
+
+  /**
+   * Nouveau document depuis la banque d'exercices, par le même chemin
+   * qu'un fichier ouvert : le texte du corrigé est lu comme un fichier
+   * Meriz. Pour commencer l'exercice, seul le dictionnaire est gardé.
+   */
+  const openExercise = useCallback(
+    async (exercise: Exercise, mode: 'start' | 'solution'): Promise<string | null> => {
+      let text: string
+      try {
+        text = await loadSolution(exercise)
+      } catch {
+        return t("Impossible de charger l'exercice « {0} ».", [exercise.title])
+      }
+      const result = importModelText(text, exercise.title)
+      if (!result.ok) {
+        return result.error
+      }
+      const name = mode === 'start' ? t("{0} (exercice)", [exercise.title]) : t("{0} (corrigé)", [exercise.title])
+      const state = mode === 'start' ? starterState(result.state) : result.state
+      return (await createAndOpen(name, state, result.mpdSettings))?.message ?? null
+    },
     [createAndOpen],
   )
 
@@ -428,6 +454,7 @@ export function useDocumentOpening({
     openExample,
     importFile,
     importModel,
+    openExercise,
     openAssignmentModel,
     openReadOnlyModel,
     openSharedModel,
