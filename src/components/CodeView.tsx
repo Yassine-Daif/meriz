@@ -25,6 +25,9 @@ interface CodeViewProps {
   tables: MldTable[]
   settings: MpdSettings
   hasErrors: boolean
+  /** Mode examen : le prof peut retirer la copie et l'export. Présents par défaut. */
+  canCopy?: boolean
+  canExport?: boolean
 }
 
 /**
@@ -32,7 +35,7 @@ interface CodeViewProps {
  * MCD et du MPD. Chaque fichier porte son chemin de destination et se
  * copie seul ; rien ne s'écrit sur disque sans le dire.
  */
-export function CodeView({ mcd, tables, settings, hasErrors }: CodeViewProps) {
+export function CodeView({ mcd, tables, settings, hasErrors, canCopy = true, canExport = true }: CodeViewProps) {
   const locale = useLanguage()
   const [framework, setFramework] = useState<FrameworkId>('laravel')
   const setStatus = useToast()
@@ -81,10 +84,14 @@ export function CodeView({ mcd, tables, settings, hasErrors }: CodeViewProps) {
           value={framework}
           onChange={setFramework}
         />
-        <Button size="sm" disabled={blocked} onClick={() => void copy(concatFiles(files), t("Tous les fichiers copiés dans le presse-papiers."))}>
-          {t("Copier tout")}</Button>
-        <Button size="sm" disabled={blocked} onClick={() => void handleExport()}>
-          {t("Exporter en .md")}</Button>
+        {canCopy && (
+          <Button size="sm" disabled={blocked} onClick={() => void copy(concatFiles(files), t("Tous les fichiers copiés dans le presse-papiers."))}>
+            {t("Copier tout")}</Button>
+        )}
+        {canExport && (
+          <Button size="sm" disabled={blocked} onClick={() => void handleExport()}>
+            {t("Exporter en .md")}</Button>
+        )}
         <p className="text-xs text-ink-soft">
           {files.length === 1 ? t("1 fichier généré pour ") : t("{0} fichiers générés pour ", [files.length])}
           <span className="font-mono">{label}</span>
@@ -100,7 +107,7 @@ export function CodeView({ mcd, tables, settings, hasErrors }: CodeViewProps) {
           <p className="mt-2 text-sm text-ink-soft">{t('Ces commandes se lancent dans votre projet, après configuration de sa base. Relisez la migration et son aperçu SQL avant de l’appliquer. Elles ne sont jamais exécutées par Meriz.')}</p>
           {compatibilityWarnings.length > 0 && <Notice tone="warning" className="mt-3"><ul className="space-y-2">{compatibilityWarnings.map(warning => <li key={warning}>{warning}</li>)}</ul><p className="mt-2">{t('La migration fournie conserve ces types natifs. Leur utilisation avec les évolutions automatiques de Doctrine demande cette configuration supplémentaire. Aucun type n’est remplacé sans votre choix.')}</p></Notice>}
           {result.error && <Notice tone="error" className="mt-3">{result.error}</Notice>}
-          <ol className="mt-3 space-y-2">{plan.commands.map((command, index) => <li key={command} className="flex min-w-0 flex-wrap items-center gap-2"><span className="text-xs text-ink-soft">{index + 1}.</span><code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap rounded-control bg-shell p-2 text-xs">{command}</code><Button size="sm" disabled={blocked} onClick={() => void copy(command, t('Commande copiée.'))}>{t('Copier')}</Button></li>)}</ol>
+          <ol className="mt-3 space-y-2">{plan.commands.map((command, index) => <li key={command} className="flex min-w-0 flex-wrap items-center gap-2"><span className="text-xs text-ink-soft">{index + 1}.</span><code className="min-w-0 flex-1 overflow-x-auto whitespace-nowrap rounded-control bg-shell p-2 text-xs">{command}</code>{canCopy && <Button size="sm" disabled={blocked} onClick={() => void copy(command, t('Commande copiée.'))}>{t('Copier')}</Button>}</li>)}</ol>
         </section>
         {hasErrors && <ErrorsBanner />}
 
@@ -132,15 +139,17 @@ export function CodeView({ mcd, tables, settings, hasErrors }: CodeViewProps) {
             <li key={file.path} className="rounded-card border border-line bg-surface shadow-soft">
               <div className="flex flex-wrap items-center gap-2 border-b border-line px-3 py-2">
                 <span className="font-mono text-xs text-ink">{file.path}</span>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  className="ml-auto"
-                  disabled={blocked}
-                  onClick={() => void copy(file.content, t("{0} copié dans le presse-papiers.", [file.path]))}
-                  aria-label={t("Copier {0}", [file.path])}
-                >
-                  {t("Copier")}</Button>
+                {canCopy && (
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    className="ml-auto"
+                    disabled={blocked}
+                    onClick={() => void copy(file.content, t("{0} copié dans le presse-papiers.", [file.path]))}
+                    aria-label={t("Copier {0}", [file.path])}
+                  >
+                    {t("Copier")}</Button>
+                )}
               </div>
               <pre
                 tabIndex={0}

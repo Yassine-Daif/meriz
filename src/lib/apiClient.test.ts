@@ -144,6 +144,17 @@ describe('apiClient, erreurs', () => {
     expect(result.ok ? null : result.error).toMatchObject({ kind: 'forbidden', message: 'Adresse non scolaire.' })
   })
 
+  it('423 : dit que l’examen ferme cette action', async () => {
+    const { impl } = fakeFetch(() => jsonResponse(423, { message: 'Examen en cours', exam: { assignment_id: '01EXAM' } }))
+    const result = await createApiClient({ baseUrl: BASE, getToken: () => 't', fetchImpl: impl }).request('GET', '/groups')
+
+    expect(result.ok ? null : result.error).toMatchObject({
+      kind: 'forbidden',
+      status: 423,
+      message: 'Examen en cours : cette action est fermée jusqu’à la fin de l’épreuve.',
+    })
+  })
+
   it('429 : lit le délai Retry-After et le dit en français', async () => {
     const { impl } = fakeFetch(() => jsonResponse(429, { message: 'Too Many Attempts.' }, { 'Retry-After': '42' }))
     const result = await createApiClient({ baseUrl: BASE, getToken: () => null, fetchImpl: impl }).request('POST', '/auth/login', {})

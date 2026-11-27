@@ -49,6 +49,9 @@ import { useLiveObservation } from './components/useLiveObservation'
 import { useInterfaceMode } from './components/useInterfaceMode'
 import { InterfaceModeControl } from './components/InterfaceModeControl'
 import { useAssignmentInterface } from './components/useAssignmentInterface'
+import { useActiveExam } from './components/useActiveExam'
+import { useExamFocusReport } from './components/useExamFocusReport'
+import { ExamShell } from './components/ExamShell'
 import { Button } from './components/ui/Button'
 import { useToast } from './components/ui/toastContext'
 
@@ -217,6 +220,20 @@ export function App() {
     : null
   const exerciseInterface = useAssignmentInterface(account.kind === 'cloud' ? account.client : null, restrictedAssignmentId, account.key)
 
+  /*
+   * Mode examen : le serveur dit si un examen tourne pour cet élève.
+   * L'application se réduit alors à l'épreuve. Un document ouvert qui
+   * n'est pas l'épreuve se ferme, le serveur le refuserait de toute façon.
+   */
+  const examClient = account.kind === 'cloud' && session.status === 'signed-in' && session.user.role !== 'teacher' ? account.client : null
+  const { exam: activeExam, refresh: refreshExam } = useActiveExam(examClient, account.key)
+  useExamFocusReport(examClient, activeExam?.assignmentId ?? null)
+  const onExamWork = activeExam !== null && restrictedAssignmentId === activeExam.assignmentId
+  const examFrozen = onExamWork && activeExam.submitted
+  useEffect(() => {
+    if (activeExam !== null && current && !onExamWork) void closeDocument()
+  }, [activeExam, current, onExamWork, closeDocument])
+
   // L'offre de copier les documents de cet appareil dans le compte.
   const { proposal, runImport, keepLocal, dismiss } = useLocalImportOffer({
     account,
@@ -317,6 +334,20 @@ export function App() {
   // Espace connecté : accueil selon le rôle, classes, travail, profil.
   // Chaque page est remontée par compte et à chaque navigation : ses
   // données ne survivent jamais à un changement de compte.
+  if (!current && session.status === 'signed-in' && account.kind === 'cloud' && activeExam !== null) {
+    return (
+      <ExamShell
+        key={`${account.key}:${activeExam.assignmentId}`}
+        user={session.user}
+        client={account.client}
+        exam={activeExam}
+        onOpenWorkDocument={openWorkDocument}
+        onOpenReadOnlyModel={openReadOnlyModel}
+        onSubmitted={refreshExam}
+      />
+    )
+  }
+
   if (!current && session.status === 'signed-in' && account.kind === 'cloud') {
     const pageKey = `${account.key}:${navigation}`
     const homeProps = {
@@ -494,11 +525,12 @@ export function App() {
         // à zéro quand on change de document ou de compte.
         key={`${spaceKey}:${current.document.meta.id}`}
         interfaceSettings={interfaceSettings}
+        exam={onExamWork ? exerciseInterface.exam?.settings ?? activeExam.settings : null}
         interfaceMode={current.target.kind === 'review' && current.target.interfacePreview !== undefined ? current.target.interfacePreviewMode ?? interfaceMode : interfaceMode}
         openedDocument={current.document}
         saver={current.saver}
         cloud={current.cloud}
-        readOnly={chrome.readOnly}
+        readOnly={chrome.readOnly || examFrozen}
         comments={comments}
         onRename={chrome.canRename ? rename : undefined}
         onBackToDocuments={() => void leaveEditor()}

@@ -16,6 +16,9 @@ interface SqlViewProps {
   tables: MpdTable[]
   dialect: SqlDialect
   hasErrors: boolean
+  /** Mode examen : le prof peut retirer la copie et l'export. Présents par défaut. */
+  canCopy?: boolean
+  canExport?: boolean
 }
 
 // Coloration légère : les mots-clés connus en accent, rien d'autre.
@@ -38,7 +41,7 @@ function highlightSql(sql: string): ReactNode[] {
  * Vue SQL : le script dérivé du MPD (donc du MCD + mappage + dialecte),
  * en lecture seule. On modifie le modèle, jamais le texte.
  */
-export function SqlView({ tables, dialect, hasErrors }: SqlViewProps) {
+export function SqlView({ tables, dialect, hasErrors, canCopy = true, canExport = true }: SqlViewProps) {
   useLanguage()
   const [includeDrops, setIncludeDrops] = useState(false)
   const setCopyStatus = useToast()
@@ -75,18 +78,22 @@ export function SqlView({ tables, dialect, hasErrors }: SqlViewProps) {
   return (
     <section aria-label={t("Vue SQL")} className="flex min-h-0 flex-1 flex-col">
       <div className="flex flex-wrap items-center gap-3 border-b border-line bg-surface px-4 py-2">
-        <Button
-          size="sm"
-          disabled={hasErrors || typeIssues.length > 0}
-          onClick={() => void handleCopy()}
-        >
-          {t("Copier")}</Button>
-        <Button
-          size="sm"
-          disabled={typeIssues.length > 0}
-          onClick={() => void handleExport()}
-        >
-          {t("Exporter en .sql")}</Button>
+        {canCopy && (
+          <Button
+            size="sm"
+            disabled={hasErrors || typeIssues.length > 0}
+            onClick={() => void handleCopy()}
+          >
+            {t("Copier")}</Button>
+        )}
+        {canExport && (
+          <Button
+            size="sm"
+            disabled={typeIssues.length > 0}
+            onClick={() => void handleExport()}
+          >
+            {t("Exporter en .sql")}</Button>
+        )}
         <label htmlFor={dropsId} className="flex items-center gap-1.5 text-xs text-ink-soft">
           <input
             id={dropsId}

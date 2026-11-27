@@ -42,6 +42,7 @@ function StateBadges({ assignment }: { assignment: AssignmentSummary }) {
         {assignment.status === 'published' ? t("Publié") : t("Brouillon")}
       </Badge>
       <Badge tone="sky">{assignmentTypeLabel(assignment.type)}</Badge>
+      {assignment.examMode && <Badge tone="apricot">{t("Examen en cours")}</Badge>}
       {assignment.hasBase && <Badge tone="accent">{t("Base prête")}</Badge>}
       {assignment.hasSolution && (
         <Badge tone={assignment.solutionReleased ? 'apricot' : 'neutral'}>

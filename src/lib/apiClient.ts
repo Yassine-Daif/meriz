@@ -208,6 +208,10 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
       const retryAfter = Number.isFinite(retryHeader) ? retryHeader : undefined
       return { ...apiError('rate_limited', status, rateLimitMessage(retryAfter)), retryAfter }
     }
+    if (status === 423) {
+      // Mode examen : la route est fermée tant que l'épreuve tourne.
+      return apiError('forbidden', status, t("Examen en cours : cette action est fermée jusqu’à la fin de l’épreuve."))
+    }
     if (status >= 500) {
       return apiError('server', status, MESSAGES.server)
     }

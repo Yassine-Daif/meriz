@@ -20,6 +20,8 @@ interface MldViewProps {
   inheritanceControl?: ReactNode
   /** Ce que la stratégie choisie transforme, à lire avec les tables. */
   inheritanceNotices?: string[]
+  /** Mode examen : le prof peut retirer la copie. Présente par défaut. */
+  canCopy?: boolean
 }
 
 /**
@@ -35,7 +37,7 @@ function mldrHeader(date: Date): string {
  * nomme MLDR). Types conceptuels : le passage aux types SQL est
  * affiché au MPD.
  */
-export function MldView({ tables, hasErrors, inheritanceControl, inheritanceNotices = [] }: MldViewProps) {
+export function MldView({ tables, hasErrors, inheritanceControl, inheritanceNotices = [], canCopy = true }: MldViewProps) {
   useLanguage()
   const { physicalType } = useSqlTypes()
   const setCopyStatus = useToast()
@@ -53,11 +55,13 @@ export function MldView({ tables, hasErrors, inheritanceControl, inheritanceNoti
   return (
     <section aria-label={t("Vue MLD")} className="flex min-h-0 flex-1 flex-col">
       <div className="flex flex-wrap items-center gap-3 border-b border-line bg-surface px-4 py-2">
-        <Button
-          size="sm"
-          onClick={() => void handleCopy()}
-        >
-          {t("Copier la notation")}</Button>
+        {canCopy && (
+          <Button
+            size="sm"
+            onClick={() => void handleCopy()}
+          >
+            {t("Copier la notation")}</Button>
+        )}
         <p className="text-xs text-ink-soft">
           {counted(tables.length, 'table dérivée du MCD', 'tables dérivées du MCD')}</p>
         {inheritanceControl}

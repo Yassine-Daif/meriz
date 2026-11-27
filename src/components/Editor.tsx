@@ -1,6 +1,6 @@
-import { assignmentViews } from '../lib/assignmentInterface'
+import { assignmentViews, effectiveTools } from '../lib/assignmentInterface'
 import type { ImportModel } from './ModelImportDialog'
-import type { AssignmentInterface } from '../lib/assignmentInterface'
+import type { AssignmentInterface, ExamTools } from '../lib/assignmentInterface'
 import { visibleViews } from '../lib/interfaceMode'
 import type { InterfaceMode } from '../lib/interfaceMode'
 import { SqlTypesContext } from './sqlTypesContext'
@@ -47,6 +47,8 @@ import { SkipLink } from './ui/SkipLink'
 
 interface EditorProps {
   interfaceSettings?: AssignmentInterface | null
+  /** Mode examen en cours : les outils que le prof a rendus. Absent hors examen. */
+  exam?: ExamTools | null
   interfaceMode?: InterfaceMode
   /**
    * Document ouvert. Son contenu initialise l'éditeur au montage :
@@ -106,6 +108,7 @@ const IGNORE_ACTION = () => {}
  */
 export function Editor({
   interfaceSettings,
+  exam = null,
   interfaceMode = 'complete',
   openedDocument,
   saver,
@@ -154,7 +157,8 @@ export function Editor({
   )
   const [pendingAnnotations, setPendingAnnotations] = useState(false)
   const [confirmLeaveAnnotations, setConfirmLeaveAnnotations] = useState(false)
-  const allowedViews = useMemo(() => interfaceSettings ? assignmentViews(interfaceSettings) : visibleViews(interfaceMode), [interfaceMode, interfaceSettings])
+  const tools = useMemo(() => effectiveTools(interfaceSettings ? assignmentViews(interfaceSettings) : visibleViews(interfaceMode), interfaceSettings, exam), [interfaceMode, interfaceSettings, exam])
+  const allowedViews = tools.views
   const [requestedView, setRequestedView] = useState<ViewId>('mcd')
   const activeView = allowedViews.includes(requestedView) ? requestedView : allowedViews[0] ?? 'mcd'
   const setActiveView = useCallback((view: ViewId) => {
@@ -372,8 +376,8 @@ export function Editor({
 
       <ReactFlowProvider>
         <TopBar
-          exportImage={interfaceSettings?.export_image ?? true}
-          exportModel={interfaceSettings?.export_model ?? true}
+          exportImage={tools.exportImage}
+          exportModel={tools.exportModel}
           state={state}
           mpdSettings={mpdSettings}
           documentName={openedDocument.meta.name}
@@ -403,6 +407,7 @@ export function Editor({
 
           <main ref={viewRef} id="contenu" className="flex min-h-0 min-w-0 flex-1 flex-col">
             {onKeepCopy && <SharedCopyNotice onKeepCopy={onKeepCopy} />}
+            {exam && <p role="note" className="border-b border-line bg-apricot-soft px-4 py-2 text-sm text-ink"><strong className="font-semibold">{t('Mode examen.')}</strong> {t('Meriz enregistre votre travail et signale à votre professeur quand vous quittez cet onglet. Il ne bloque pas le reste de l’ordinateur.')}</p>}
             {interfaceSettings && <p className="border-b border-line bg-surface px-4 py-2 text-xs text-ink-soft">{t('Les outils disponibles pour cet exercice sont choisis par votre professeur.')}</p>}
             {activeView === 'dictionnaire' && (
               <DictionaryView mcd={state.mcd} dispatch={dispatch} readOnly={locked} />
@@ -456,6 +461,7 @@ export function Editor({
                 hasErrors={hasErrors}
                 inheritanceControl={inheritanceControl}
                 inheritanceNotices={notices}
+                canCopy={tools.copy}
               />
             )}
 
@@ -473,7 +479,7 @@ export function Editor({
             />
 
             {activeView === 'sql' && (
-              <SqlView tables={mpdTables} dialect={mpdSettings.dialect} hasErrors={hasErrors} />
+              <SqlView tables={mpdTables} dialect={mpdSettings.dialect} hasErrors={hasErrors} canCopy={tools.copy} canExport={tools.exportModel} />
             )}
 
             {activeView === 'code' && (
@@ -482,6 +488,8 @@ export function Editor({
                 tables={mldTables}
                 settings={mpdSettings}
                 hasErrors={hasErrors}
+                canCopy={tools.copy}
+                canExport={tools.exportModel}
               />
             )}
 

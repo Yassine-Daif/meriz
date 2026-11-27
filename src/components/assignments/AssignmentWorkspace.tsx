@@ -9,12 +9,13 @@ import { Badge } from '../ui/Badge'
 import { TabPanel, Tabs } from '../ui/Tabs'
 import { AssignmentInterfacePanel } from './AssignmentInterfacePanel'
 import { AssignmentEditor } from './AssignmentEditor'
+import { ExamPanel } from './ExamPanel'
 import { LiveTrackingPanel } from './LiveTrackingPanel'
 import { SubmissionsPanel } from './SubmissionsPanel'
 import type { EditAssignmentModel, OpenLiveCoedition, OpenReadOnlyModel } from './types'
 
 /** Sections d'un devoir ouvert, un cran sous les onglets de la classe. */
-export type AssignmentTab = 'enonce' | 'rendus' | 'suivi' | 'interface'
+export type AssignmentTab = 'enonce' | 'rendus' | 'suivi' | 'interface' | 'examen'
 
 interface AssignmentWorkspaceProps {
   client: ApiClient
@@ -42,6 +43,7 @@ const TABS = [
   { value: "rendus", get label() { return t("Rendus") } },
   { value: 'suivi', get label() { return t("Suivi") } },
   { value: 'interface', get label() { return t('Paramétrage de l’interface de l’exercice') } },
+  { value: 'examen', get label() { return t("Examen") } },
 ] as const
 
 /**
@@ -102,6 +104,7 @@ export function AssignmentWorkspace({
             {assignment.status === 'published' ? t("Publié") : t("Brouillon")}
           </Badge>
           <Badge tone="sky">{assignmentTypeLabel(assignment.type)}</Badge>
+          {assignment.examMode && <Badge tone="apricot">{t("Examen en cours")}</Badge>}
           <Badge tone={assignment.hasBase ? 'accent' : 'neutral'}>
             {assignment.hasBase ? t("Base prête") : t("Sans base")}
           </Badge>
@@ -128,6 +131,12 @@ export function AssignmentWorkspace({
           />
 
           {tab === 'interface' && <TabPanel idBase={idBase} value="interface"><AssignmentInterfacePanel key={assignment.id} client={client} assignment={assignment} onSaved={onAssignmentChanged} onPreview={onOpenReadOnlyModel} /></TabPanel>}
+
+          {tab === 'examen' && (
+            <TabPanel idBase={idBase} value="examen">
+              <ExamPanel key={assignment.id} client={client} assignment={assignment} onChanged={onAssignmentChanged} />
+            </TabPanel>
+          )}
 
           {tab === 'enonce' && (
             <TabPanel idBase={idBase} value="enonce">

@@ -7,6 +7,8 @@ import { parseAssignmentInterface } from './assignmentInterface'
 import type { AssignmentInterface } from './assignmentInterface'
 import { parseCloudDocument } from './documentsApi'
 import type { CloudDocument } from './documentsApi'
+import { parseExamSettings } from './examApi'
+import type { ExamSettings } from './examApi'
 
 /**
  * Devoirs d'une classe : exercices et examens donnés par le prof. Le
@@ -41,6 +43,9 @@ export interface AssignmentSummary {
   /** Suivi en direct ouvert par le prof. Visible de l'élève aussi : c'est ainsi qu'il sait. */
   liveTracking: boolean
   liveTrackingEnabledAt: string | null
+  /** Mode examen posé par le prof. Absent d'une ancienne API : faux. */
+  examMode?: boolean
+  examModeStartedAt?: string | null
   createdAt: string | null
   updatedAt: string | null
 }
@@ -48,6 +53,8 @@ export interface AssignmentSummary {
 /** Devoir complet, tel que le serveur le renvoie au prof. */
 export interface Assignment extends AssignmentSummary {
   interfaceSettings?: AssignmentInterface | null
+  /** Outils rendus pendant l'examen. Absent d'une ancienne API. */
+  examSettings?: ExamSettings
   instructions: string
   baseContent: string | null
   /** Corrigé : absent tant que le lecteur n'y a pas droit. */
@@ -114,6 +121,9 @@ export function parseAssignmentSummary(raw: unknown): AssignmentSummary | null {
     solutionReleased: optionalFlag(raw.solution_released),
     liveTracking: optionalFlag(raw.live_tracking),
     liveTrackingEnabledAt,
+    ...(raw.exam_mode !== undefined
+      ? { examMode: raw.exam_mode === true, examModeStartedAt: optionalText(raw.exam_mode_started_at) ?? null }
+      : {}),
     createdAt,
     updatedAt,
   }
@@ -131,7 +141,7 @@ export function parseAssignment(raw: unknown): Assignment | null {
   }
   const interfaceSettings = parseAssignmentInterface(raw.interface_settings)
   if (interfaceSettings === undefined) return null
-  return { ...summary, instructions: raw.instructions, baseContent, solutionContent, ...(raw.interface_settings !== undefined ? { interfaceSettings } : {}) }
+  return { ...summary, instructions: raw.instructions, baseContent, solutionContent, ...(raw.interface_settings !== undefined ? { interfaceSettings } : {}), ...(raw.exam_settings !== undefined ? { examSettings: parseExamSettings(raw.exam_settings) } : {}) }
 }
 
 function assignmentPath(id: string, suffix = ''): string {
