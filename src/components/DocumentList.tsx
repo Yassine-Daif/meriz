@@ -10,8 +10,8 @@ import { deleteDocumentCopy } from './deleteDocumentCopy'
 import { provenanceFor } from './documentProvenance'
 import { DocumentRow } from './DocumentRow'
 import { ImportFileButton } from './ImportFileButton'
-import { SqlImportDialog } from './SqlImportDialog'
-import type { ImportSql } from './SqlImportDialog'
+import { ModelImportDialog } from './ModelImportDialog'
+import type { ImportModel } from './ModelImportDialog'
 import { Button } from './ui/Button'
 import { buttonClass } from './ui/buttonClass'
 import { Notice } from './ui/Notice'
@@ -28,8 +28,8 @@ interface DocumentListProps {
   onOpenExample: () => Promise<ApiError | null>
   /** Importe un fichier comme nouveau document : message d'erreur, ou null. */
   onImportFile: (file: File) => Promise<string | null>
-  /** Reconstruit un MCD depuis un script SQL et l'ouvre. */
-  onImportSql: ImportSql
+  /** Reconstruit un MCD depuis un autre outil (SQL, Looping, Mocodo) et l'ouvre. */
+  onImportModel: ImportModel
   /** Message à annoncer à l'arrivée (ex. connexion réussie). */
   announcement?: string | null
   /**
@@ -57,7 +57,7 @@ export function DocumentList({
   onNewDocument,
   onOpenExample,
   onImportFile,
-  onImportSql,
+  onImportModel,
   announcement = null,
   assignments,
 }: DocumentListProps) {
@@ -69,7 +69,7 @@ export function DocumentList({
   const [pendingCount, setPendingCount] = useState(() => repository.pendingCount())
   const [status, setStatus] = useState<StatusMessage | null>(null)
   const [busy, setBusy] = useState(false)
-  const [sqlOpen, setSqlOpen] = useState(false)
+  const [importOpen, setImportOpen] = useState(false)
   const [pendingDelete, setPendingDelete] = useState<DocumentMeta | null>(null)
   const listHeadingRef = useRef<HTMLHeadingElement>(null)
 
@@ -171,8 +171,8 @@ export function DocumentList({
           {t("Nouveau document")}</Button>
         <ImportFileButton className={buttonClass({ variant: 'secondary' })} onFile={(file) => void handleImport(file)}>
           {t("Ouvrir un fichier")}</ImportFileButton>
-        <Button variant="secondary" onClick={() => setSqlOpen(true)} disabled={busy}>
-          {t("Importer un script SQL")}</Button>
+        <Button variant="secondary" onClick={() => setImportOpen(true)} disabled={busy}>
+          {t("Importer depuis un autre outil")}</Button>
         <Button variant="ghost" onClick={() => void run(onOpenExample)} disabled={busy}>
           {t("Découvrir avec l'exemple")}</Button>
       </div>
@@ -256,7 +256,7 @@ export function DocumentList({
         </ul>
       )}
 
-      <SqlImportDialog open={sqlOpen} onClose={() => setSqlOpen(false)} onCreate={onImportSql} />
+      <ModelImportDialog open={importOpen} onClose={() => setImportOpen(false)} onCreate={onImportModel} />
       <ConfirmDialog
         open={pendingDelete !== null}
         title={deleteCopy.title}

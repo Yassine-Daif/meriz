@@ -1,5 +1,5 @@
 import { t } from "../i18n/runtime"
-import type { ImportSql } from './SqlImportDialog'
+import type { ImportModel } from './ModelImportDialog'
 import { useLanguage } from "../lib/useLanguage"
 import { useState } from 'react'
 import type { ApiClient, ApiError } from '../lib/apiClient'
@@ -29,7 +29,7 @@ interface WorkPageProps {
   onNewDocument: () => Promise<ApiError | null>
   onOpenExample: () => Promise<ApiError | null>
   onImportFile: (file: File) => Promise<string | null>
-  onImportSql: ImportSql
+  onImportModel: ImportModel
   onOpenWorkDocument: OpenWorkDocument
   onOpenReadOnlyModel: OpenReadOnlyModel
 }
@@ -47,7 +47,7 @@ export function WorkPage({
   onNewDocument,
   onOpenExample,
   onImportFile,
-  onImportSql,
+  onImportModel,
   onOpenWorkDocument,
   onOpenReadOnlyModel,
 }: WorkPageProps) {
@@ -74,7 +74,7 @@ export function WorkPage({
             onNewDocument={onNewDocument}
             onOpenExample={onOpenExample}
             onImportFile={onImportFile}
-            onImportSql={onImportSql}
+            onImportModel={onImportModel}
           />
         ) : (
           <ClassWorkPanel

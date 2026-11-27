@@ -186,8 +186,8 @@ export function useDocumentOpening({
     [createAndOpen],
   )
 
-  /** Nouveau document depuis un MCD reconstruit d'un script SQL. */
-  const importSql = useCallback(
+  /** Nouveau document depuis un MCD reconstruit dans un autre outil. */
+  const importModel = useCallback(
     async (name: string, state: McdEditorState, mpdSettings: MpdSettings): Promise<string | null> =>
       (await createAndOpen(name, state, mpdSettings))?.message ?? null,
     [createAndOpen],
@@ -427,7 +427,7 @@ export function useDocumentOpening({
     newDocument,
     openExample,
     importFile,
-    importSql,
+    importModel,
     openAssignmentModel,
     openReadOnlyModel,
     openSharedModel,

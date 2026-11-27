@@ -1,5 +1,5 @@
 import { t } from "../i18n/runtime"
-import type { ImportSql } from './SqlImportDialog'
+import type { ImportModel } from './ModelImportDialog'
 import { useLanguage } from "../lib/useLanguage"
 import type { McdEditorState } from '../model/mcdReducer'
 import type { MpdSettings } from '../model/mpd'
@@ -32,7 +32,7 @@ interface TopBarProps {
   backLabel?: string
   onNewDocument?: () => void
   onImportFile?: (file: File) => Promise<string | null>
-  onImportSql?: ImportSql
+  onImportModel?: ImportModel
   /** État de la sauvegarde automatique du document. */
   syncStatus: SaveStatus
   onRetrySync: () => void
@@ -82,7 +82,7 @@ export function TopBar({
   backLabel = t("Retour"),
   onNewDocument,
   onImportFile,
-  onImportSql,
+  onImportModel,
   syncStatus,
   onRetrySync,
   cloud,
@@ -166,7 +166,7 @@ export function TopBar({
         mcdVisible={mcdVisible}
         onNewDocument={onNewDocument}
         onImportFile={onImportFile}
-        onImportSql={onImportSql}
+        onImportModel={onImportModel}
       />
       {!readOnly && !saveDelegated && <SyncStatus status={syncStatus} onRetry={onRetrySync} cloud={cloud} />}
 

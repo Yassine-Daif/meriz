@@ -1,5 +1,5 @@
 import { assignmentViews } from '../lib/assignmentInterface'
-import type { ImportSql } from './SqlImportDialog'
+import type { ImportModel } from './ModelImportDialog'
 import type { AssignmentInterface } from '../lib/assignmentInterface'
 import { visibleViews } from '../lib/interfaceMode'
 import type { InterfaceMode } from '../lib/interfaceMode'
@@ -69,7 +69,7 @@ interface EditorProps {
   /** Actions documents : absentes hors de l'espace documents. */
   onNewDocument?: () => void
   onImportFile?: (file: File) => Promise<string | null>
-  onImportSql?: ImportSql
+  onImportModel?: ImportModel
   /**
    * Consultation seule : le modèle s'affiche, se parcourt, se vérifie et
    * s'exporte, mais ne se modifie pas et rien n'est enregistré.
@@ -115,7 +115,7 @@ export function Editor({
   backLabel,
   onNewDocument,
   onImportFile,
-  onImportSql,
+  onImportModel,
   readOnly = false,
   comments,
   collaboration,
@@ -382,7 +382,7 @@ export function Editor({
           backLabel={backLabel}
           onNewDocument={onNewDocument}
           onImportFile={onImportFile}
-          onImportSql={onImportSql}
+          onImportModel={onImportModel}
           syncStatus={syncStatus}
           onRetrySync={saver.retry}
           cloud={cloud}

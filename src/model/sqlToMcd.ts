@@ -1,12 +1,8 @@
 import { t } from '../i18n/runtime'
-import type { McdLayout, Position } from './layout'
-import type { Association, Cardinality, Entity, Leg, Mcd, Property, PropertyRef, Specialization } from './mcd'
-import type { McdEditorState } from './mcdReducer'
-import { uniqueName } from './mld'
-import { proposedSqlType } from './mpd'
-import type { MpdSettings, SqlDialect } from './mpd'
+import type { Association, Cardinality, Entity, Leg, PropertyRef, Specialization } from './mcd'
+import { placeNodes, ProposalBuilder } from './proposal'
+import type { ModelProposal, ProposalReport } from './proposal'
 import type { SqlColumn, SqlForeignKey, SqlNote, SqlSchema, SqlTable } from './sqlImport'
-import { conceptualTypeFor, formatSqlType, parseSqlType, sqlTypeForDialect } from './sqlTypes'
 
 /**
  * Remontée d'un schéma relationnel vers un MCD : les règles du MLD
@@ -16,17 +12,8 @@ import { conceptualTypeFor, formatSqlType, parseSqlType, sqlTypeForDialect } fro
  * le rapport le dit.
  */
 
-export interface SqlImportReport {
-  reconstructed: { entities: number; associations: number; specializations: number; relatives: number }
-  /** Phrases à relire, une par sujet, chacune avec les éléments concernés. */
-  toCheck: string[]
-}
-
-export interface SqlImportResult {
-  state: McdEditorState
-  mpdSettings: MpdSettings
-  report: SqlImportReport
-}
+export type SqlImportReport = ProposalReport
+export type SqlImportResult = ModelProposal
 
 /** Sujets du rapport : chacun regroupe les éléments qu'il concerne. */
 type Issue =
@@ -86,47 +73,11 @@ function rolePrefix(link: Link): string | undefined {
   return lower(first) === lower(link.target.name) ? undefined : first
 }
 
-function placeNodes(mcd: Mcd): McdLayout {
-  const layout: McdLayout = {}
-  const COLUMNS = 4
-  // Tailles approchées des nœuds, pour centrer une association entre ses entités.
-  const ENTITY = { width: 180, height: 100 }
-  const ASSOCIATION = { width: 140, height: 36 }
-  mcd.entities.forEach((entity, i) => {
-    layout[entity.id] = { x: 80 + (i % COLUMNS) * 420, y: 80 + Math.floor(i / COLUMNS) * 340 }
-  })
-  const taken = new Set<string>()
-  for (const association of mcd.associations) {
-    const centres = association.legs
-      .map((leg) => layout[leg.entityId])
-      .filter((p): p is Position => p !== undefined)
-      .map((p) => ({ x: p.x + ENTITY.width / 2, y: p.y + ENTITY.height / 2 }))
-    const x = centres.reduce((sum, p) => sum + p.x, 0) / Math.max(centres.length, 1)
-    let y = centres.reduce((sum, p) => sum + p.y, 0) / Math.max(centres.length, 1)
-    // Sur une entité (lien réflexif, ternaire alignée) : l'association passe dessous.
-    const overlaps = () =>
-      mcd.entities.some((entity) => {
-        const p = layout[entity.id]!
-        return Math.abs(p.x + ENTITY.width / 2 - x) < (ENTITY.width + ASSOCIATION.width) / 2 && Math.abs(p.y + ENTITY.height / 2 - y) < (ENTITY.height + ASSOCIATION.height) / 2
-      })
-    if (overlaps()) y += ENTITY.height + 60
-    while (taken.has(`${Math.round(x)}:${Math.round(y)}`)) y += 60
-    taken.add(`${Math.round(x)}:${Math.round(y)}`)
-    layout[association.id] = { x: x - ASSOCIATION.width / 2, y: y - ASSOCIATION.height / 2 }
-  }
-  return layout
-}
-
 export function sqlToMcd(schema: SqlSchema): SqlImportResult {
-  const dialect: SqlDialect = schema.dialect
   const tables = schema.tables
   const byName = new Map(tables.map((table) => [lower(table.name), table]))
-  const issues = new Map<Issue, string[]>()
-  const flag = (issue: Issue, item: string) => {
-    const list = issues.get(issue) ?? []
-    if (!list.includes(item)) list.push(item)
-    issues.set(issue, list)
-  }
+  const builder = new ProposalBuilder<Issue>(schema.dialect)
+  const flag = (issue: Issue, item: string) => builder.flag(issue, item)
 
   /* Clés étrangères utilisables : la table visée existe et la clé vise sa clé primaire. */
   const links = new Map<SqlTable, Link[]>()
@@ -178,28 +129,14 @@ export function sqlToMcd(schema: SqlSchema): SqlImportResult {
   }
 
   /* Dictionnaire et entités. */
-  const mcd: Mcd = { properties: [], entities: [], associations: [], specializations: [] }
-  const overrides: Record<string, string> = {}
-  const propertyNames = new Set<string>()
-  const carrierNames = new Set<string>()
+  const mcd = builder.mcd
   const entityIds = new Map<SqlTable, string>()
-  let nextId = 1
-  const id = (prefix: string) => `${prefix}-${nextId++}`
+  const id = (prefix: string) => builder.id(prefix)
 
   const addProperty = (table: SqlTable, column: SqlColumn): string => {
-    const spec = column.spec
-    if (!spec) flag('unknown-type', `${table.name}.${column.name} (${column.rawType || '?'})`)
-    const type = spec ? conceptualTypeFor(spec) : 'texte'
-    const size = spec && (spec.name === 'VARCHAR' || spec.name === 'CHAR') ? spec.length : undefined
-    const name = propertyNames.has(lower(column.name)) ? uniqueName(`${column.name}_${table.name}`, propertyNames) : uniqueName(column.name, propertyNames)
-    if (name !== column.name) flag('renamed', `${table.name}.${column.name} → ${name}`)
-    const property: Property = { id: id('prop'), name, type, ...(size !== undefined ? { size } : {}) }
-    mcd.properties.push(property)
-    if (spec) {
-      const actual = formatSqlType(sqlTypeForDialect(spec, dialect) ?? spec)
-      const proposedSpec = parseSqlType(proposedSqlType(type, size, dialect))
-      if (!proposedSpec || formatSqlType(proposedSpec) !== actual) overrides[property.id] = actual
-    }
+    if (!column.spec) flag('unknown-type', `${table.name}.${column.name} (${column.rawType || '?'})`)
+    const property = builder.addProperty(column.name, table.name, column.spec ?? null)
+    if (property.name !== column.name) flag('renamed', `${table.name}.${column.name} → ${property.name}`)
     return property.id
   }
 
@@ -249,7 +186,7 @@ export function sqlToMcd(schema: SqlSchema): SqlImportResult {
       attributes.push({ propertyId: addProperty(table, column), isIdentifier })
     }
     if (!isChild && !attributes.some((attribute) => attribute.isIdentifier)) flag('no-key', table.name)
-    const entity: Entity = { id: entityId, name: uniqueName(table.name, carrierNames), attributes }
+    const entity: Entity = { id: entityId, name: builder.carrierName(table.name), attributes }
     mcd.entities.push(entity)
   }
 
@@ -275,7 +212,7 @@ export function sqlToMcd(schema: SqlSchema): SqlImportResult {
 
   /* Associations. */
   const addAssociation = (name: string, legs: Leg[], attributes: PropertyRef[]) => {
-    const association: Association = { id: id('asso'), name: uniqueName(name, carrierNames), attributes, legs }
+    const association: Association = { id: id('asso'), name: builder.carrierName(name), attributes, legs }
     mcd.associations.push(association)
     flag('naming', association.name)
     return association
@@ -283,7 +220,6 @@ export function sqlToMcd(schema: SqlSchema): SqlImportResult {
   const leg = (entityId: string, cardinality: Cardinality, extra: Partial<Leg> = {}): Leg =>
     ({ id: id('leg'), entityId, cardinality, ...extra })
 
-  let relatives = 0
   for (const table of tables) {
     const kind = kinds.get(table)
     if (kind === 'weak') {
@@ -294,7 +230,6 @@ export function sqlToMcd(schema: SqlSchema): SqlImportResult {
         leg(entityIds.get(link.target)!, { min: 0, max: 'n' }, role ? { role } : {}),
       ], [])
       flag('minimum', `${link.target.name} → ${table.name}`)
-      relatives++
     } else if (kind === 'junction') {
       const inKey = links.get(table)!.filter((link) => link.target !== table && within(link.fk.columns, table.primaryKey))
       const targets = cifTargets.get(table) ?? []
@@ -339,23 +274,6 @@ export function sqlToMcd(schema: SqlSchema): SqlImportResult {
     flag('minimum', `${target.name} → ${holder.name}`)
   }
 
-  if (mcd.specializations!.length === 0) delete mcd.specializations
-
-  const toCheck = [
-    ...schema.notes.map(noteText),
-    ...[...issues].map(([issue, items]) => issueText(issue, items.join(', '))),
-  ]
-  return {
-    state: { mcd, layout: placeNodes(mcd) },
-    mpdSettings: { dialect, overrides },
-    report: {
-      reconstructed: {
-        entities: mcd.entities.length,
-        associations: mcd.associations.length,
-        specializations: mcd.specializations?.length ?? 0,
-        relatives,
-      },
-      toCheck,
-    },
-  }
+  const toCheck = [...schema.notes.map(noteText), ...builder.issueLines(issueText)]
+  return builder.finish(placeNodes(mcd), toCheck)
 }
