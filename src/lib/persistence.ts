@@ -10,7 +10,7 @@ import type {
   Property,
   Specialization,
 } from '../model/mcd'
-import { ATTRIBUTE_TYPES } from '../model/mcd'
+import { ATTRIBUTE_TYPES, isPropertyStatus } from '../model/mcd'
 import type { McdLayout, Position } from '../model/layout'
 import type { McdEditorState } from '../model/mcdReducer'
 import type { MpdSettings } from '../model/mpd'
@@ -397,7 +397,15 @@ export function parseModelFile(text: string): ParseResult {
     if (!isProperty(value)) {
       return { ok: false, error: t("Le fichier contient une propriété mal formée.") }
     }
-    properties.push(value)
+    // Statut de relecture : une aide, jamais une raison de refuser un
+    // fichier. Une valeur inconnue (version plus récente) est retirée.
+    if (value.status !== undefined && !isPropertyStatus(value.status)) {
+      const copy = { ...value }
+      delete copy.status
+      properties.push(copy)
+    } else {
+      properties.push(value)
+    }
   }
 
   const entities: Entity[] = []

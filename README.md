@@ -15,6 +15,7 @@ L’application et le site sont disponibles en français et en anglais ([site an
 ## Modéliser, vérifier et générer
 
 - **Dictionnaire des propriétés.** Chaque donnée est définie une seule fois. Les propriétés sont regroupées par entité ou association, avec recherche, groupes repliables et déplacement par glisser-déposer ou au clavier, sans recréer les données. Les sélecteurs affichent les noms SQL réels et leurs paramètres ; les catégories conceptuelles restent dans le MCD et les réglages SQL dans le MPD.
+- **Épuration du dictionnaire.** Une colonne Relecture donne un statut à chaque propriété : à vérifier, synonyme, polysème, redondance ou propre. Meriz signale les cas probables, comme « prénom » et « prenom », un « nom » trop général ou un « nom_client » déjà porté par Client, avec un bouton pour les marquer. Les statuts se filtrent. C'est une aide à la relecture : rien n'est bloqué et la validité du modèle ne change pas.
 - **Éditeur de MCD.** Entités, associations, attributs, identifiants, pattes et cardinalités. Déplacement et sélection des éléments, annulation et rétablissement, commandes à la souris et au clavier.
 - **Vérification.** Les erreurs bloquantes et les avertissements s'affichent en direct. Un clic mène à l'élément concerné.
 - **MLD, MPD et SQL.** Ils suivent le MCD selon les règles de passage Merise. Le script SQL cible MySQL ou PostgreSQL, et les types restent modifiables colonne par colonne dans le MPD.

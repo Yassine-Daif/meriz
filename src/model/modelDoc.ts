@@ -1,6 +1,7 @@
 import { parseMpdSettings } from '../lib/persistence'
 import * as Y from 'yjs'
 import { Awareness } from 'y-protocols/awareness'
+import { isPropertyStatus } from './mcd'
 import type { Association, AttributeType, Cardinality, Entity, FunctionalConstraint, Leg, Mcd, Property, PropertyRef, Specialization, SpecializationCoverage, SpecializationDisjunction } from './mcd'
 import type { McdLayout, Position } from './layout'
 import type { McdAction, McdEditorState } from './mcdReducer'
@@ -135,6 +136,10 @@ function readProperty(node: YNode): Property {
   const size = node.get('size')
   if (typeof size === 'number') {
     property.size = size
+  }
+  const status = node.get('status')
+  if (isPropertyStatus(status)) {
+    property.status = status
   }
   return property
 }
@@ -358,12 +363,16 @@ const PROPERTY_SHAPE: ListShape<Property> = {
     if (property.size !== undefined) {
       node.set('size', property.size)
     }
+    if (property.status !== undefined) {
+      node.set('status', property.status)
+    }
     return node
   },
   update: (node, property) => {
     setIfChanged(node, 'name', property.name)
     setIfChanged(node, 'type', property.type)
     setOptional(node, 'size', property.size)
+    setOptional(node, 'status', property.status)
   },
 }
 

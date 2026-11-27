@@ -34,5 +34,7 @@ describe('couverture des traductions', () => {
     walk(sourceRoot)
     expect(missing).toEqual([])
     expect(unknownParameters).toEqual([])
-  })
+    // Parcourt toutes les sources : sous la charge de la suite entière,
+    // les 5 secondes par défaut ne suffisent plus.
+  }, 30_000)
 })

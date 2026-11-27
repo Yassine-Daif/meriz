@@ -51,6 +51,24 @@ export interface Property {
    * elle dimensionnera le VARCHAR au MPD. Absente = défaut (255).
    */
   size?: number
+  /**
+   * Statut de relecture pendant l'épuration du dictionnaire. Une aide
+   * pour l'élève, jamais une règle : il ne change pas la validité du
+   * modèle. Absent = propriété pas encore relue.
+   */
+  status?: PropertyStatus
+}
+
+/**
+ * Épuration du dictionnaire : on chasse les synonymes (deux noms, une
+ * information), les polysèmes (un nom, plusieurs sens) et les
+ * redondances (une information déjà là, ou calculable).
+ */
+export const PROPERTY_STATUSES = ['a-verifier', 'synonyme', 'polyseme', 'redondance', 'propre'] as const
+export type PropertyStatus = (typeof PROPERTY_STATUSES)[number]
+
+export function isPropertyStatus(value: unknown): value is PropertyStatus {
+  return typeof value === 'string' && (PROPERTY_STATUSES as readonly string[]).includes(value)
 }
 
 /**

@@ -1,7 +1,9 @@
 import { Select } from './ui/Select'
-import { Fragment, useEffect, useRef, useState } from 'react'
+import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import type { Dispatch, DragEvent } from 'react'
-import type { Mcd, Property } from '../model/mcd'
+import { PROPERTY_STATUSES, isPropertyStatus } from '../model/mcd'
+import type { Mcd, Property, PropertyStatus } from '../model/mcd'
+import { markLabel, propertyStatusLabel, reviewSuggestions, suggestionCount, suggestionText } from '../model/dictionaryReview'
 import type { McdAction } from '../model/mcdReducer'
 import { findPlacement } from '../model/queries'
 import { isIntegerType, parseSqlType } from '../model/sqlTypes'
@@ -17,6 +19,8 @@ import { useSqlTypes } from './sqlTypesContext'
 
 const DRAG_TYPE = 'application/x-meriz-property'
 type DictionaryTab = 'tables' | 'associations' | 'unplaced'
+/** Filtre de relecture : tout, les cas repérés, les non relues, ou un statut. */
+type ReviewFilter = 'all' | 'suggestions' | 'unreviewed' | PropertyStatus
 type Move = { propertyId: string; ownerId: string | null; beforeId?: string; sourceId: string | null }
 const cell = 'min-w-0 lg:px-3 lg:py-1.5 lg:align-middle'
 const control = 'min-h-8 min-w-0 max-w-full rounded-lg border border-transparent bg-transparent px-1.5 py-1 text-xs hover:border-line-strong focus:border-line-strong'
@@ -27,6 +31,7 @@ export function DictionaryView({ mcd, dispatch, readOnly = false }: { mcd: Mcd; 
   const { settings, physicalType, beginner } = useSqlTypes()
   const [tab, setTab] = useState<DictionaryTab>('tables')
   const [search, setSearch] = useState(''), [sort, setSort] = useState('placement')
+  const [review, setReview] = useState<ReviewFilter>('all')
   const [collapsed, setCollapsed] = useState<Set<string>>(new Set())
   const [dropTarget, setDropTarget] = useState<string | null>(null)
   const [pendingMove, setPendingMove] = useState<Move | null>(null)
@@ -83,11 +88,18 @@ export function DictionaryView({ mcd, dispatch, readOnly = false }: { mcd: Mcd; 
     event.preventDefault(); event.stopPropagation(); setDropTarget(null)
     requestMove(event.dataTransfer.getData(DRAG_TYPE), ownerId || null, beforeId)
   }
+  // Épuration : une aide qui repère, jamais une barrière.
+  const suggestions = useMemo(() => reviewSuggestions(mcd), [mcd])
+  const suggested = suggestionCount(suggestions)
+  const reviewMatches = (p: Property) => review === 'all' ? true
+    : review === 'suggestions' ? (suggestions.get(p.id)?.length ?? 0) > 0
+      : review === 'unreviewed' ? p.status === undefined : p.status === review
   const query = search.trim().toLocaleLowerCase(locale)
+  const filtering = query !== '' || review !== 'all'
   const visibleGroups = groups.filter(g => g.kind === tab && (tab !== 'associations' || g.properties.length > 0)).flatMap(group => {
-    let properties = group.properties.filter(p => !query || group.name.toLocaleLowerCase(locale).includes(query) || p.name.toLocaleLowerCase(locale).includes(query))
+    let properties = group.properties.filter(p => reviewMatches(p) && (!query || group.name.toLocaleLowerCase(locale).includes(query) || p.name.toLocaleLowerCase(locale).includes(query)))
     if (sort !== 'placement') properties = [...properties].sort((a, b) => (sort === 'name' ? a.name : physicalType(a.id, a.type, a.size)).localeCompare(sort === 'name' ? b.name : physicalType(b.id, b.type, b.size), locale))
-    return query && !properties.length ? [] : [{ ...group, properties }]
+    return filtering && !properties.length ? [] : [{ ...group, properties }]
   })
   const tableToDelete = mcd.entities.find(e => e.id === pendingTable)
   const deleteTable = (withProperties: boolean) => {
@@ -105,23 +117,25 @@ export function DictionaryView({ mcd, dispatch, readOnly = false }: { mcd: Mcd; 
     </div>
     <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2 border-b border-line bg-surface px-4 py-2">
       <label className="flex min-w-0 max-w-sm basis-48 flex-1 items-center gap-2 text-xs">{t('Rechercher')}<input type="search" value={search} onChange={e => setSearch(e.target.value)} className="min-h-8 min-w-0 flex-1 rounded-lg border border-line-strong bg-surface px-2 py-1" /></label>
+      <label className="flex min-w-0 items-center gap-2 text-xs">{t('Relecture')}<Select className={control + ' border-line-strong bg-surface'} value={review} onValueChange={value => setReview(value === 'suggestions' || value === 'unreviewed' || isPropertyStatus(value) ? value : 'all')}><option value="all">{t('Tout')}</option><option value="suggestions">{t('Cas repérés')}</option><option value="unreviewed">{t('Non relues')}</option>{PROPERTY_STATUSES.map(status => <option key={status} value={status}>{propertyStatusLabel(status)}</option>)}</Select></label>
+      {suggested > 0 && <Button size="sm" variant="ghost" aria-pressed={review === 'suggestions'} onClick={() => setReview(review === 'suggestions' ? 'all' : 'suggestions')}>{suggested === 1 ? t('1 cas à relire pour l’épuration') : t('{0} cas à relire pour l’épuration', [suggested])}</Button>}
       <label className="flex min-w-0 items-center gap-2 text-xs">{t('Trier')}<Select className={control + ' border-line-strong bg-surface'} value={sort} onValueChange={value => setSort(value)}><option value="placement">{t('Ordre du modèle')}</option><option value="name">{t('Nom')}</option><option value="type">{t('Type SQL')}</option></Select></label>
       {!beginner && <label className="flex min-w-0 items-center gap-2 text-xs lg:ml-auto">{t('Moteur SQL')}<Select disabled={readOnly} value={settings.dialect} onValueChange={value => dispatch({ type: 'SET_DIALECT', dialect: value === 'postgresql' ? 'postgresql' : 'mysql' })} className={control + ' border-line-strong bg-surface'}><option value="mysql">MySQL</option><option value="postgresql">PostgreSQL</option></Select></label>}
     </div>
     <div className="min-h-0 min-w-0 flex-1 overflow-auto p-3 sm:p-4" data-dictionary-scroll>
       {tab === 'associations' && <p className="mb-3 text-xs leading-relaxed text-ink-soft">{t('Propriétés portées par les associations. Les associations sans propriété et leurs liaisons restent dans le MCD.')}</p>}
-      {visibleGroups.length === 0 ? <p className="p-3 text-sm text-ink-soft">{query ? t('Aucun résultat.') : tab === 'associations' ? t('Aucune propriété portée par une association.') : t('Aucune table. Ajoutez une entité dans le MCD.')}</p> :
+      {visibleGroups.length === 0 ? <p className="p-3 text-sm text-ink-soft">{filtering ? t('Aucun résultat.') : tab === 'associations' ? t('Aucune propriété portée par une association.') : t('Aucune table. Ajoutez une entité dans le MCD.')}</p> :
       <table className="block w-full table-fixed border-separate border-spacing-0 overflow-hidden rounded-lg border border-line bg-surface text-sm lg:table">
-        <caption className="sr-only">{t('Propriétés regroupées par porteur, types SQL, paramètres, clés et placement.')}</caption>
-        <colgroup className="hidden lg:table-column-group"><col className="w-[24%]" /><col className="w-[20%]" /><col className="w-[23%]" /><col className="w-[12%]" /><col className="w-[17%]" /><col className="w-[4%]" /></colgroup>
-        <thead className="hidden lg:table-header-group"><tr>{['Propriété', 'Type SQL', 'Paramètres', 'Clé', 'Placement', 'Actions'].map(label => <th key={label} scope="col" className={'border-b border-line bg-shell px-3 py-2 text-left text-xs font-medium text-ink-soft ' + (label === 'Actions' ? 'px-1' : '')}><span className={label === 'Actions' ? 'sr-only' : ''}>{t(label)}</span></th>)}</tr></thead>
+        <caption className="sr-only">{t('Propriétés regroupées par porteur, types SQL, paramètres, clés, relecture et placement.')}</caption>
+        <colgroup className="hidden lg:table-column-group"><col className="w-[18%]" /><col className="w-[14%]" /><col className="w-[20%]" /><col className="w-[9%]" /><col className="w-[16%]" /><col className="w-[18%]" /><col className="w-[5%]" /></colgroup>
+        <thead className="hidden lg:table-header-group"><tr>{['Propriété', 'Type SQL', 'Paramètres', 'Clé', 'Relecture', 'Placement', 'Actions'].map(label => <th key={label} scope="col" className={'border-b border-line bg-shell px-3 py-2 text-left text-xs font-medium text-ink-soft ' + (label === 'Actions' ? 'px-1' : '')}><span className={label === 'Actions' ? 'sr-only' : ''}>{t(label)}</span></th>)}</tr></thead>
         {visibleGroups.map(group => {
-          const closed = !query && collapsed.has(group.id)
+          const closed = !filtering && collapsed.has(group.id)
           return <Fragment key={group.id}>
             <tbody className="block lg:table-row-group" data-dictionary-group={group.id || 'unplaced'}
               onDragOver={e => acceptDrag(e, group.id)} onDrop={e => drop(e, group.id)}
               onDragLeave={e => { if (!(e.relatedTarget instanceof Node && e.currentTarget.contains(e.relatedTarget))) setDropTarget(null) }}>
-              <tr className="block lg:table-row" data-group-header><th colSpan={6} scope="rowgroup" className={'block border-b border-line bg-shell px-3 py-1.5 text-left lg:table-cell ' + (dropTarget === group.id ? 'ring-2 ring-inset ring-accent-ink' : '')}>
+              <tr className="block lg:table-row" data-group-header><th colSpan={7} scope="rowgroup" className={'block border-b border-line bg-shell px-3 py-1.5 text-left lg:table-cell ' + (dropTarget === group.id ? 'ring-2 ring-inset ring-accent-ink' : '')}>
                 <div className="flex min-w-0 flex-wrap items-center gap-1.5">
                   <button type="button" aria-expanded={!closed} aria-label={t('Afficher les propriétés de {0}', [group.name])}
                     onClick={() => setCollapsed(value => { const next = new Set(value); if (closed) next.delete(group.id); else next.add(group.id); return next })}
@@ -133,17 +147,23 @@ export function DictionaryView({ mcd, dispatch, readOnly = false }: { mcd: Mcd; 
                       aria-label={t('Supprimer la table {0}', [group.name])} title={t('Supprimer la table {0}', [group.name])}><Icon name="trash" size={16} /></button>}</>}
                 </div>
               </th></tr>
-              {!closed && !group.properties.length && <tr className="block lg:table-row"><td colSpan={6} className="block border-b border-line px-4 py-3 text-xs text-ink-soft lg:table-cell">{t('Aucune propriété dans ce groupe.')}</td></tr>}
+              {!closed && !group.properties.length && <tr className="block lg:table-row"><td colSpan={7} className="block border-b border-line px-4 py-3 text-xs text-ink-soft lg:table-cell">{t('Aucune propriété dans ce groupe.')}</td></tr>}
               {!closed && group.properties.map(property => {
                 const placement = findPlacement(mcd, property.id), identifier = placement?.owner.attributes.some(a => a.propertyId === property.id && a.isIdentifier) ?? false
                 const spec = parseSqlType(physicalType(property.id, property.type, property.size))
+                const hints = suggestions.get(property.id) ?? []
                 return <tr key={property.id} data-property-id={property.id} onDragOver={e => acceptDrag(e, group.id)} onDrop={e => drop(e, group.id, property.id)}
                   className="grid min-w-0 grid-cols-2 gap-x-3 gap-y-2 border-b border-line p-3 hover:bg-surface-soft lg:table-row lg:border-0 lg:p-0 [&>td]:lg:border-b [&>td]:lg:border-line">
                   <td className={cell + ' col-span-2'}><div className="flex min-w-0 items-center gap-1">
                     {!readOnly && <button type="button" draggable aria-label={t('Déplacer {0}', [property.name])} title={t('Glisser vers un autre groupe')} className="min-h-8 shrink-0 cursor-grab rounded-lg px-1 text-ink-soft hover:bg-accent-soft"
                       onDragStart={e => { e.dataTransfer.setData(DRAG_TYPE, property.id); e.dataTransfer.effectAllowed = 'move' }} onDragEnd={() => setDropTarget(null)}>⠿</button>}
-                    <input data-property-name disabled={readOnly} value={property.name} aria-label={t('Nom de la propriété {0}', [property.name])} onChange={e => dispatch({ type: 'UPDATE_PROPERTY', propertyId: property.id, patch: { name: e.target.value } })} className={control + ' w-full font-mono text-code'} />
-                  </div></td>
+                    <input data-property-name disabled={readOnly} value={property.name} aria-label={t('Nom de la propriété {0}', [property.name])} aria-describedby={hints.length ? 'relecture-' + property.id : undefined} onChange={e => dispatch({ type: 'UPDATE_PROPERTY', propertyId: property.id, patch: { name: e.target.value } })} className={control + ' w-full font-mono text-code'} />
+                  </div>
+                  {hints.length > 0 && <ul id={'relecture-' + property.id} className="mt-1 flex flex-col gap-1 pl-1 text-xs text-ink-soft">{hints.map(hint => <li key={hint.kind + ':' + (hint.relatedId ?? '')} className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                    <span className="min-w-0 [overflow-wrap:anywhere]"><span aria-hidden="true" className="mr-1 font-semibold text-ink">?</span>{suggestionText(hint)}</span>
+                    {!readOnly && <button type="button" className="min-h-8 shrink-0 rounded-lg px-1.5 font-medium text-accent-ink underline underline-offset-2 hover:bg-accent-soft" aria-label={markLabel(hint.kind) + ' : ' + property.name} onClick={() => dispatch({ type: 'UPDATE_PROPERTY', propertyId: property.id, patch: { status: hint.kind } })}>{markLabel(hint.kind)}</button>}
+                  </li>)}</ul>}
+                  </td>
                   <td className={cell}><span className="mb-1 block text-xs text-ink-soft lg:hidden">{t('Type SQL')}</span><SqlTypeControl property={property} part="type" /></td>
                   <td className={cell}><span className="mb-1 block text-xs text-ink-soft lg:hidden">{t('Paramètres')}</span><SqlTypeControl property={property} part="parameters" /></td>
                   <td className={cell + ' col-span-2'}><div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
@@ -152,6 +172,9 @@ export function DictionaryView({ mcd, dispatch, readOnly = false }: { mcd: Mcd; 
                       {!beginner && identifier && spec && isIntegerType(spec.name) && <label className="inline-flex min-h-8 items-center gap-1 text-xs" title={t('Auto-incrément')}><input type="checkbox" disabled={readOnly || placement.owner.attributes.filter(a => a.isIdentifier).length !== 1} checked={(placement.owner.attributes.filter(a => a.isIdentifier).length === 1) && (settings.identity?.[property.id] ?? settings.overrides[property.id] === undefined)} aria-label={t('Auto-incrément de {0}', [property.name])} onChange={e => dispatch({ type: 'SET_IDENTITY', propertyId: property.id, value: e.target.checked })} />{t('Auto')}</label>}
                     </> : <span className="hidden text-xs text-ink-soft lg:inline">—</span>}
                   </div></td>
+                  <td className={cell}><span className="mb-1 block text-xs text-ink-soft lg:hidden">{t('Relecture')}</span><Select aria-label={t('Relecture de {0}', [property.name])} disabled={readOnly} className={control + ' w-full border-line-strong bg-surface'} value={property.status ?? ''} onValueChange={value => dispatch({ type: 'UPDATE_PROPERTY', propertyId: property.id, patch: { status: isPropertyStatus(value) ? value : undefined } })}>
+                    <option value="">{propertyStatusLabel(undefined)}</option>{PROPERTY_STATUSES.map(status => <option key={status} value={status}>{propertyStatusLabel(status)}</option>)}
+                  </Select></td>
                   <td className={cell}><Select data-property-placement aria-label={t('Déplacer {0} vers', [property.name])} disabled={readOnly} className={control + ' w-full border-line-strong bg-surface'} value={group.id} onValueChange={value => requestMove(property.id, value || null)}>
                     <optgroup label={t('Tables')}>{groups.filter(g => g.kind === 'tables').map(target => <option key={target.id} value={target.id}>{target.name}</option>)}</optgroup>
                     <optgroup label={t('Associations')}>{groups.filter(g => g.kind === 'associations').map(target => <option key={target.id} value={target.id}>{target.name}</option>)}</optgroup>

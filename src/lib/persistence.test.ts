@@ -40,3 +40,27 @@ describe('noms de fichiers', () => {
     expect(nameFromFileName('.json')).toBe('Document importé')
   })
 })
+
+describe('statut de relecture du dictionnaire', () => {
+  const withStatus = (status: unknown) => {
+    const file = JSON.parse(serializeModel(state, DEFAULT_MPD_SETTINGS)) as { mcd: { properties: Record<string, unknown>[] } }
+    file.mcd.properties[0]!.status = status
+    return JSON.stringify(file)
+  }
+
+  it('lit un ancien fichier sans statut', () => {
+    const parsed = parseModelFile(serializeModel(state, DEFAULT_MPD_SETTINGS))
+    expect(parsed.ok && parsed.state.mcd.properties.every((property) => property.status === undefined)).toBe(true)
+  })
+
+  it('garde un statut valide à l’aller-retour', () => {
+    const parsed = parseModelFile(withStatus('redondance'))
+    expect(parsed.ok && parsed.state.mcd.properties[0]!.status).toBe('redondance')
+  })
+
+  it('retire un statut inconnu sans refuser le fichier', () => {
+    const parsed = parseModelFile(withStatus('douteux'))
+    expect(parsed.ok).toBe(true)
+    expect(parsed.ok && 'status' in parsed.state.mcd.properties[0]!).toBe(false)
+  })
+})

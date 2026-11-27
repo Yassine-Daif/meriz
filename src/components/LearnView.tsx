@@ -29,6 +29,7 @@ const SECTIONS: readonly { id: string; title: string }[] = [
   { id: 'relative', get title() { return t("12. Identification relative") } },
   { id: 'cif', get title() { return t("13. Contrainte d'intégrité fonctionnelle (CIF)") } },
   { id: 'exercices', get title() { return t("14. Exercices") } },
+  { id: 'epuration', get title() { return t("15. Épurer le dictionnaire") } },
 ]
 
 /** Mini carte d'entité, dans le style réel du canvas. */
@@ -488,6 +489,23 @@ INNER JOIN Client ON Commande.numeroClient = Client.numeroClient;`)}
                 </div>
               </div>
             ))}
+          </Section>
+
+          <Section id="epuration" title={t("15. Épurer le dictionnaire")}>
+            <p>
+              {t("Épurer, c'est relire le dictionnaire avant de dessiner, pour qu'il reste une liste nette : une donnée, un nom, un sens. On y chasse trois défauts.")}</p>
+            <ul className="list-inside list-disc">
+              <li><Translated source="Un {0} : deux noms pour une seule information. dateCde et dateCommande, c'est la même date : on en garde une." values={[<strong key="slot-0">{t("synonyme")}</strong>]} /></li>
+              <li><Translated source="Un {0} : un nom qui cache plusieurs sens. « date » seule, c'est la date de la commande ou de la livraison ? On précise le nom." values={[<strong key="slot-0">{t("polysème")}</strong>]} /></li>
+              <li><Translated source="Une {0} : une information déjà portée ailleurs, ou qui se calcule. nomClient dans Commande répète le nom que Client porte déjà. Le lien entre les deux entités suffit." values={[<strong key="slot-0">{t("redondance")}</strong>]} /></li>
+            </ul>
+            <p>
+              {t("Dans Meriz, la colonne Relecture du dictionnaire donne un statut à chaque propriété : à vérifier, synonyme, polysème, redondance ou propre. L'outil signale aussi les cas probables, avec un bouton pour les marquer. C'est une aide : le statut ne bloque rien et ne change pas la validité du modèle. À toi de trancher, puis de renommer, fusionner ou supprimer.")}</p>
+            <TryButton
+              onSelectView={onSelectView}
+              view="dictionnaire"
+              label={t("Ouvre le dictionnaire →")}
+            />
           </Section>
 
           <section

@@ -12,6 +12,7 @@ import type {
   Leg,
   Mcd,
   Property,
+  PropertyStatus,
   Specialization,
   SpecializationCoverage,
   SpecializationDisjunction,
@@ -37,6 +38,7 @@ export interface PropertyPatch {
   name?: string
   type?: AttributeType
   size?: number | undefined
+  status?: PropertyStatus | undefined
 }
 
 export type McdAction =

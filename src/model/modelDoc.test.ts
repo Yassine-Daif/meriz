@@ -147,6 +147,13 @@ const SCENARIOS: Record<string, Step[]> = {
     (state) => ({ type: 'UPDATE_PROPERTY', propertyId: state.mcd.properties[0]!.id, patch: { size: 42 } }),
     (state) => ({ type: 'UPDATE_PROPERTY', propertyId: state.mcd.properties[0]!.id, patch: { size: undefined } }),
   ],
+  UPDATE_PROPERTY_STATUT: [
+    (state) => ({ type: 'UPDATE_PROPERTY', propertyId: state.mcd.properties[0]!.id, patch: { status: 'synonyme' } }),
+  ],
+  UPDATE_PROPERTY_STATUT_RETIRE: [
+    (state) => ({ type: 'UPDATE_PROPERTY', propertyId: state.mcd.properties[0]!.id, patch: { status: 'polyseme' } }),
+    (state) => ({ type: 'UPDATE_PROPERTY', propertyId: state.mcd.properties[0]!.id, patch: { status: undefined } }),
+  ],
   DELETE_PROPERTY: [(state) => ({ type: 'DELETE_PROPERTY', propertyId: state.mcd.properties[0]!.id })],
   ADD_ATTRIBUTE_ENTITE: [(state) => ({ type: 'ADD_ATTRIBUTE', ownerId: firstEntity(state).id })],
   ADD_ATTRIBUTE_ASSOCIATION: [

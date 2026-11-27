@@ -73,3 +73,7 @@ Une CIF porte sur une association d'au moins trois pattes : une occurrence de ch
 32. Une association ne porte pas deux fois la même CIF.
 
 Avertissements, sans blocage : une source à cardinalité maximale 1 rend la CIF inutile, l'association gagnerait à être découpée (33). Une CIF dont la cible ou une source a déjà quitté la clé à cause d'une CIF précédente reste sans effet sur la clé (34).
+
+## Épuration du dictionnaire
+
+Chaque propriété peut porter un statut de relecture : à vérifier, synonyme, polysème, redondance ou propre. Ce n'est pas une règle. Le statut ne change pas la validité du modèle, ne bloque aucune génération et n'apparaît ni au MLD ni au SQL. Les suggestions de `src/model/dictionaryReview.ts` repèrent des cas probables, l'élève tranche. Un fichier sans statut reste valide, un statut inconnu est ignoré à la lecture.
