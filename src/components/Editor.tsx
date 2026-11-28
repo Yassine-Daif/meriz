@@ -8,7 +8,7 @@ import { t } from "../i18n/runtime"
 import { useLanguage } from "../lib/useLanguage"
 import type { McdEditorState } from '../model/mcdReducer'
 import { useViewEntrance } from './useViewEntrance'
-import { registerUpdateGuard } from '../lib/updateSafety'
+import { isSafeReload, registerUpdateGuard } from '../lib/updateSafety'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ReactFlowProvider } from '@xyflow/react'
 import type { OpenedDocument } from '../model/document'
@@ -267,7 +267,8 @@ export function Editor({
   useEffect(() => registerUpdateGuard(async () => {
     if (locked || !ready) return true
     saver.save(state, mpdSettings)
-    return saver.flush()
+    // Pas envoyé mais gardé sur l'appareil : quitter ne perd rien.
+    return (await saver.flush()) || (saver.keptOnDevice?.() ?? false)
   }), [saver, state, mpdSettings, locked, ready])
 
   // Fermeture de la page avec un modèle non vide : confirmation native
@@ -278,6 +279,7 @@ export function Editor({
       return
     }
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (isSafeReload()) return
       event.preventDefault()
     }
     window.addEventListener('beforeunload', onBeforeUnload)

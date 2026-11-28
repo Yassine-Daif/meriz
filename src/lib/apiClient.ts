@@ -1,6 +1,8 @@
 import { getLanguage } from '../i18n/runtime'
 import { t } from "../i18n/runtime"
 import { translateValidationMessage } from './validationMessages'
+import { APP_VERSION, serviceStore } from './serviceStatus'
+import type { ServiceSignal } from './serviceStatus'
 
 /**
  * Client du serveur Meriz : le seul endroit de l'application qui
@@ -21,6 +23,8 @@ export type ApiErrorKind =
   | 'unexpected'
   /** Stockage du navigateur plein ou indisponible (hors réseau). */
   | 'storage'
+  /** 426 : cette version ne peut plus écrire, la modification reste en file. */
+  | 'outdated'
 
 export interface ApiError {
   kind: ApiErrorKind
@@ -67,6 +71,13 @@ interface ApiClientOptions {
   onUnauthorized?: () => void
   fetchImpl?: FetchLike
   timeoutMs?: number
+  /** Maintenance (503) ou version refusée (426). Par défaut : l'état partagé. */
+  onServiceSignal?: (signal: ServiceSignal) => void
+}
+
+/** Le logiciel de bureau ou le navigateur, annoncé au serveur. */
+function clientPlatform(): 'desktop' | 'web' {
+  return typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window ? 'desktop' : 'web'
 }
 
 const MESSAGES = {
@@ -77,6 +88,8 @@ const MESSAGES = {
   get notFound() { return t("Document introuvable. Il a peut-être été supprimé.") },
   get validation() { return t("Vérifiez les informations saisies.") },
   get server() { return t("Le serveur a rencontré une erreur. Réessayez dans quelques instants.") },
+  get outdated() { return t("Cette version de Meriz ne peut plus enregistrer. Rechargez la page ou mettez le logiciel à jour : vos modifications restent sur cet appareil.") },
+  get maintenance() { return t("Meriz est en maintenance. Vos modifications restent sur cet appareil et partiront au retour du serveur.") },
   get unexpected() { return t("Réponse inattendue du serveur. Réessayez plus tard.") },
 }
 
@@ -118,6 +131,7 @@ function rateLimitMessage(seconds: number | undefined): string {
 export function createApiClient(options: ApiClientOptions): ApiClient {
   const fetchImpl: FetchLike = options.fetchImpl ?? ((input, init) => fetch(input, init))
   const timeoutMs = options.timeoutMs ?? 15_000
+  const onServiceSignal = options.onServiceSignal ?? serviceStore.signal
 
   /**
    * Envoi commun : adresse, jeton, délai maximal. Le corps de la réponse
@@ -134,7 +148,13 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     }
 
     const multipart = typeof FormData !== 'undefined' && body instanceof FormData
-    const headers: Record<string, string> = { Accept: 'application/json', 'Accept-Language': getLanguage() }
+    // La version dit au serveur que ce client connaît les données 2.0.
+    const headers: Record<string, string> = {
+      Accept: 'application/json',
+      'Accept-Language': getLanguage(),
+      'X-Meriz-Version': APP_VERSION,
+      'X-Meriz-Platform': clientPlatform(),
+    }
     if (body !== undefined && !multipart) {
       headers['Content-Type'] = 'application/json'
     }
@@ -211,6 +231,16 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     if (status === 423) {
       // Mode examen : la route est fermée tant que l'épreuve tourne.
       return apiError('forbidden', status, t("Examen en cours : cette action est fermée jusqu’à la fin de l’épreuve."))
+    }
+    if (status === 426) {
+      // Message traduit ici, comme pour le 423 : la langue de l'interface décide.
+      onServiceSignal('outdated')
+      return apiError('outdated', status, MESSAGES.outdated)
+    }
+    if (status === 503) {
+      // Maintenance probable : l'état du service le confirme ou l'infirme.
+      onServiceSignal('maintenance')
+      return apiError('server', status, MESSAGES.maintenance)
     }
     if (status >= 500) {
       return apiError('server', status, MESSAGES.server)

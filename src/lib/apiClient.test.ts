@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { createApiClient } from './apiClient'
+import { APP_VERSION } from './serviceStatus'
 
 interface Call {
   url: string
@@ -38,7 +39,7 @@ describe('apiClient, requêtes', () => {
 
     expect(calls[0]?.url).toBe('http://127.0.0.1:8000/api/health')
     expect(calls[0]?.init.method).toBe('GET')
-    expect(headersOf(calls[0])).toEqual({ Accept: 'application/json', 'Accept-Language': 'fr', })
+    expect(headersOf(calls[0])).toEqual({ Accept: 'application/json', 'Accept-Language': 'fr', 'X-Meriz-Version': APP_VERSION, 'X-Meriz-Platform': 'web' })
     expect(calls[0]?.init.body).toBeUndefined()
   })
 
@@ -50,6 +51,7 @@ describe('apiClient, requêtes', () => {
 
     expect(headersOf(calls[0])).toEqual({
       Accept: 'application/json', 'Accept-Language': 'fr',
+      'X-Meriz-Version': APP_VERSION, 'X-Meriz-Platform': 'web',
       'Content-Type': 'application/json',
       Authorization: 'Bearer abc|123',
     })
@@ -153,6 +155,36 @@ describe('apiClient, erreurs', () => {
       status: 423,
       message: 'Examen en cours : cette action est fermée jusqu’à la fin de l’épreuve.',
     })
+  })
+
+  it('426 : version refusée, signalée, avec un message qui rassure', async () => {
+    const { impl } = fakeFetch(() => jsonResponse(426, { message: 'Version trop ancienne.' }))
+    const onServiceSignal = vi.fn()
+    const result = await createApiClient({ baseUrl: BASE, getToken: () => 't', fetchImpl: impl, onServiceSignal }).request('PUT', '/documents/1', {})
+
+    expect(result.ok ? null : result.error).toMatchObject({
+      kind: 'outdated',
+      status: 426,
+      message: 'Cette version de Meriz ne peut plus enregistrer. Rechargez la page ou mettez le logiciel à jour : vos modifications restent sur cet appareil.',
+    })
+    expect(onServiceSignal).toHaveBeenCalledWith('outdated')
+  })
+
+  it('503 : erreur passagère, signalée comme maintenance', async () => {
+    const { impl } = fakeFetch(() => jsonResponse(503, { message: 'Service momentanément indisponible.' }))
+    const onServiceSignal = vi.fn()
+    const result = await createApiClient({ baseUrl: BASE, getToken: () => 't', fetchImpl: impl, onServiceSignal }).request('PUT', '/documents/1', {})
+
+    expect(result.ok ? null : result.error).toMatchObject({ kind: 'server', status: 503 })
+    expect(onServiceSignal).toHaveBeenCalledWith('maintenance')
+  })
+
+  it('500 : aucun signal de service', async () => {
+    const { impl } = fakeFetch(() => jsonResponse(500, {}))
+    const onServiceSignal = vi.fn()
+    await createApiClient({ baseUrl: BASE, getToken: () => 't', fetchImpl: impl, onServiceSignal }).request('GET', '/me')
+
+    expect(onServiceSignal).not.toHaveBeenCalled()
   })
 
   it('429 : lit le délai Retry-After et le dit en français', async () => {

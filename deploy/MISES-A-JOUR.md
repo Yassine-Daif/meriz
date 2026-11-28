@@ -21,6 +21,22 @@ pendant une édition. Hors ligne, la version installée reste utilisable.
 La signature des mises à jour Tauri ne remplace pas la signature de
 l'éditeur Windows ou la notarisation macOS.
 
+## Onglets ouverts pendant une mise à jour
+
+Chaque build publie `version.json` à côté de `index.html`. Un onglet ouvert le
+relit toutes les 5 minutes et au retour sur l'onglet. S'il a changé, un
+bandeau propose de recharger. Le rechargement attend que le document soit
+enregistré, ou gardé sur l'appareil s'il n'a pas pu partir.
+
+L'application envoie sa version au serveur (`X-Meriz-Version`). Un serveur qui
+la refuse répond 426 : la modification reste en file sur l'appareil et le
+bandeau demande de recharger, ou de mettre le logiciel à jour.
+
+Pendant une maintenance du serveur (503), une fenêtre explique que les
+modifications sont gardées sur l'appareil. Elles repartent dès que
+`/api/status` répond que la maintenance est finie. La marche à suivre côté
+serveur est dans `meriz-api/docs/deploiement.md`.
+
 ## Secrets de publication
 
 Les clés privées restent hors du dépôt. La clé publique de vérification

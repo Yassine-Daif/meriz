@@ -1,6 +1,6 @@
 import { t } from "../i18n/runtime"
 import { useLanguage } from "../lib/useLanguage"
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react'
+import { useCallback, useContext, useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { isTauri } from '@tauri-apps/api/core'
 import type { Update } from '@tauri-apps/plugin-updater'
@@ -10,9 +10,7 @@ import { dialogClass } from './ui/dialogClass'
 import { prepareDesktopUpdate } from '../lib/updateSafety'
 import { installUpdate } from '../lib/desktopUpdate'
 import type { UpdateProgress } from '../lib/desktopUpdate'
-
-interface UpdateControl { checking: boolean; message: string; version: string; check: () => void }
-const Context = createContext<UpdateControl | null>(null)
+import { DesktopUpdateContext as Context } from './desktopUpdateContext'
 
 export function DesktopUpdateButton() {
   useLanguage()

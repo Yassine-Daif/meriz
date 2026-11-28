@@ -18,6 +18,10 @@ interface ImportMetaEnv {
   readonly VITE_REVERB_SCHEME?: string
 }
 
+// Posées par vite.config.ts : version du package.json et date du build.
+declare const __MERIZ_VERSION__: string
+declare const __MERIZ_BUILD__: string
+
 interface ImportMeta {
   readonly env: ImportMetaEnv
 }

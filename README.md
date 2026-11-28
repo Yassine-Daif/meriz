@@ -46,6 +46,7 @@ L'interface Débutant garde le dictionnaire, les types courants sous leurs vrais
 - **Profil.** Prénom, nom, pastille personnalisée, présentation et contact. La présentation et le contact se partagent au choix avec les classes. L'email de connexion reste privé.
 - **Mes données.** Export des données du compte en JSON et suppression définitive du compte après confirmation du mot de passe. Les médias envoyés figurent dans l'export par leur adresse de téléchargement, pas par une copie des fichiers.
 - **Thème et confort.** Thème clair, sombre ou celui du système, taille de l'interface réglable, navigation au clavier et focus visible. Les préférences regroupent la langue, le thème, la taille et l’activation des animations. Le choix est mémorisé sur l'appareil et respecte la réduction des mouvements du système.
+- **Mises à jour sans perte.** Un bandeau signale une nouvelle version en ligne et recharge seulement quand le travail est enregistré ou gardé sur l'appareil. Une maintenance annoncée s'affiche avec un compte à rebours. Pendant la coupure, une fenêtre explique que les modifications restent sur l'appareil, et elles repartent au retour du serveur. Une version trop ancienne pour écrire (426) garde aussi ses modifications en file. Limite : un document de groupe non envoyé n'est gardé que dans l'onglet ouvert.
 
 ## Enseigner et apprendre en classe
 

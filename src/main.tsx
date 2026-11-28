@@ -1,5 +1,6 @@
 import { ToastProvider } from './components/ui/ToastProvider'
 import { DesktopUpdates } from './components/DesktopUpdates'
+import { ServiceNotices } from './components/ServiceNotices'
 import { StrictMode } from 'react'
 import { isTauri } from '@tauri-apps/api/core'
 import { StartupUpdate } from './components/StartupUpdate'
@@ -22,7 +23,7 @@ function renderApplication() {
   root.render(
     <StrictMode>
       <SessionProvider>
-        <ToastProvider><DesktopUpdates><App /></DesktopUpdates></ToastProvider>
+        <ToastProvider><DesktopUpdates><App /><ServiceNotices /></DesktopUpdates></ToastProvider>
       </SessionProvider>
     </StrictMode>,
   )

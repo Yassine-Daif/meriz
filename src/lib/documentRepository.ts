@@ -18,6 +18,7 @@ import type { CloudDocumentMeta } from './documentsApi'
 import type { DocumentStore } from './documentStore'
 import { parseModelFile, serializeModel } from './persistence'
 import type { WorkLinks } from './workDocuments'
+import { serviceStore } from './serviceStatus'
 
 /**
  * Dépôt de documents : une même interface pour l'espace local (sans
@@ -37,6 +38,11 @@ export interface DocumentSaver {
   save: (state: McdEditorState, mpdSettings: MpdSettings) => void
   /** Envoie ce qui attend. true si tout est enregistré. */
   flush: () => Promise<boolean>
+  /**
+   * Ce qui n'est pas envoyé est-il gardé sur l'appareil ? Alors recharger
+   * la page ne perd rien : la file repartira au prochain démarrage.
+   */
+  keptOnDevice?: () => boolean
   retry: () => void
   /** Le document a été renommé : le nom inscrit dans le contenu suit. */
   rename: (name: string) => void
@@ -258,7 +264,7 @@ const DELETED_MESSAGE =
   "Ce document vient d'être supprimé. Il n'est plus enregistré. Enregistrez votre modèle en fichier si vous voulez le garder."
 
 function isTransient(error: ApiError): boolean {
-  return error.kind === 'network' || error.kind === 'server' || error.kind === 'rate_limited'
+  return error.kind === 'network' || error.kind === 'server' || error.kind === 'rate_limited' || error.kind === 'outdated'
 }
 
 function toMeta(document: CloudDocumentMeta): DocumentMeta {
@@ -394,6 +400,8 @@ export function createCloudRepository({
   if (typeof window !== 'undefined') {
     window.addEventListener('online', onOnline)
   }
+  // Fin de maintenance : comme un retour du réseau.
+  const stopRestored = serviceStore.onRestored(onOnline)
 
   /**
    * Contenu d'un document : les modifications en attente d'abord (plus
@@ -564,6 +572,8 @@ export function createCloudRepository({
         }
         return unsent === null
       },
+      // Un document de groupe n'est jamais gardé dans le cache personnel.
+      keptOnDevice: () => unsent === null || (!shared && !storageRefused && cache.get(id)?.content === unsent),
       retry: () => {
         if (disposed || detached.has(id)) return
         retryIndex = 0
@@ -745,6 +755,7 @@ export function createCloudRepository({
 
     dispose: () => {
       alive = false
+      stopRestored()
       for (const saver of [...savers]) saver.dispose()
       if (typeof window !== 'undefined') {
         window.removeEventListener('online', onOnline)
