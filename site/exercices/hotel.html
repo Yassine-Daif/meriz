@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Exercice MCD corrigé : hôtel, identification relative</title>
+    <meta name="description" content="Une chaîne hôtelière suit les séjours dans ses hôtels. Règles de gestion, MCD corrigé, MLD et script SQL, à ouvrir dans Meriz." />
+    <link rel="canonical" href="https://meriz.fr/exercices/hotel.html" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/polices/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/style.css?v=6386ac22be63" />
+    <script>
+      document.documentElement.classList.add('js')
+      try {
+        if (localStorage.getItem('meriz-theme') === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark')
+        }
+      } catch (e) {}
+    </script>
+    <meta name="theme-color" content="#f7f3ec" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#171428" media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content="article" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:site_name" content="Meriz" />
+    <meta property="og:title" content="Exercice MCD corrigé : hôtel, identification relative" />
+    <meta property="og:description" content="Une chaîne hôtelière suit les séjours dans ses hôtels. Règles de gestion, MCD corrigé, MLD et script SQL, à ouvrir dans Meriz." />
+    <meta property="og:url" content="https://meriz.fr/exercices/hotel.html" />
+    <meta property="og:image" content="https://meriz.fr/partage.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://meriz.fr/"},{"@type":"ListItem","position":2,"name":"Exercices corrigés","item":"https://meriz.fr/exercices/"},{"@type":"ListItem","position":3,"name":"Hôtel","item":"https://meriz.fr/exercices/hotel.html"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Exercice MCD corrigé : Hôtel","description":"Une chaîne hôtelière suit les séjours dans ses hôtels.","learningResourceType":"Exercice corrigé","educationalLevel":"Approfondir","teaches":["Identification relative"],"inLanguage":"fr","isAccessibleForFree":true,"dateModified":"2026-11-28","author":{"@type":"Person","name":"Yassine Daif"},"publisher":{"@type":"Organization","name":"Meriz","url":"https://meriz.fr/"},"url":"https://meriz.fr/exercices/hotel.html"}</script>
+    <link rel="alternate" hreflang="fr" href="https://meriz.fr/exercices/hotel.html" />
+    <link rel="alternate" hreflang="en" href="https://meriz.fr/en/exercises/hotel.html" />
+    <link rel="alternate" hreflang="x-default" href="https://meriz.fr/exercices/hotel.html" />
+  </head>
+  <body class="mz p-telecharger">
+    <a class="lien-evitement" href="#contenu">Aller au contenu</a>
+
+<header class="mz-nav">
+  <div class="mz-wrap mz-nav-row">
+    <a href="/" class="mz-logo" aria-label="Meriz, accueil"><svg viewBox="0 0 191 64" height="28" width="83.6" aria-hidden="true"><rect width="64" height="64" rx="15" fill="var(--logo)" /><path d="M24.3 32 32 15.2 39.7 32" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" /><circle cx="24.3" cy="40.4" r="10.5" fill="#fff" /><circle cx="39.7" cy="40.4" r="10.5" fill="#fff" stroke="var(--logo)" stroke-width="3.36" /><path fill="currentColor" d="M86.19 48L80 48L80 16L84.37 16L96.07 34.75L107.77 16L112.14 16L112.14 48L105.99 48L105.99 28.88L98.16 41.45L93.97 41.45L86.19 28.93L86.19 48M128.57 48.46Q125.11 48.46 122.42 46.98Q119.74 45.50 118.17 42.90Q116.60 40.31 116.60 36.98Q116.60 33.71 118.12 31.14Q119.65 28.56 122.29 27.04Q124.93 25.51 128.16 25.51Q131.35 25.51 133.78 26.95Q136.22 28.38 137.60 30.86Q138.99 33.34 138.99 36.48Q138.99 37.08 138.92 37.69Q138.86 38.30 138.67 39.08L122.61 39.12Q122.79 39.81 123.11 40.35Q123.83 41.85 125.25 42.65Q126.66 43.45 128.52 43.45Q130.21 43.45 131.57 42.88Q132.94 42.31 133.94 41.17L137.45 44.68Q135.85 46.54 133.55 47.50Q131.25 48.46 128.57 48.46M122.61 34.66L133.26 34.62Q133.08 33.84 132.80 33.21Q132.17 31.89 131 31.18Q129.84 30.48 128.16 30.48Q126.38 30.48 125.06 31.27Q123.74 32.07 123.06 33.48Q122.79 34.03 122.61 34.66M148.64 48L142.68 48L142.68 26.01L148.64 26.01L148.64 27.97Q148.64 27.93 148.69 27.88Q150.65 25.56 154.33 25.56Q155.93 25.56 157.20 26.08Q158.48 26.61 159.52 27.79L155.79 32.07Q155.29 31.52 154.58 31.25Q153.88 30.98 152.97 30.98Q151.06 30.98 149.85 32.18Q148.64 33.39 148.64 35.85L148.64 48M167.62 48L161.62 48L161.62 26.01L167.62 26.01L167.62 48M164.62 22.46Q163.16 22.46 162.21 21.49Q161.25 20.51 161.25 19.05Q161.25 17.64 162.21 16.64Q163.16 15.64 164.62 15.64Q166.12 15.64 167.06 16.64Q167.99 17.64 167.99 19.05Q167.99 20.51 167.06 21.49Q166.12 22.46 164.62 22.46M189.93 48L171.36 48L171.36 44.59L181.64 31.20L172.18 31.20L172.18 26.01L190.20 26.01L190.20 29.43L179.91 42.81L189.93 42.81" /></svg></a>
+    <span class="mz-ver mz-hide-sm" data-version-courte>v1.0.1</span>
+    <nav class="mz-navlinks" aria-label="Navigation principale" style="display: flex; gap: 2px; margin-left: 12px">
+      <a class="mz-nl" href="/">Accueil</a>
+      <a class="mz-nl" href="/fonctionnalites.html">Fonctions</a>
+      <a class="mz-nl" href="/merise.html">La méthode Merise</a>
+      <a class="mz-nl" href="/telecharger.html">Télécharger</a>
+    </nav>
+    <div style="flex: 1"></div>
+    <div class="mz-language" role="group" aria-label="Langue"><a href="/exercices/hotel.html" lang="fr" hreflang="fr" data-language="fr" aria-label="Français" aria-current="true">FR</a><a href="/en/exercises/hotel.html" lang="en" hreflang="en" data-language="en" aria-label="English">EN</a></div>
+    <div class="mz-tg" role="group" aria-label="Thème du site">
+        <button type="button" data-theme-choix="light" aria-pressed="true" class="is-on"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>Clair</button>
+        <button type="button" data-theme-choix="dark" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg>Sombre</button>
+      </div>
+    <a class="mz-iconbtn mz-hide-sm" href="https://github.com/Yassine-Daif/meriz" rel="noopener" aria-label="Code source sur GitHub"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"></path></svg></a>
+    <a class="mz-btn mz-btn-p mz-btn-sm mz-hide-sm" href="https://app.meriz.fr/?lang=fr">Essayer en ligne</a>
+    <button type="button" class="mz-burger" data-menu-bouton aria-expanded="false" aria-controls="menu-mobile" aria-label="Ouvrir le menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"></path></svg></button>
+  </div>
+  <div class="mz-menu" id="menu-mobile" data-menu hidden>
+    <div class="mz-wrap">
+        <a class="mz-nl" href="/">Accueil</a>
+        <a class="mz-nl" href="/fonctionnalites.html">Fonctions</a>
+        <a class="mz-nl" href="/merise.html">La méthode Merise</a>
+        <a class="mz-nl" href="/telecharger.html">Télécharger</a>
+      <div class="mz-menu-bas">
+        <div class="mz-tg" role="group" aria-label="Thème du site">
+        <button type="button" data-theme-choix="light" aria-pressed="true" class="is-on"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>Clair</button>
+        <button type="button" data-theme-choix="dark" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg>Sombre</button>
+      </div>
+        <a class="mz-btn mz-btn-p mz-btn-sm" href="https://app.meriz.fr/?lang=fr">Essayer en ligne</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="contenu" class="mz-wrap mz-ex">
+  <nav class="mz-ex-crumbs mz-small" aria-label="Fil d'Ariane"><a href="/">Accueil</a> <span aria-hidden="true">›</span> <a href="/exercices/">Exercices corrigés</a> <span aria-hidden="true">›</span> <span aria-current="page">Hôtel</span></nav>
+
+  <div class="mz-eb" style="margin-top:24px"><span class="mz-eb-d"></span><span class="mz-eb-l"></span><span class="mz-eb-t">Exercice 09 · Approfondir</span></div>
+  <h1 class="mz-h1" style="margin-top:18px">Exercice MCD corrigé : hôtel</h1>
+  <p class="mz-lead" style="margin-top:20px">Une chaîne hôtelière suit les séjours dans ses hôtels.</p>
+
+  <section style="margin-top:44px" aria-labelledby="enonce"><h2 class="mz-h2" id="enonce">L'énoncé</h2>
+    <h3 class="mz-h3" style="margin-top:20px">Les règles de gestion</h3>
+    <ol class="mz-ex-rules">
+      <li>Un hôtel a un numéro, un nom, une ville et un nombre d'étoiles.</li>
+      <li>Les chambres sont numérotées dans chaque hôtel : la chambre 12 existe dans plusieurs hôtels. Une chambre a aussi un étage et un prix par nuit.</li>
+      <li>Un client a un numéro, un nom et un téléphone.</li>
+      <li>Un séjour a un numéro, une date d'arrivée et une date de départ. Il est fait par un seul client, dans une seule chambre.</li>
+    </ol>
+    <p class="mz-ex-notions"><span class="mz-small">Notions travaillées :</span> <span class="mz-card">Identification relative</span></p>
+    <div style="margin-top:24px;display:flex;flex-wrap:wrap;gap:14px">
+      <a class="mz-btn mz-btn-p" href="https://app.meriz.fr/?lang=fr#partage=v1.N4IgZg9gTgtghgFxALhDAplAlgLwLQwDGAJiADQgBumAzlhAHYoBMFDcGKIAEgC8LoANgAIAFOgAemQlkLoAlOTQkUoAA5QIazAizoaKANqgspVBq14GAVwya8ACwgDBS9p1Q27Ebs6FKEAE9tLnQGXUwQAF8yEzMQCzUrCBhHP1c2DnQuBhTfFwDg7NQBCQElOhxigEYABlqYuK5EvEosQUF0NILMjyp2zvz-CiCQkslyikrigFYG2JBTZs0k3JgAIygu9AQIdv03LJyUzfQAUV39gxGi0PC9KGiFpfMVq1tMCDxCBw5Tw76Xk+AGFfhstoUxiAwhFHo1FvEWjs4ABzbK9YrQhCo9EgUaYmEPJ5NV6WDRYCTvLBIDHLCkAOWs1MhmOI6Bk8Fc8JeCTeQPsNHQACsINZHrTPB9NABlYWi8V426oQmRbmIt7ERBdOBQbDUXHuVlagCCuqw+pZXE15TVy0s1q6bLUOppIENVq1ABF0M6oK78R6bc91ZZ+V9CII9OEAZiw8DIzDLcr7qrg3bVilvgnoxK3Sl41H-Uq8RNcdMUHNbaSki4fU4GF0I4WY1xa2p6+gC4mblDSpMQOXkNUZlEALoUQkRAzIQzjkBwGg0CAyRD0BjT2cxECCOCBUVIZDALcwNRmUDELBwTqEA9oQI0ACOGRAEGoZrZ06PUSiQA">Ouvrir l'énoncé dans Meriz</a>
+      <a class="mz-btn mz-btn-g" href="https://app.meriz.fr/?lang=fr#partage=v1.N4IgZg9gTgtghgFxALhDAplAlgLwLQwDGAJiADQgBumAzlhAHYoDMFDcGKIAEgC8LoANgAIAFIWjYA5gEuAlOTQkUoAA5QIqzAizoaKANqgspVOs14GAVwwa8ACwgDBi9p1TXbEbk6GKEAJ5aXOgMOpggAL5kxqYg5qqWEDAOvi5sHOhcDMk+zv5BWagCAB4CinQ4RQCMAAy10bFcCXiUWIKC6Kn5Ge5U7Z15fhSBwcXoZVkUlUUArA0xICbNGok5MABGUF3oCBDteq6Z2clb6ACiewf6I4UhYbpQUYvLZquWNpgQeIT2HGdHPqeL4AYT+m22BTGIFC4SejSWcRauzgUimIDcRRhCFR6NGWNhj2eTTeFnUWBKHywSF6WPJJQAclZqVCscR0IQsPAXAjXvF3sC7DR0AArCBWJ607KfDQAZVF4slIHx9zhxMRKwsxEQXTgUGw1HRmK42oEAEF9VhDayTTr1XyWqauuzVHqaRjjqgnQARdCuqDulVeu28pECmXfQiCXRhQFYwUQEHR2E21CEiKhzVrZI-ZOxqUeZJJmOBu7jSYVXBzBYk-kWZx+xwMLpRktxrgN1RN9DFlO3aGlcrTKsoaqzSIAXQohPC+mQRg1abC3WGHr6Q3SIEQCGwGysAjnC4S2gCAEkwxYEyvN1gaOfCWAicgd1Z0AjjwGzxfsylHD0lne7IPI+ETIGAcCCMK76rCe55Zq0AxdH+q63vewFPuBkFvosH6BHBpI-mceC7PsnQ3ABaE6CBTxgRBUETpmS4ID84IAgWIBgv8kIUNuu77oc85qDBn74XWawRixXHoqhQFUU+L7YUJmiwd+xE4miigyQ+GF0YpYkqfB9JUu6WnoaBmH0YxMLLsKYoSu2qDynZSq8Vge4HoYSlaCJqlXrZiqaYB2mgQp0HKT58FOngeoGug0lBWZNEWXpuFfpFOp4C6bqBZRWDUSgyWTlZsK5m27G9vmW4IDubn8YeXkGQRHxeKVfYUbJeXyVAr5hd5eG+TmrZtaZcnmbpvWNWJeCdt2rWVSNnVjVhRVTluNA0BAnKIPQDD1Yua0bT8ySqNAAhKsaqASDAJ0BhEPHVXxHnzqtnRSHtfKvUd12nZgkkQuiM5pUxf1sSAhB6sQWDsNGgQqGgUOjhQ8AlKO0QgNsgjbdQKChS8cSfVdN1ndeiiA6JJXIZu4NQJD0PUgEcMwAjyDVEjcAox4URFXjXBwOt3ybYQVjeQ5ICC8Ld1VTV7kCQYL3oG9nn7Z94veXg-n2dODz9aq6sKprYMQ1DEH04zzOs2g7Oo1ZKuEELau-FJpPa0D1nMY7-2KNTtMm7DyCgEzTDILUbMcxiXMMTzqB84d6BgGAHIIK+52ejC8eJ8niiuTLh7y4rgnKwrxHp4QSe-RrSpk3EJUV17Rt037Afm6H1tRyAn1xwnpfJ3N7pV7rQ2Vd7xswwz-vw0HIeW2HTCRCtaOYwE4pIOPFNpHDHNT2P1QAEwLG7IOQuPHMACwAGxb6Oe9ozX+s0aAHMAJx7xQ2-X1r7t5ivD8oM-l-IOffeMdIzHR+vfEAHMd4n3-kA-meBVagR-sgAA7PUV+KBYGxxLmXcBHNqjVAABz-2YMwBoaNrqmFAJDCCicuAwACDQAAjpuCA1BLTsjnMAOekQgA">Ouvrir le corrigé dans Meriz</a>
+    </div>
+    <p class="mz-small" style="margin-top:14px;max-width:720px">L'énoncé s'ouvre avec le dictionnaire déjà rempli : il reste à placer les propriétés, les entités et les associations. Le modèle voyage dans le lien et reste dans votre navigateur. Rien n'est envoyé tant que vous ne gardez pas de copie.</p>
+  </section>
+
+  <section style="margin-top:48px" aria-labelledby="corrige"><h2 class="mz-h2" id="corrige">Le corrigé</h2>
+    <details class="mz-ex-sol">
+      <summary>Afficher le corrigé</summary>
+      <p class="mz-small">Un corrigé parmi d'autres possibles. Les noms suivent les règles de Meriz : entités au singulier, associations à l'infinitif.</p>
+      <h3 class="mz-h3">Les entités</h3>
+      <div class="mz-ex-ents">
+      <div class="mz-tbl"><div class="mz-tbl-h">Hotel</div><div class="mz-tbl-r"><span class="mz-id">numeroHotel</span><span>entier</span></div><div class="mz-tbl-r"><span>nomHotel</span><span>texte (100)</span></div><div class="mz-tbl-r"><span>villeHotel</span><span>texte (50)</span></div><div class="mz-tbl-r"><span>nombreEtoiles</span><span>entier</span></div></div>
+      <div class="mz-tbl"><div class="mz-tbl-h">Chambre</div><div class="mz-tbl-r"><span class="mz-id">numeroChambre</span><span>entier</span></div><div class="mz-tbl-r"><span>etage</span><span>entier</span></div><div class="mz-tbl-r"><span>prixNuit</span><span>decimal</span></div></div>
+      <div class="mz-tbl"><div class="mz-tbl-h">Sejour</div><div class="mz-tbl-r"><span class="mz-id">numeroSejour</span><span>entier</span></div><div class="mz-tbl-r"><span>dateArrivee</span><span>date</span></div><div class="mz-tbl-r"><span>dateDepart</span><span>date</span></div></div>
+      <div class="mz-tbl"><div class="mz-tbl-h">Client</div><div class="mz-tbl-r"><span class="mz-id">numeroClient</span><span>entier</span></div><div class="mz-tbl-r"><span>nomClient</span><span>texte (50)</span></div><div class="mz-tbl-r"><span>telephoneClient</span><span>texte (15)</span></div></div>
+      </div>
+      <h3 class="mz-h3">Les associations</h3>
+      <div class="mz-ex-scroll" tabindex="0"><table class="mz-ex-table">
+        <thead><tr><th scope="col">Association</th><th scope="col">Pattes et cardinalités</th><th scope="col">Attributs et contraintes</th></tr></thead>
+        <tbody>
+        <tr><th scope="row" class="mz-mono">comporter</th><td><ul class="mz-ex-legs"><li>Chambre <span class="mz-card">1,1</span> <span class="mz-card" title="identification relative">R</span></li><li>Hotel <span class="mz-card">1,n</span></li></ul></td><td class="mz-mono"><span class="mz-muted">aucun</span></td></tr>
+        <tr><th scope="row" class="mz-mono">occuper</th><td><ul class="mz-ex-legs"><li>Sejour <span class="mz-card">1,1</span></li><li>Chambre <span class="mz-card">0,n</span></li></ul></td><td class="mz-mono"><span class="mz-muted">aucun</span></td></tr>
+        <tr><th scope="row" class="mz-mono">effectuer</th><td><ul class="mz-ex-legs"><li>Sejour <span class="mz-card">1,1</span></li><li>Client <span class="mz-card">0,n</span></li></ul></td><td class="mz-mono"><span class="mz-muted">aucun</span></td></tr>
+        </tbody>
+      </table></div>
+      <h3 class="mz-h3">Le modèle relationnel</h3>
+      <p class="mz-pre mz-ex-mld"><span class="mz-kw">Hotel</span> (<span class="mz-id">numeroHotel</span>, nomHotel, villeHotel, nombreEtoiles)<br><span class="mz-kw">Chambre</span> (<span class="mz-id">#numeroHotel</span>, <span class="mz-id">numeroChambre</span>, etage, prixNuit)<br><span class="mz-kw">Sejour</span> (<span class="mz-id">numeroSejour</span>, dateArrivee, dateDepart, #numeroHotel, #numeroChambre, #numeroClient)<br><span class="mz-kw">Client</span> (<span class="mz-id">numeroClient</span>, nomClient, telephoneClient)</p>
+      <p class="mz-small">Souligné : identifiant ou clé primaire. # : clé étrangère.</p>
+      <h3 class="mz-h3">Le script SQL (MySQL)</h3>
+      <pre class="mz-pre mz-ex-sql" tabindex="0">CREATE TABLE `Hotel` (
+  `numeroHotel` INT NOT NULL AUTO_INCREMENT,
+  `nomHotel` VARCHAR(100) NOT NULL,
+  `villeHotel` VARCHAR(50) NOT NULL,
+  `nombreEtoiles` INT NOT NULL,
+  PRIMARY KEY (`numeroHotel`)
+);
+
+CREATE TABLE `Chambre` (
+  `numeroHotel` INT NOT NULL,
+  `numeroChambre` INT NOT NULL,
+  `etage` INT NOT NULL,
+  `prixNuit` DECIMAL(10,2) NOT NULL,
+  PRIMARY KEY (`numeroHotel`, `numeroChambre`)
+);
+
+CREATE TABLE `Client` (
+  `numeroClient` INT NOT NULL AUTO_INCREMENT,
+  `nomClient` VARCHAR(50) NOT NULL,
+  `telephoneClient` VARCHAR(15) NOT NULL,
+  PRIMARY KEY (`numeroClient`)
+);
+
+CREATE TABLE `Sejour` (
+  `numeroSejour` INT NOT NULL AUTO_INCREMENT,
+  `dateArrivee` DATE NOT NULL,
+  `dateDepart` DATE NOT NULL,
+  `numeroHotel` INT NOT NULL,
+  `numeroChambre` INT NOT NULL,
+  `numeroClient` INT NOT NULL,
+  PRIMARY KEY (`numeroSejour`)
+);
+
+ALTER TABLE `Chambre`
+  ADD CONSTRAINT `fk_chambre_hotel` FOREIGN KEY (`numeroHotel`) REFERENCES `Hotel` (`numeroHotel`);
+
+ALTER TABLE `Sejour`
+  ADD CONSTRAINT `fk_sejour_chambre` FOREIGN KEY (`numeroHotel`, `numeroChambre`) REFERENCES `Chambre` (`numeroHotel`, `numeroChambre`);
+
+ALTER TABLE `Sejour`
+  ADD CONSTRAINT `fk_sejour_client` FOREIGN KEY (`numeroClient`) REFERENCES `Client` (`numeroClient`);</pre>
+    </details>
+  </section>
+
+  <section style="margin-top:48px" aria-labelledby="pieges"><h2 class="mz-h2" id="pieges">Les pièges de cet exercice</h2>
+    <ul class="mz-ex-pitfalls">
+      <li>La chambre 12 existe dans plusieurs hôtels : numeroChambre seul n'identifie pas une chambre. La patte (1,1) de Chambre vers Hotel est marquée (R), c'est une identification relative.</li>
+      <li>Au MLD, la clé de Chambre réunit #numeroHotel et numeroChambre. Sejour reçoit donc une clé étrangère sur ces deux colonnes, pas une seule.</li>
+      <li>Un identifiant artificiel de chambre, unique dans toute la chaîne, ferait disparaître la règle « numérotées dans chaque hôtel » du modèle.</li>
+    </ul>
+    <p style="margin-top:16px"><a href="/merise.html#entite-faible">Revoir la notion dans la page Merise</a></p>
+  </section>
+
+  <nav class="mz-ex-pager" aria-label="Autres exercices">
+    <a href="/exercices/agence-de-voyages.html"><span class="mz-small">Exercice précédent</span><span>Agence de voyages</span></a>
+    <a href="/exercices/"><span class="mz-small">Tous les exercices</span><span>12 exercices</span></a>
+    <a href="/exercices/emploi-du-temps.html"><span class="mz-small">Exercice suivant</span><span>Emploi du temps</span></a>
+  </nav>
+  <p class="mz-small" style="margin-top:40px">Mis à jour le 28 novembre 2026, par Yassine Daif.</p>
+</main>
+
+<footer style="padding: 56px 0 40px; background: var(--surface); border-top: 1px solid var(--line)">
+  <div class="mz-wrap" style="display: flex; flex-direction: column; gap: 36px">
+    <div style="display: flex; flex-wrap: wrap; gap: 32px 56px">
+      <div style="flex: 2 1 280px; display: flex; flex-direction: column; gap: 12px">
+        <a href="/" class="mz-logo" aria-label="Meriz, accueil" style="font-size: 19px"><svg viewBox="0 0 191 64" height="26" width="77.6" aria-hidden="true"><rect width="64" height="64" rx="15" fill="var(--logo)" /><path d="M24.3 32 32 15.2 39.7 32" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" /><circle cx="24.3" cy="40.4" r="10.5" fill="#fff" /><circle cx="39.7" cy="40.4" r="10.5" fill="#fff" stroke="var(--logo)" stroke-width="3.36" /><path fill="currentColor" d="M86.19 48L80 48L80 16L84.37 16L96.07 34.75L107.77 16L112.14 16L112.14 48L105.99 48L105.99 28.88L98.16 41.45L93.97 41.45L86.19 28.93L86.19 48M128.57 48.46Q125.11 48.46 122.42 46.98Q119.74 45.50 118.17 42.90Q116.60 40.31 116.60 36.98Q116.60 33.71 118.12 31.14Q119.65 28.56 122.29 27.04Q124.93 25.51 128.16 25.51Q131.35 25.51 133.78 26.95Q136.22 28.38 137.60 30.86Q138.99 33.34 138.99 36.48Q138.99 37.08 138.92 37.69Q138.86 38.30 138.67 39.08L122.61 39.12Q122.79 39.81 123.11 40.35Q123.83 41.85 125.25 42.65Q126.66 43.45 128.52 43.45Q130.21 43.45 131.57 42.88Q132.94 42.31 133.94 41.17L137.45 44.68Q135.85 46.54 133.55 47.50Q131.25 48.46 128.57 48.46M122.61 34.66L133.26 34.62Q133.08 33.84 132.80 33.21Q132.17 31.89 131 31.18Q129.84 30.48 128.16 30.48Q126.38 30.48 125.06 31.27Q123.74 32.07 123.06 33.48Q122.79 34.03 122.61 34.66M148.64 48L142.68 48L142.68 26.01L148.64 26.01L148.64 27.97Q148.64 27.93 148.69 27.88Q150.65 25.56 154.33 25.56Q155.93 25.56 157.20 26.08Q158.48 26.61 159.52 27.79L155.79 32.07Q155.29 31.52 154.58 31.25Q153.88 30.98 152.97 30.98Q151.06 30.98 149.85 32.18Q148.64 33.39 148.64 35.85L148.64 48M167.62 48L161.62 48L161.62 26.01L167.62 26.01L167.62 48M164.62 22.46Q163.16 22.46 162.21 21.49Q161.25 20.51 161.25 19.05Q161.25 17.64 162.21 16.64Q163.16 15.64 164.62 15.64Q166.12 15.64 167.06 16.64Q167.99 17.64 167.99 19.05Q167.99 20.51 167.06 21.49Q166.12 22.46 164.62 22.46M189.93 48L171.36 48L171.36 44.59L181.64 31.20L172.18 31.20L172.18 26.01L190.20 26.01L190.20 29.43L179.91 42.81L189.93 42.81" /></svg></a>
+        <p class="mz-small" style="max-width: 320px">Meriz, logiciel libre sous licence AGPL 3.0. Développé par Yassine Daif.</p>
+      </div>
+      <nav class="mz-fl" aria-label="Produit" style="flex: 1 1 140px"><p class="mz-fh">Produit</p><a href="https://app.meriz.fr/?lang=fr">Essayer en ligne</a><a href="/fonctionnalites.html">Fonctions</a><a href="/telecharger.html">Télécharger</a><a href="/nouveautes-2-0.html">Nouveautés 2.0</a></nav>
+      <nav class="mz-fl" aria-label="Apprendre" style="flex: 1 1 140px"><p class="mz-fh">Apprendre</p><a href="/merise.html">La méthode Merise</a><a href="/exercices/">Exercices corrigés</a><a href="/sql-vers-mcd.html">Script SQL en schéma</a></nav>
+      <nav class="mz-fl" aria-label="Projet" style="flex: 1 1 140px"><p class="mz-fh">Projet</p><a href="/contact.html">Contact</a><a href="/mentions-legales.html">Mentions légales</a><a href="https://github.com/Yassine-Daif/meriz" rel="noopener">Code source</a><a href="https://github.com/Yassine-Daif/meriz/releases" rel="noopener">Page des versions</a></nav>
+    </div>
+    <p class="mz-small" style="padding-top: 20px; border-top: 1px solid var(--line); font-size: 13px" data-version hidden>Dernière version : v1.0.1, publiée le 18 octobre 2026.</p>
+  </div>
+</footer>
+
+    <script src="/site.js?v=947c10b98913" defer></script>
+  </body>
+</html>

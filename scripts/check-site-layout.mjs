@@ -90,7 +90,8 @@ try {
   await send('Runtime.enable'); await send('Page.enable'); await send('Network.enable'); await send('Network.setCacheDisabled', { cacheDisabled: true })
   await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] })
   if (!publicMode) await send('Fetch.enable', { patterns: [{ urlPattern: 'https://meriz.fr/*' }] })
-  const paths = ['/', '/fonctionnalites.html', '/merise.html', '/telecharger.html', '/mentions-legales.html', '/nouveautes-2-0.html', '/contact.html', '/en/', '/en/features.html', '/en/merise.html', '/en/download.html', '/en/legal.html', '/en/whats-new-2-0.html', '/en/contact.html']
+  // Toutes les pages du sitemap, celles écrites à la main comme celles générées.
+  const paths = [...fs.readFileSync(path.join(site, 'sitemap.xml'), 'utf8').matchAll(/<loc>https:\/\/meriz\.fr(\/[^<]*)<\/loc>/g)].map(match => match[1])
   const widths = [320, 390, 640, 768, 820, 821, 900, 1024, 1100, 1101, 1200, 1279, 1280, 1281, 1366, 1440, 1920]
   const factors = process.argv.includes('--stress') ? [1, 1.25, 2] : [1, 1.25]
   async function viewport(width, factor) {

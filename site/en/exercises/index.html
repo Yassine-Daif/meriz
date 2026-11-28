@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Solved Merise exercises: 12 ERD cases, from a sports club to a university</title>
+    <meta name="description" content="Twelve solved conceptual data model exercises in three levels: brief, business rules, solution, relational model, SQL and common mistakes. Open them in Meriz." />
+    <link rel="canonical" href="https://meriz.fr/en/exercises/" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/polices/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/style.css?v=6386ac22be63" />
+    <script>
+      document.documentElement.classList.add('js')
+      try {
+        if (localStorage.getItem('meriz-theme') === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark')
+        }
+      } catch (e) {}
+    </script>
+    <meta name="theme-color" content="#f7f3ec" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#171428" media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content="article" />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:site_name" content="Meriz" />
+    <meta property="og:title" content="Solved Merise exercises: 12 ERD cases, from a sports club to a university" />
+    <meta property="og:description" content="Twelve solved conceptual data model exercises in three levels: brief, business rules, solution, relational model, SQL and common mistakes. Open them in Meriz." />
+    <meta property="og:url" content="https://meriz.fr/en/exercises/" />
+    <meta property="og:image" content="https://meriz.fr/partage.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://meriz.fr/en/"},{"@type":"ListItem","position":2,"name":"Solved exercises","item":"https://meriz.fr/en/exercises/"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"ItemList","name":"Solved Merise exercises: 12 ERD cases, from a sports club to a university","itemListElement":[{"@type":"ListItem","position":1,"url":"https://meriz.fr/en/exercises/sports-club.html","name":"Sports club"},{"@type":"ListItem","position":2,"url":"https://meriz.fr/en/exercises/library.html","name":"Library"},{"@type":"ListItem","position":3,"url":"https://meriz.fr/en/exercises/report-card.html","name":"Report card"},{"@type":"ListItem","position":4,"url":"https://meriz.fr/en/exercises/online-shop.html","name":"Online shop"},{"@type":"ListItem","position":5,"url":"https://meriz.fr/en/exercises/middle-school.html","name":"Middle school"},{"@type":"ListItem","position":6,"url":"https://meriz.fr/en/exercises/car-rental.html","name":"Car rental"},{"@type":"ListItem","position":7,"url":"https://meriz.fr/en/exercises/company.html","name":"Company"},{"@type":"ListItem","position":8,"url":"https://meriz.fr/en/exercises/travel-agency.html","name":"Travel agency"},{"@type":"ListItem","position":9,"url":"https://meriz.fr/en/exercises/hotel.html","name":"Hotel"},{"@type":"ListItem","position":10,"url":"https://meriz.fr/en/exercises/timetable.html","name":"Timetable"},{"@type":"ListItem","position":11,"url":"https://meriz.fr/en/exercises/hospital.html","name":"Hospital"},{"@type":"ListItem","position":12,"url":"https://meriz.fr/en/exercises/university.html","name":"University"}]}</script>
+    <link rel="alternate" hreflang="fr" href="https://meriz.fr/exercices/" />
+    <link rel="alternate" hreflang="en" href="https://meriz.fr/en/exercises/" />
+    <link rel="alternate" hreflang="x-default" href="https://meriz.fr/exercices/" />
+  </head>
+  <body class="mz p-telecharger">
+    <a class="lien-evitement" href="#contenu">Skip to content</a>
+
+<header class="mz-nav">
+  <div class="mz-wrap mz-nav-row">
+    <a href="/en/" class="mz-logo" aria-label="Meriz home"><svg viewBox="0 0 191 64" height="28" width="83.6" aria-hidden="true"><rect width="64" height="64" rx="15" fill="var(--logo)" /><path d="M24.3 32 32 15.2 39.7 32" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" /><circle cx="24.3" cy="40.4" r="10.5" fill="#fff" /><circle cx="39.7" cy="40.4" r="10.5" fill="#fff" stroke="var(--logo)" stroke-width="3.36" /><path fill="currentColor" d="M86.19 48L80 48L80 16L84.37 16L96.07 34.75L107.77 16L112.14 16L112.14 48L105.99 48L105.99 28.88L98.16 41.45L93.97 41.45L86.19 28.93L86.19 48M128.57 48.46Q125.11 48.46 122.42 46.98Q119.74 45.50 118.17 42.90Q116.60 40.31 116.60 36.98Q116.60 33.71 118.12 31.14Q119.65 28.56 122.29 27.04Q124.93 25.51 128.16 25.51Q131.35 25.51 133.78 26.95Q136.22 28.38 137.60 30.86Q138.99 33.34 138.99 36.48Q138.99 37.08 138.92 37.69Q138.86 38.30 138.67 39.08L122.61 39.12Q122.79 39.81 123.11 40.35Q123.83 41.85 125.25 42.65Q126.66 43.45 128.52 43.45Q130.21 43.45 131.57 42.88Q132.94 42.31 133.94 41.17L137.45 44.68Q135.85 46.54 133.55 47.50Q131.25 48.46 128.57 48.46M122.61 34.66L133.26 34.62Q133.08 33.84 132.80 33.21Q132.17 31.89 131 31.18Q129.84 30.48 128.16 30.48Q126.38 30.48 125.06 31.27Q123.74 32.07 123.06 33.48Q122.79 34.03 122.61 34.66M148.64 48L142.68 48L142.68 26.01L148.64 26.01L148.64 27.97Q148.64 27.93 148.69 27.88Q150.65 25.56 154.33 25.56Q155.93 25.56 157.20 26.08Q158.48 26.61 159.52 27.79L155.79 32.07Q155.29 31.52 154.58 31.25Q153.88 30.98 152.97 30.98Q151.06 30.98 149.85 32.18Q148.64 33.39 148.64 35.85L148.64 48M167.62 48L161.62 48L161.62 26.01L167.62 26.01L167.62 48M164.62 22.46Q163.16 22.46 162.21 21.49Q161.25 20.51 161.25 19.05Q161.25 17.64 162.21 16.64Q163.16 15.64 164.62 15.64Q166.12 15.64 167.06 16.64Q167.99 17.64 167.99 19.05Q167.99 20.51 167.06 21.49Q166.12 22.46 164.62 22.46M189.93 48L171.36 48L171.36 44.59L181.64 31.20L172.18 31.20L172.18 26.01L190.20 26.01L190.20 29.43L179.91 42.81L189.93 42.81" /></svg></a>
+    <span class="mz-ver mz-hide-sm" data-version-courte>v1.0.1</span>
+    <nav class="mz-navlinks" aria-label="Main navigation" style="display: flex; gap: 2px; margin-left: 12px">
+      <a class="mz-nl" href="/en/">Home</a>
+      <a class="mz-nl" href="/en/features.html">Features</a>
+      <a class="mz-nl" href="/en/merise.html">The Merise method</a>
+      <a class="mz-nl" href="/en/download.html">Download</a>
+    </nav>
+    <div style="flex: 1"></div>
+    <div class="mz-language" role="group" aria-label="Language"><a href="/exercices/" lang="fr" hreflang="fr" data-language="fr" aria-label="Français">FR</a><a href="/en/exercises/" lang="en" hreflang="en" data-language="en" aria-label="English" aria-current="true">EN</a></div>
+    <div class="mz-tg" role="group" aria-label="Website theme">
+        <button type="button" data-theme-choix="light" aria-pressed="true" class="is-on"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>Light</button>
+        <button type="button" data-theme-choix="dark" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg>Dark</button>
+      </div>
+    <a class="mz-iconbtn mz-hide-sm" href="https://github.com/Yassine-Daif/meriz" rel="noopener" aria-label="Source code on GitHub"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"></path></svg></a>
+    <a class="mz-btn mz-btn-p mz-btn-sm mz-hide-sm" href="https://app.meriz.fr/?lang=en">Try it online</a>
+    <button type="button" class="mz-burger" data-menu-bouton aria-expanded="false" aria-controls="menu-mobile" aria-label="Open menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"></path></svg></button>
+  </div>
+  <div class="mz-menu" id="menu-mobile" data-menu hidden>
+    <div class="mz-wrap">
+        <a class="mz-nl" href="/en/">Home</a>
+        <a class="mz-nl" href="/en/features.html">Features</a>
+        <a class="mz-nl" href="/en/merise.html">The Merise method</a>
+        <a class="mz-nl" href="/en/download.html">Download</a>
+      <div class="mz-menu-bas">
+        <div class="mz-tg" role="group" aria-label="Website theme">
+        <button type="button" data-theme-choix="light" aria-pressed="true" class="is-on"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>Light</button>
+        <button type="button" data-theme-choix="dark" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg>Dark</button>
+      </div>
+        <a class="mz-btn mz-btn-p mz-btn-sm" href="https://app.meriz.fr/?lang=en">Try it online</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="contenu" class="mz-wrap mz-ex">
+  <nav class="mz-ex-crumbs mz-small" aria-label="Breadcrumb"><a href="/en/">Home</a> <span aria-hidden="true">›</span> <span aria-current="page">Solved exercises</span></nav>
+
+  <div class="mz-eb" style="margin-top:24px"><span class="mz-eb-d"></span><span class="mz-eb-l"></span><span class="mz-eb-t">Practise</span></div>
+  <h1 class="mz-h1" style="margin-top:18px">Solved Merise exercises</h1>
+  <p class="mz-lead" style="margin-top:20px">Twelve cases, from the simplest to the most complete. Each one gives its brief and business rules, then the solution, the relational model, the SQL script and the mistakes people make most often.</p>
+  <aside class="mz-note" style="margin-top:28px">
+    <span class="mz-note-i" aria-hidden="true">?</span>
+    <p><strong>How to use them.</strong> Read the rules and open the exercise in Meriz: the data dictionary is already filled in, you build the conceptual model. Then compare with the solution and read the common mistakes. If a concept is unclear, <a href="/en/merise.html">the Merise page</a> explains it on a single worked example.</p>
+  </aside>
+  <section style="margin-top:44px" aria-labelledby="niveau-debuter"><h2 class="mz-h2" id="niveau-debuter">Beginner</h2>
+    <div class="mz-ex-grid">
+      <article class="mz-feat"><span class="mz-feat-n">01</span><div style="display:flex;flex-direction:column;gap:6px"><h3 class="mz-h3"><a href="/en/exercises/sports-club.html">Sports club</a></h3><p class="mz-muted" style="font-size:15px">A multi-sport club wants to know which sports each of its members plays.</p><p class="mz-small">Binary relationship · Cardinalities (0,n) and (1,n)</p></div></article>
+      <article class="mz-feat"><span class="mz-feat-n">02</span><div style="display:flex;flex-direction:column;gap:6px"><h3 class="mz-h3"><a href="/en/exercises/library.html">Library</a></h3><p class="mz-muted" style="font-size:15px">A public library describes the books in its collection.</p><p class="mz-small">Cardinality (1,1) · Foreign key in the logical model</p></div></article>
+      <article class="mz-feat"><span class="mz-feat-n">03</span><div style="display:flex;flex-direction:column;gap:6px"><h3 class="mz-h3"><a href="/en/exercises/report-card.html">Report card</a></h3><p class="mz-muted" style="font-size:15px">A middle school prepares its end-of-term report cards.</p><p class="mz-small">Relationship with an attribute</p></div></article>
+      <article class="mz-feat"><span class="mz-feat-n">04</span><div style="display:flex;flex-direction:column;gap:6px"><h3 class="mz-h3"><a href="/en/exercises/online-shop.html">Online shop</a></h3><p class="mz-muted" style="font-size:15px">An online shop records its customers' orders.</p><p class="mz-small">Two relationships · Relationship with an attribute</p></div></article>
+    </div>
+  </section>
+  <section style="margin-top:44px" aria-labelledby="niveau-entrainer"><h2 class="mz-h2" id="niveau-entrainer">Practice</h2>
+    <div class="mz-ex-grid">
+      <article class="mz-feat"><span class="mz-feat-n">05</span><div style="display:flex;flex-direction:column;gap:6px"><h3 class="mz-h3"><a href="/en/exercises/middle-school.html">Middle school</a></h3><p class="mz-muted" style="font-size:15px">A middle school organises its classes and teaching teams.</p><p class="mz-small">Two relationships between the same entities</p></div></article>
+      <article class="mz-feat"><span class="mz-feat-n">06</span><div style="display:flex;flex-direction:column;gap:6px"><h3 class="mz-h3"><a href="/en/exercises/car-rental.html">Car rental</a></h3><p class="mz-muted" style="font-size:15px">A company rents out cars from several branches.</p><p class="mz-small">Entity or relationship · History</p></div></article>
+      <article class="mz-feat"><span class="mz-feat-n">07</span><div style="display:flex;flex-direction:column;gap:6px"><h3 class="mz-h3"><a href="/en/exercises/company.html">Company</a></h3><p class="mz-muted" style="font-size:15px">A company describes its organisation chart.</p><p class="mz-small">Reflexive relationship · Roles</p></div></article>
+      <article class="mz-feat"><span class="mz-feat-n">08</span><div style="display:flex;flex-direction:column;gap:6px"><h3 class="mz-h3"><a href="/en/exercises/travel-agency.html">Travel agency</a></h3><p class="mz-muted" style="font-size:15px">An agency sells package tours.</p><p class="mz-small">Full model · Junction tables</p></div></article>
+    </div>
+  </section>
+  <section style="margin-top:44px" aria-labelledby="niveau-approfondir"><h2 class="mz-h2" id="niveau-approfondir">Advanced</h2>
+    <div class="mz-ex-grid">
+      <article class="mz-feat"><span class="mz-feat-n">09</span><div style="display:flex;flex-direction:column;gap:6px"><h3 class="mz-h3"><a href="/en/exercises/hotel.html">Hotel</a></h3><p class="mz-muted" style="font-size:15px">A hotel chain tracks stays in its hotels.</p><p class="mz-small">Relative identification</p></div></article>
+      <article class="mz-feat"><span class="mz-feat-n">10</span><div style="display:flex;flex-direction:column;gap:6px"><h3 class="mz-h3"><a href="/en/exercises/timetable.html">Timetable</a></h3><p class="mz-muted" style="font-size:15px">A high school prepares the timetable for the year.</p><p class="mz-small">Ternary relationship · CIF</p></div></article>
+      <article class="mz-feat"><span class="mz-feat-n">11</span><div style="display:flex;flex-direction:column;gap:6px"><h3 class="mz-h3"><a href="/en/exercises/hospital.html">Hospital</a></h3><p class="mz-muted" style="font-size:15px">A hospital keeps a register of its staff.</p><p class="mz-small">Specialisation · Inheritance</p></div></article>
+      <article class="mz-feat"><span class="mz-feat-n">12</span><div style="display:flex;flex-direction:column;gap:6px"><h3 class="mz-h3"><a href="/en/exercises/university.html">University</a></h3><p class="mz-muted" style="font-size:15px">A university organises its courses, its sessions and peer tutoring between students.</p><p class="mz-small">Synthesis · Reflexive relationship · Relationship with an attribute</p></div></article>
+    </div>
+  </section>
+  <p class="mz-small" style="margin-top:40px">Updated on 28 November 2026, by Yassine Daif.</p>
+</main>
+
+<footer style="padding: 56px 0 40px; background: var(--surface); border-top: 1px solid var(--line)">
+  <div class="mz-wrap" style="display: flex; flex-direction: column; gap: 36px">
+    <div style="display: flex; flex-wrap: wrap; gap: 32px 56px">
+      <div style="flex: 2 1 280px; display: flex; flex-direction: column; gap: 12px">
+        <a href="/en/" class="mz-logo" aria-label="Meriz home" style="font-size: 19px"><svg viewBox="0 0 191 64" height="26" width="77.6" aria-hidden="true"><rect width="64" height="64" rx="15" fill="var(--logo)" /><path d="M24.3 32 32 15.2 39.7 32" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" /><circle cx="24.3" cy="40.4" r="10.5" fill="#fff" /><circle cx="39.7" cy="40.4" r="10.5" fill="#fff" stroke="var(--logo)" stroke-width="3.36" /><path fill="currentColor" d="M86.19 48L80 48L80 16L84.37 16L96.07 34.75L107.77 16L112.14 16L112.14 48L105.99 48L105.99 28.88L98.16 41.45L93.97 41.45L86.19 28.93L86.19 48M128.57 48.46Q125.11 48.46 122.42 46.98Q119.74 45.50 118.17 42.90Q116.60 40.31 116.60 36.98Q116.60 33.71 118.12 31.14Q119.65 28.56 122.29 27.04Q124.93 25.51 128.16 25.51Q131.35 25.51 133.78 26.95Q136.22 28.38 137.60 30.86Q138.99 33.34 138.99 36.48Q138.99 37.08 138.92 37.69Q138.86 38.30 138.67 39.08L122.61 39.12Q122.79 39.81 123.11 40.35Q123.83 41.85 125.25 42.65Q126.66 43.45 128.52 43.45Q130.21 43.45 131.57 42.88Q132.94 42.31 133.94 41.17L137.45 44.68Q135.85 46.54 133.55 47.50Q131.25 48.46 128.57 48.46M122.61 34.66L133.26 34.62Q133.08 33.84 132.80 33.21Q132.17 31.89 131 31.18Q129.84 30.48 128.16 30.48Q126.38 30.48 125.06 31.27Q123.74 32.07 123.06 33.48Q122.79 34.03 122.61 34.66M148.64 48L142.68 48L142.68 26.01L148.64 26.01L148.64 27.97Q148.64 27.93 148.69 27.88Q150.65 25.56 154.33 25.56Q155.93 25.56 157.20 26.08Q158.48 26.61 159.52 27.79L155.79 32.07Q155.29 31.52 154.58 31.25Q153.88 30.98 152.97 30.98Q151.06 30.98 149.85 32.18Q148.64 33.39 148.64 35.85L148.64 48M167.62 48L161.62 48L161.62 26.01L167.62 26.01L167.62 48M164.62 22.46Q163.16 22.46 162.21 21.49Q161.25 20.51 161.25 19.05Q161.25 17.64 162.21 16.64Q163.16 15.64 164.62 15.64Q166.12 15.64 167.06 16.64Q167.99 17.64 167.99 19.05Q167.99 20.51 167.06 21.49Q166.12 22.46 164.62 22.46M189.93 48L171.36 48L171.36 44.59L181.64 31.20L172.18 31.20L172.18 26.01L190.20 26.01L190.20 29.43L179.91 42.81L189.93 42.81" /></svg></a>
+        <p class="mz-small" style="max-width: 320px">Meriz is free software under the AGPL 3.0 licence. Developed by Yassine Daif.</p>
+      </div>
+      <nav class="mz-fl" aria-label="Product" style="flex: 1 1 140px"><p class="mz-fh">Product</p><a href="https://app.meriz.fr/?lang=en">Try it online</a><a href="/en/features.html">Features</a><a href="/en/download.html">Download</a><a href="/en/whats-new-2-0.html">What's new in 2.0</a></nav>
+      <nav class="mz-fl" aria-label="Learn" style="flex: 1 1 140px"><p class="mz-fh">Learn</p><a href="/en/merise.html">The Merise method</a><a href="/en/exercises/">Solved exercises</a><a href="/en/sql-to-diagram.html">SQL script to diagram</a></nav>
+      <nav class="mz-fl" aria-label="Project" style="flex: 1 1 140px"><p class="mz-fh">Project</p><a href="/en/contact.html">Contact</a><a href="/en/legal.html">Legal notice</a><a href="https://github.com/Yassine-Daif/meriz" rel="noopener">Source code</a><a href="https://github.com/Yassine-Daif/meriz/releases" rel="noopener">Releases</a></nav>
+    </div>
+    <p class="mz-small" style="padding-top: 20px; border-top: 1px solid var(--line); font-size: 13px" data-version hidden>Latest release: v1.0.1, published on 18 October 2026.</p>
+  </div>
+</footer>
+
+    <script src="/site.js?v=947c10b98913" defer></script>
+  </body>
+</html>

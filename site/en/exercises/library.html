@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Solved ERD exercise: library, cardinality (1,1)</title>
+    <meta name="description" content="A public library describes the books in its collection. Business rules, solved ERD, relational model and SQL, to open in Meriz." />
+    <link rel="canonical" href="https://meriz.fr/en/exercises/library.html" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/polices/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/style.css?v=6386ac22be63" />
+    <script>
+      document.documentElement.classList.add('js')
+      try {
+        if (localStorage.getItem('meriz-theme') === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark')
+        }
+      } catch (e) {}
+    </script>
+    <meta name="theme-color" content="#f7f3ec" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#171428" media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content="article" />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:site_name" content="Meriz" />
+    <meta property="og:title" content="Solved ERD exercise: library, cardinality (1,1)" />
+    <meta property="og:description" content="A public library describes the books in its collection. Business rules, solved ERD, relational model and SQL, to open in Meriz." />
+    <meta property="og:url" content="https://meriz.fr/en/exercises/library.html" />
+    <meta property="og:image" content="https://meriz.fr/partage.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://meriz.fr/en/"},{"@type":"ListItem","position":2,"name":"Solved exercises","item":"https://meriz.fr/en/exercises/"},{"@type":"ListItem","position":3,"name":"Library","item":"https://meriz.fr/en/exercises/library.html"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Solved ERD exercise: Library","description":"A public library describes the books in its collection.","learningResourceType":"Solved exercise","educationalLevel":"Beginner","teaches":["Cardinality (1,1)","Foreign key in the logical model"],"inLanguage":"en","isAccessibleForFree":true,"dateModified":"2026-11-28","author":{"@type":"Person","name":"Yassine Daif"},"publisher":{"@type":"Organization","name":"Meriz","url":"https://meriz.fr/"},"url":"https://meriz.fr/en/exercises/library.html"}</script>
+    <link rel="alternate" hreflang="fr" href="https://meriz.fr/exercices/bibliotheque.html" />
+    <link rel="alternate" hreflang="en" href="https://meriz.fr/en/exercises/library.html" />
+    <link rel="alternate" hreflang="x-default" href="https://meriz.fr/exercices/bibliotheque.html" />
+  </head>
+  <body class="mz p-telecharger">
+    <a class="lien-evitement" href="#contenu">Skip to content</a>
+
+<header class="mz-nav">
+  <div class="mz-wrap mz-nav-row">
+    <a href="/en/" class="mz-logo" aria-label="Meriz home"><svg viewBox="0 0 191 64" height="28" width="83.6" aria-hidden="true"><rect width="64" height="64" rx="15" fill="var(--logo)" /><path d="M24.3 32 32 15.2 39.7 32" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" /><circle cx="24.3" cy="40.4" r="10.5" fill="#fff" /><circle cx="39.7" cy="40.4" r="10.5" fill="#fff" stroke="var(--logo)" stroke-width="3.36" /><path fill="currentColor" d="M86.19 48L80 48L80 16L84.37 16L96.07 34.75L107.77 16L112.14 16L112.14 48L105.99 48L105.99 28.88L98.16 41.45L93.97 41.45L86.19 28.93L86.19 48M128.57 48.46Q125.11 48.46 122.42 46.98Q119.74 45.50 118.17 42.90Q116.60 40.31 116.60 36.98Q116.60 33.71 118.12 31.14Q119.65 28.56 122.29 27.04Q124.93 25.51 128.16 25.51Q131.35 25.51 133.78 26.95Q136.22 28.38 137.60 30.86Q138.99 33.34 138.99 36.48Q138.99 37.08 138.92 37.69Q138.86 38.30 138.67 39.08L122.61 39.12Q122.79 39.81 123.11 40.35Q123.83 41.85 125.25 42.65Q126.66 43.45 128.52 43.45Q130.21 43.45 131.57 42.88Q132.94 42.31 133.94 41.17L137.45 44.68Q135.85 46.54 133.55 47.50Q131.25 48.46 128.57 48.46M122.61 34.66L133.26 34.62Q133.08 33.84 132.80 33.21Q132.17 31.89 131 31.18Q129.84 30.48 128.16 30.48Q126.38 30.48 125.06 31.27Q123.74 32.07 123.06 33.48Q122.79 34.03 122.61 34.66M148.64 48L142.68 48L142.68 26.01L148.64 26.01L148.64 27.97Q148.64 27.93 148.69 27.88Q150.65 25.56 154.33 25.56Q155.93 25.56 157.20 26.08Q158.48 26.61 159.52 27.79L155.79 32.07Q155.29 31.52 154.58 31.25Q153.88 30.98 152.97 30.98Q151.06 30.98 149.85 32.18Q148.64 33.39 148.64 35.85L148.64 48M167.62 48L161.62 48L161.62 26.01L167.62 26.01L167.62 48M164.62 22.46Q163.16 22.46 162.21 21.49Q161.25 20.51 161.25 19.05Q161.25 17.64 162.21 16.64Q163.16 15.64 164.62 15.64Q166.12 15.64 167.06 16.64Q167.99 17.64 167.99 19.05Q167.99 20.51 167.06 21.49Q166.12 22.46 164.62 22.46M189.93 48L171.36 48L171.36 44.59L181.64 31.20L172.18 31.20L172.18 26.01L190.20 26.01L190.20 29.43L179.91 42.81L189.93 42.81" /></svg></a>
+    <span class="mz-ver mz-hide-sm" data-version-courte>v1.0.1</span>
+    <nav class="mz-navlinks" aria-label="Main navigation" style="display: flex; gap: 2px; margin-left: 12px">
+      <a class="mz-nl" href="/en/">Home</a>
+      <a class="mz-nl" href="/en/features.html">Features</a>
+      <a class="mz-nl" href="/en/merise.html">The Merise method</a>
+      <a class="mz-nl" href="/en/download.html">Download</a>
+    </nav>
+    <div style="flex: 1"></div>
+    <div class="mz-language" role="group" aria-label="Language"><a href="/exercices/bibliotheque.html" lang="fr" hreflang="fr" data-language="fr" aria-label="Français">FR</a><a href="/en/exercises/library.html" lang="en" hreflang="en" data-language="en" aria-label="English" aria-current="true">EN</a></div>
+    <div class="mz-tg" role="group" aria-label="Website theme">
+        <button type="button" data-theme-choix="light" aria-pressed="true" class="is-on"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>Light</button>
+        <button type="button" data-theme-choix="dark" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg>Dark</button>
+      </div>
+    <a class="mz-iconbtn mz-hide-sm" href="https://github.com/Yassine-Daif/meriz" rel="noopener" aria-label="Source code on GitHub"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"></path></svg></a>
+    <a class="mz-btn mz-btn-p mz-btn-sm mz-hide-sm" href="https://app.meriz.fr/?lang=en">Try it online</a>
+    <button type="button" class="mz-burger" data-menu-bouton aria-expanded="false" aria-controls="menu-mobile" aria-label="Open menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"></path></svg></button>
+  </div>
+  <div class="mz-menu" id="menu-mobile" data-menu hidden>
+    <div class="mz-wrap">
+        <a class="mz-nl" href="/en/">Home</a>
+        <a class="mz-nl" href="/en/features.html">Features</a>
+        <a class="mz-nl" href="/en/merise.html">The Merise method</a>
+        <a class="mz-nl" href="/en/download.html">Download</a>
+      <div class="mz-menu-bas">
+        <div class="mz-tg" role="group" aria-label="Website theme">
+        <button type="button" data-theme-choix="light" aria-pressed="true" class="is-on"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>Light</button>
+        <button type="button" data-theme-choix="dark" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg>Dark</button>
+      </div>
+        <a class="mz-btn mz-btn-p mz-btn-sm" href="https://app.meriz.fr/?lang=en">Try it online</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="contenu" class="mz-wrap mz-ex">
+  <nav class="mz-ex-crumbs mz-small" aria-label="Breadcrumb"><a href="/en/">Home</a> <span aria-hidden="true">›</span> <a href="/en/exercises/">Solved exercises</a> <span aria-hidden="true">›</span> <span aria-current="page">Library</span></nav>
+
+  <div class="mz-eb" style="margin-top:24px"><span class="mz-eb-d"></span><span class="mz-eb-l"></span><span class="mz-eb-t">Exercise 02 · Beginner</span></div>
+  <h1 class="mz-h1" style="margin-top:18px">Solved ERD exercise: library</h1>
+  <p class="mz-lead" style="margin-top:20px">A public library describes the books in its collection.</p>
+
+  <section style="margin-top:44px" aria-labelledby="enonce"><h2 class="mz-h2" id="enonce">The brief</h2>
+    <h3 class="mz-h3" style="margin-top:20px">Business rules</h3>
+    <ol class="mz-ex-rules">
+      <li>A book has an ISBN, a title and a publication year.</li>
+      <li>An author has a number, a last name and a first name. Each book has at least one author, and each recorded author wrote at least one book in the collection.</li>
+      <li>A publisher has a number, a name and a city. A book has exactly one publisher.</li>
+      <li>A publisher can be recorded before any of its books reaches the collection.</li>
+    </ol>
+    <p class="mz-ex-notions"><span class="mz-small">Concepts practised:</span> <span class="mz-card">Cardinality (1,1)</span> <span class="mz-card">Foreign key in the logical model</span></p>
+    <div style="margin-top:24px;display:flex;flex-wrap:wrap;gap:14px">
+      <a class="mz-btn mz-btn-p" href="https://app.meriz.fr/?lang=en#partage=v1.N4IgZg9gTgtghgFxALhDAplAlgLwLQwDGAJiADQgBumAzlhAHYoBMFDcGKIAMlgEZQ4UAJ4ACABToAHpkJYa6AJTk0JFKAAOUCBswIs6GigDaoLKVRadeeXyZsO6LrfsgEw3VwTTvKujidkAEYAZgBfMjMLECsNPH0EKHQ8ABssSiSVdk5UBKTeDKcKd09cnyKQf0CggFYABgiorli8OAYGdGSNIQBXfUYsxy42jvQABV7+1xLAkHQGfUwQRpBzZu04hh6MbVa+9B6oQZyQLZ2IAEF9w5UZrnnFo5W1yw28BggYPe8bhxOPmBXH5HYoeWbeKS+ChVFD1Z7RFpaeafb4HEGnIavZGA67ou5lSEVGHIOGRVYIt5nTAQPDoYhYYHHWZU7QAUXpjNBpTmCwMTzJLxilJRdIZaKZXAB7LFvzcYK85T8uGqdQaAop1koWBSKWSos5GJOWp16GlBvxbkV0OVsIaAF0KA8GQYjMhjA6QHAaDQIHJEPQGK73REQCk4MIIH11CGYBoLKB6XBdYQkKgYMIaABHFIqCDUKDYYiGaNhMJAA">Open the exercise in Meriz</a>
+      <a class="mz-btn mz-btn-g" href="https://app.meriz.fr/?lang=en#partage=v1.N4IgZg9gTgtghgFxALhDAplAlgLwLQwDGAJiADQgBumAzlhAHYoBMFDcGKIAMlgEZQ4UAJ4ACABQ0IAGwCuCegwCU5NCRSgADlAibMC9DRQBtUFlKptuvFhp8mbDui637qhML1cE6AB4-VOhxnZABGAGYAXzIzCxArTTwFBCh0PGksSlTVdk5UZNTeLOcKDy98vwCKIJDQgFYABmjYrgS8OAYGdDTNIXlFHKcuDq70AAU+hUZ3TxCQdAYDKBBmkHNWnUSGWQwddvl0WWXHPJBt3YgAQQOjmfL5xaxMFZi1uLaGCBh9n1uTuc+MGuv2OIDKcx8-hKIBqKEaq3Wlk2eG0Cy+P0OoNyc1RgOBmLuEMq0NhyHhr0R8WR50wEDw6GIWBBg1ONJ0AFFGczSrMuAsli8WkjrID6VyCf8uIDOUyJWDeRUoYFcLUGk0Ke9kZQsNJpGkGbK-mchqhtbr0DLufL7pCqjCVXCmgBdCj8plPIzIUxvPmLdKZbKS1BFQMgRApfgHT3ehL6YQASU11lcDjWNETbrAT2WyBSsnQq1jUA8iY21gKaQyxVUtgzjyzz2QYDg0hoBdeRZLScSI26KMmAwoteImezKGbrYLToRcX5GKN2K4+KN4ewfCjJi0mzjpeFWx2tPnoOHo8befbW90O+7eFFcBux-TI-rY6bLbbhe3xYTN9x6PvVoni+jYTh+04ar6CBioaWImiAlpyqukY+NGl56N+u5UiKB57AagFPqeObnp+V4YTeop4XKQEKA2OagReWHoV2ZaJGaerQfhdY0a+9GRNOLphjQUiEFgiCKKhPqoHAQl0ughDYKGi6oHJCnQkh64oSYAl6gA5hJlK6fS8lYKkR6qG6zHKX6AFyoQQiMuwGQeBoaBYEwYQUPAvhSisM5cIZKkmZWAbQhZP6Qf61YUHZUAOS2TLCC5MBuSgoSeXA3moEwkR8X5UkySish8BkzxBvERUlaC6kbl62noHpm6SSAhmaBV2aRaGYWYXOVahjFcVOYlyCgMl7lpWgGWpTlEGoC1bWYBxcpdbOfqUUa-VufFznDa57kNOlmVnL5-HRM1cDCBA8guT1IUuZlAAszD7SAQ2hE9p1zjZtw7Zlz2ve9rqreK32gJlAAc91-alAOCVIRmqXdLDhFDyDqrDdKtcVr6gygABsjQUENTSnTAmgWKAjItnJSCoDAwg0AAjtIqgQNQUDYCOnrADlkRAA">Open the solution in Meriz</a>
+    </div>
+    <p class="mz-small" style="margin-top:14px;max-width:720px">The exercise opens with the data dictionary already filled in: you place the properties, entities and relationships. The model travels inside the link and stays in your browser. Nothing is sent until you keep a copy.</p>
+  </section>
+
+  <section style="margin-top:48px" aria-labelledby="corrige"><h2 class="mz-h2" id="corrige">The solution</h2>
+    <details class="mz-ex-sol">
+      <summary>Show the solution</summary>
+      <p class="mz-small">One possible solution among others. Model names are the French names used in the app’s exercise files: entities in the singular, relationships as verbs.</p>
+      <h3 class="mz-h3">Entities</h3>
+      <div class="mz-ex-ents">
+      <div class="mz-tbl"><div class="mz-tbl-h">Livre</div><div class="mz-tbl-r"><span class="mz-id">isbn</span><span>text (13)</span></div><div class="mz-tbl-r"><span>titreLivre</span><span>text (150)</span></div><div class="mz-tbl-r"><span>anneeParution</span><span>integer</span></div></div>
+      <div class="mz-tbl"><div class="mz-tbl-h">Auteur</div><div class="mz-tbl-r"><span class="mz-id">numeroAuteur</span><span>integer</span></div><div class="mz-tbl-r"><span>nomAuteur</span><span>text (50)</span></div><div class="mz-tbl-r"><span>prenomAuteur</span><span>text (50)</span></div></div>
+      <div class="mz-tbl"><div class="mz-tbl-h">Editeur</div><div class="mz-tbl-r"><span class="mz-id">numeroEditeur</span><span>integer</span></div><div class="mz-tbl-r"><span>nomEditeur</span><span>text (100)</span></div><div class="mz-tbl-r"><span>villeEditeur</span><span>text (50)</span></div></div>
+      </div>
+      <h3 class="mz-h3">Relationships</h3>
+      <div class="mz-ex-scroll" tabindex="0"><table class="mz-ex-table">
+        <thead><tr><th scope="col">Relationship</th><th scope="col">Legs and cardinalities</th><th scope="col">Attributes and constraints</th></tr></thead>
+        <tbody>
+        <tr><th scope="row" class="mz-mono">ecrire</th><td><ul class="mz-ex-legs"><li>Auteur <span class="mz-card">1,n</span></li><li>Livre <span class="mz-card">1,n</span></li></ul></td><td class="mz-mono"><span class="mz-muted">none</span></td></tr>
+        <tr><th scope="row" class="mz-mono">publier</th><td><ul class="mz-ex-legs"><li>Livre <span class="mz-card">1,1</span></li><li>Editeur <span class="mz-card">0,n</span></li></ul></td><td class="mz-mono"><span class="mz-muted">none</span></td></tr>
+        </tbody>
+      </table></div>
+      <h3 class="mz-h3">Relational model</h3>
+      <p class="mz-pre mz-ex-mld"><span class="mz-kw">Livre</span> (<span class="mz-id">isbn</span>, titreLivre, anneeParution, #numeroEditeur)<br><span class="mz-kw">Auteur</span> (<span class="mz-id">numeroAuteur</span>, nomAuteur, prenomAuteur)<br><span class="mz-kw">Editeur</span> (<span class="mz-id">numeroEditeur</span>, nomEditeur, villeEditeur)<br><span class="mz-kw">ecrire</span> (<span class="mz-id">#numeroAuteur</span>, <span class="mz-id">#isbn</span>)</p>
+      <p class="mz-small">Underlined: identifier or primary key. #: foreign key.</p>
+      <h3 class="mz-h3">SQL script (MySQL)</h3>
+      <pre class="mz-pre mz-ex-sql" tabindex="0">CREATE TABLE `Auteur` (
+  `numeroAuteur` INT NOT NULL AUTO_INCREMENT,
+  `nomAuteur` VARCHAR(50) NOT NULL,
+  `prenomAuteur` VARCHAR(50) NOT NULL,
+  PRIMARY KEY (`numeroAuteur`)
+);
+
+CREATE TABLE `Editeur` (
+  `numeroEditeur` INT NOT NULL AUTO_INCREMENT,
+  `nomEditeur` VARCHAR(100) NOT NULL,
+  `villeEditeur` VARCHAR(50) NOT NULL,
+  PRIMARY KEY (`numeroEditeur`)
+);
+
+CREATE TABLE `Livre` (
+  `isbn` VARCHAR(13) NOT NULL,
+  `titreLivre` VARCHAR(150) NOT NULL,
+  `anneeParution` INT NOT NULL,
+  `numeroEditeur` INT NOT NULL,
+  PRIMARY KEY (`isbn`)
+);
+
+CREATE TABLE `ecrire` (
+  `numeroAuteur` INT NOT NULL,
+  `isbn` VARCHAR(13) NOT NULL,
+  PRIMARY KEY (`numeroAuteur`, `isbn`)
+);
+
+ALTER TABLE `Livre`
+  ADD CONSTRAINT `fk_livre_editeur` FOREIGN KEY (`numeroEditeur`) REFERENCES `Editeur` (`numeroEditeur`);
+
+ALTER TABLE `ecrire`
+  ADD CONSTRAINT `fk_ecrire_auteur` FOREIGN KEY (`numeroAuteur`) REFERENCES `Auteur` (`numeroAuteur`);
+
+ALTER TABLE `ecrire`
+  ADD CONSTRAINT `fk_ecrire_livre` FOREIGN KEY (`isbn`) REFERENCES `Livre` (`isbn`);</pre>
+    </details>
+  </section>
+
+  <section style="margin-top:48px" aria-labelledby="pieges"><h2 class="mz-h2" id="pieges">Common mistakes in this exercise</h2>
+    <ul class="mz-ex-pitfalls">
+      <li>A book has a single publisher, so the Livre leg of publier is (1,1). In the logical model publier does not become a table: Livre gets the foreign key #numeroEditeur.</li>
+      <li>Ecrire is (1,n) on both sides: every book has at least one author, and every recorded author wrote at least one book. Two maximums of n give an ecrire table.</li>
+      <li>The ISBN already identifies a book. Adding a book number would give two identifiers for the same thing.</li>
+    </ul>
+    <p style="margin-top:16px"><a href="/en/merise.html#etape-6">Review the concept on the Merise page</a></p>
+  </section>
+
+  <nav class="mz-ex-pager" aria-label="Other exercises">
+    <a href="/en/exercises/sports-club.html"><span class="mz-small">Previous exercise</span><span>Sports club</span></a>
+    <a href="/en/exercises/"><span class="mz-small">All exercises</span><span>12 exercises</span></a>
+    <a href="/en/exercises/report-card.html"><span class="mz-small">Next exercise</span><span>Report card</span></a>
+  </nav>
+  <p class="mz-small" style="margin-top:40px">Updated on 28 November 2026, by Yassine Daif.</p>
+</main>
+
+<footer style="padding: 56px 0 40px; background: var(--surface); border-top: 1px solid var(--line)">
+  <div class="mz-wrap" style="display: flex; flex-direction: column; gap: 36px">
+    <div style="display: flex; flex-wrap: wrap; gap: 32px 56px">
+      <div style="flex: 2 1 280px; display: flex; flex-direction: column; gap: 12px">
+        <a href="/en/" class="mz-logo" aria-label="Meriz home" style="font-size: 19px"><svg viewBox="0 0 191 64" height="26" width="77.6" aria-hidden="true"><rect width="64" height="64" rx="15" fill="var(--logo)" /><path d="M24.3 32 32 15.2 39.7 32" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" /><circle cx="24.3" cy="40.4" r="10.5" fill="#fff" /><circle cx="39.7" cy="40.4" r="10.5" fill="#fff" stroke="var(--logo)" stroke-width="3.36" /><path fill="currentColor" d="M86.19 48L80 48L80 16L84.37 16L96.07 34.75L107.77 16L112.14 16L112.14 48L105.99 48L105.99 28.88L98.16 41.45L93.97 41.45L86.19 28.93L86.19 48M128.57 48.46Q125.11 48.46 122.42 46.98Q119.74 45.50 118.17 42.90Q116.60 40.31 116.60 36.98Q116.60 33.71 118.12 31.14Q119.65 28.56 122.29 27.04Q124.93 25.51 128.16 25.51Q131.35 25.51 133.78 26.95Q136.22 28.38 137.60 30.86Q138.99 33.34 138.99 36.48Q138.99 37.08 138.92 37.69Q138.86 38.30 138.67 39.08L122.61 39.12Q122.79 39.81 123.11 40.35Q123.83 41.85 125.25 42.65Q126.66 43.45 128.52 43.45Q130.21 43.45 131.57 42.88Q132.94 42.31 133.94 41.17L137.45 44.68Q135.85 46.54 133.55 47.50Q131.25 48.46 128.57 48.46M122.61 34.66L133.26 34.62Q133.08 33.84 132.80 33.21Q132.17 31.89 131 31.18Q129.84 30.48 128.16 30.48Q126.38 30.48 125.06 31.27Q123.74 32.07 123.06 33.48Q122.79 34.03 122.61 34.66M148.64 48L142.68 48L142.68 26.01L148.64 26.01L148.64 27.97Q148.64 27.93 148.69 27.88Q150.65 25.56 154.33 25.56Q155.93 25.56 157.20 26.08Q158.48 26.61 159.52 27.79L155.79 32.07Q155.29 31.52 154.58 31.25Q153.88 30.98 152.97 30.98Q151.06 30.98 149.85 32.18Q148.64 33.39 148.64 35.85L148.64 48M167.62 48L161.62 48L161.62 26.01L167.62 26.01L167.62 48M164.62 22.46Q163.16 22.46 162.21 21.49Q161.25 20.51 161.25 19.05Q161.25 17.64 162.21 16.64Q163.16 15.64 164.62 15.64Q166.12 15.64 167.06 16.64Q167.99 17.64 167.99 19.05Q167.99 20.51 167.06 21.49Q166.12 22.46 164.62 22.46M189.93 48L171.36 48L171.36 44.59L181.64 31.20L172.18 31.20L172.18 26.01L190.20 26.01L190.20 29.43L179.91 42.81L189.93 42.81" /></svg></a>
+        <p class="mz-small" style="max-width: 320px">Meriz is free software under the AGPL 3.0 licence. Developed by Yassine Daif.</p>
+      </div>
+      <nav class="mz-fl" aria-label="Product" style="flex: 1 1 140px"><p class="mz-fh">Product</p><a href="https://app.meriz.fr/?lang=en">Try it online</a><a href="/en/features.html">Features</a><a href="/en/download.html">Download</a><a href="/en/whats-new-2-0.html">What's new in 2.0</a></nav>
+      <nav class="mz-fl" aria-label="Learn" style="flex: 1 1 140px"><p class="mz-fh">Learn</p><a href="/en/merise.html">The Merise method</a><a href="/en/exercises/">Solved exercises</a><a href="/en/sql-to-diagram.html">SQL script to diagram</a></nav>
+      <nav class="mz-fl" aria-label="Project" style="flex: 1 1 140px"><p class="mz-fh">Project</p><a href="/en/contact.html">Contact</a><a href="/en/legal.html">Legal notice</a><a href="https://github.com/Yassine-Daif/meriz" rel="noopener">Source code</a><a href="https://github.com/Yassine-Daif/meriz/releases" rel="noopener">Releases</a></nav>
+    </div>
+    <p class="mz-small" style="padding-top: 20px; border-top: 1px solid var(--line); font-size: 13px" data-version hidden>Latest release: v1.0.1, published on 18 October 2026.</p>
+  </div>
+</footer>
+
+    <script src="/site.js?v=947c10b98913" defer></script>
+  </body>
+</html>

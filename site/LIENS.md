@@ -64,6 +64,35 @@ Sur la page Télécharger, c'est `telechargement.js` qui les remplit. Sur
 les trois autres, c'est la dernière partie de `site.js`. Un seul appel
 par page.
 
+## 4. Les pages générées
+
+Les exercices corrigés (`exercices/`, `en/exercises/`) et la page
+« script SQL en schéma » (`sql-vers-mcd.html`, `en/sql-to-diagram.html`)
+ne s'écrivent pas à la main. Elles sortent du code de l'application :
+énoncés, règles, corrigés, MLD et SQL viennent de la banque d'exercices
+et de l'import SQL. Les pièges et le script d'exemple sont dans
+`scripts/site-pages/content.mjs`.
+
+```
+node scripts/build-site-pages.mjs          # réécrit les pages
+node scripts/build-site-pages.mjs --check  # échoue si une page est en retard
+```
+
+Le générateur réécrit aussi le bloc marqué du `sitemap.xml`. La date
+`UPDATED` du script donne le `lastmod` et la ligne « Mis à jour le » :
+à changer quand le contenu change. Le workflow Site layout lance
+`--check` : un exercice modifié dans l'appli sans régénérer le site le
+fait échouer.
+
+Les boutons « Ouvrir dans Meriz » portent des liens de partage
+(`https://app.meriz.fr/?lang=fr#partage=v1.…`). Le modèle est compressé
+dans le fragment, après le `#` : il n'est jamais envoyé au serveur.
+L'appli l'ouvre en lecture et propose d'en garder une copie.
+
+L'en-tête et le pied de page sont copiés de `merise.html` et
+`en/merise.html` à chaque génération : après une retouche de ces deux
+blocs, régénérer.
+
 ## Le domaine
 
 Les balises `canonical`, `og:url` et le `sitemap.xml` portent

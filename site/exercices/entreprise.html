@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Exercice MCD corrigé : entreprise, association réflexive et rôles</title>
+    <meta name="description" content="Une entreprise décrit son organigramme. Règles de gestion, MCD corrigé, MLD et script SQL, à ouvrir dans Meriz." />
+    <link rel="canonical" href="https://meriz.fr/exercices/entreprise.html" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/polices/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/style.css?v=6386ac22be63" />
+    <script>
+      document.documentElement.classList.add('js')
+      try {
+        if (localStorage.getItem('meriz-theme') === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark')
+        }
+      } catch (e) {}
+    </script>
+    <meta name="theme-color" content="#f7f3ec" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#171428" media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content="article" />
+    <meta property="og:locale" content="fr_FR" />
+    <meta property="og:site_name" content="Meriz" />
+    <meta property="og:title" content="Exercice MCD corrigé : entreprise, association réflexive et rôles" />
+    <meta property="og:description" content="Une entreprise décrit son organigramme. Règles de gestion, MCD corrigé, MLD et script SQL, à ouvrir dans Meriz." />
+    <meta property="og:url" content="https://meriz.fr/exercices/entreprise.html" />
+    <meta property="og:image" content="https://meriz.fr/partage.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://meriz.fr/"},{"@type":"ListItem","position":2,"name":"Exercices corrigés","item":"https://meriz.fr/exercices/"},{"@type":"ListItem","position":3,"name":"Entreprise","item":"https://meriz.fr/exercices/entreprise.html"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Exercice MCD corrigé : Entreprise","description":"Une entreprise décrit son organigramme.","learningResourceType":"Exercice corrigé","educationalLevel":"S'entraîner","teaches":["Association réflexive","Rôles"],"inLanguage":"fr","isAccessibleForFree":true,"dateModified":"2026-11-28","author":{"@type":"Person","name":"Yassine Daif"},"publisher":{"@type":"Organization","name":"Meriz","url":"https://meriz.fr/"},"url":"https://meriz.fr/exercices/entreprise.html"}</script>
+    <link rel="alternate" hreflang="fr" href="https://meriz.fr/exercices/entreprise.html" />
+    <link rel="alternate" hreflang="en" href="https://meriz.fr/en/exercises/company.html" />
+    <link rel="alternate" hreflang="x-default" href="https://meriz.fr/exercices/entreprise.html" />
+  </head>
+  <body class="mz p-telecharger">
+    <a class="lien-evitement" href="#contenu">Aller au contenu</a>
+
+<header class="mz-nav">
+  <div class="mz-wrap mz-nav-row">
+    <a href="/" class="mz-logo" aria-label="Meriz, accueil"><svg viewBox="0 0 191 64" height="28" width="83.6" aria-hidden="true"><rect width="64" height="64" rx="15" fill="var(--logo)" /><path d="M24.3 32 32 15.2 39.7 32" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" /><circle cx="24.3" cy="40.4" r="10.5" fill="#fff" /><circle cx="39.7" cy="40.4" r="10.5" fill="#fff" stroke="var(--logo)" stroke-width="3.36" /><path fill="currentColor" d="M86.19 48L80 48L80 16L84.37 16L96.07 34.75L107.77 16L112.14 16L112.14 48L105.99 48L105.99 28.88L98.16 41.45L93.97 41.45L86.19 28.93L86.19 48M128.57 48.46Q125.11 48.46 122.42 46.98Q119.74 45.50 118.17 42.90Q116.60 40.31 116.60 36.98Q116.60 33.71 118.12 31.14Q119.65 28.56 122.29 27.04Q124.93 25.51 128.16 25.51Q131.35 25.51 133.78 26.95Q136.22 28.38 137.60 30.86Q138.99 33.34 138.99 36.48Q138.99 37.08 138.92 37.69Q138.86 38.30 138.67 39.08L122.61 39.12Q122.79 39.81 123.11 40.35Q123.83 41.85 125.25 42.65Q126.66 43.45 128.52 43.45Q130.21 43.45 131.57 42.88Q132.94 42.31 133.94 41.17L137.45 44.68Q135.85 46.54 133.55 47.50Q131.25 48.46 128.57 48.46M122.61 34.66L133.26 34.62Q133.08 33.84 132.80 33.21Q132.17 31.89 131 31.18Q129.84 30.48 128.16 30.48Q126.38 30.48 125.06 31.27Q123.74 32.07 123.06 33.48Q122.79 34.03 122.61 34.66M148.64 48L142.68 48L142.68 26.01L148.64 26.01L148.64 27.97Q148.64 27.93 148.69 27.88Q150.65 25.56 154.33 25.56Q155.93 25.56 157.20 26.08Q158.48 26.61 159.52 27.79L155.79 32.07Q155.29 31.52 154.58 31.25Q153.88 30.98 152.97 30.98Q151.06 30.98 149.85 32.18Q148.64 33.39 148.64 35.85L148.64 48M167.62 48L161.62 48L161.62 26.01L167.62 26.01L167.62 48M164.62 22.46Q163.16 22.46 162.21 21.49Q161.25 20.51 161.25 19.05Q161.25 17.64 162.21 16.64Q163.16 15.64 164.62 15.64Q166.12 15.64 167.06 16.64Q167.99 17.64 167.99 19.05Q167.99 20.51 167.06 21.49Q166.12 22.46 164.62 22.46M189.93 48L171.36 48L171.36 44.59L181.64 31.20L172.18 31.20L172.18 26.01L190.20 26.01L190.20 29.43L179.91 42.81L189.93 42.81" /></svg></a>
+    <span class="mz-ver mz-hide-sm" data-version-courte>v1.0.1</span>
+    <nav class="mz-navlinks" aria-label="Navigation principale" style="display: flex; gap: 2px; margin-left: 12px">
+      <a class="mz-nl" href="/">Accueil</a>
+      <a class="mz-nl" href="/fonctionnalites.html">Fonctions</a>
+      <a class="mz-nl" href="/merise.html">La méthode Merise</a>
+      <a class="mz-nl" href="/telecharger.html">Télécharger</a>
+    </nav>
+    <div style="flex: 1"></div>
+    <div class="mz-language" role="group" aria-label="Langue"><a href="/exercices/entreprise.html" lang="fr" hreflang="fr" data-language="fr" aria-label="Français" aria-current="true">FR</a><a href="/en/exercises/company.html" lang="en" hreflang="en" data-language="en" aria-label="English">EN</a></div>
+    <div class="mz-tg" role="group" aria-label="Thème du site">
+        <button type="button" data-theme-choix="light" aria-pressed="true" class="is-on"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>Clair</button>
+        <button type="button" data-theme-choix="dark" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg>Sombre</button>
+      </div>
+    <a class="mz-iconbtn mz-hide-sm" href="https://github.com/Yassine-Daif/meriz" rel="noopener" aria-label="Code source sur GitHub"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"></path></svg></a>
+    <a class="mz-btn mz-btn-p mz-btn-sm mz-hide-sm" href="https://app.meriz.fr/?lang=fr">Essayer en ligne</a>
+    <button type="button" class="mz-burger" data-menu-bouton aria-expanded="false" aria-controls="menu-mobile" aria-label="Ouvrir le menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"></path></svg></button>
+  </div>
+  <div class="mz-menu" id="menu-mobile" data-menu hidden>
+    <div class="mz-wrap">
+        <a class="mz-nl" href="/">Accueil</a>
+        <a class="mz-nl" href="/fonctionnalites.html">Fonctions</a>
+        <a class="mz-nl" href="/merise.html">La méthode Merise</a>
+        <a class="mz-nl" href="/telecharger.html">Télécharger</a>
+      <div class="mz-menu-bas">
+        <div class="mz-tg" role="group" aria-label="Thème du site">
+        <button type="button" data-theme-choix="light" aria-pressed="true" class="is-on"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>Clair</button>
+        <button type="button" data-theme-choix="dark" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg>Sombre</button>
+      </div>
+        <a class="mz-btn mz-btn-p mz-btn-sm" href="https://app.meriz.fr/?lang=fr">Essayer en ligne</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="contenu" class="mz-wrap mz-ex">
+  <nav class="mz-ex-crumbs mz-small" aria-label="Fil d'Ariane"><a href="/">Accueil</a> <span aria-hidden="true">›</span> <a href="/exercices/">Exercices corrigés</a> <span aria-hidden="true">›</span> <span aria-current="page">Entreprise</span></nav>
+
+  <div class="mz-eb" style="margin-top:24px"><span class="mz-eb-d"></span><span class="mz-eb-l"></span><span class="mz-eb-t">Exercice 07 · S'entraîner</span></div>
+  <h1 class="mz-h1" style="margin-top:18px">Exercice MCD corrigé : entreprise</h1>
+  <p class="mz-lead" style="margin-top:20px">Une entreprise décrit son organigramme.</p>
+
+  <section style="margin-top:44px" aria-labelledby="enonce"><h2 class="mz-h2" id="enonce">L'énoncé</h2>
+    <h3 class="mz-h3" style="margin-top:20px">Les règles de gestion</h3>
+    <ol class="mz-ex-rules">
+      <li>Un employé a un matricule, un nom, un prénom et un salaire. Il travaille dans un seul service.</li>
+      <li>Un service a un code et un libellé. Il compte au moins un employé.</li>
+      <li>Un employé a au plus un chef direct, qui est lui-même un employé. Un chef peut encadrer plusieurs employés.</li>
+    </ol>
+    <p class="mz-ex-notions"><span class="mz-small">Notions travaillées :</span> <span class="mz-card">Association réflexive</span> <span class="mz-card">Rôles</span></p>
+    <div style="margin-top:24px;display:flex;flex-wrap:wrap;gap:14px">
+      <a class="mz-btn mz-btn-p" href="https://app.meriz.fr/?lang=fr#partage=v1.N4IgZg9gTgtghgFxALhDAplAlgLwLQwDGAJiADQgBumAzlhAHYoBMFDcGKIAogwlOgAO2GugAEACnQAPTISyF0ASnJoSKUMIiDMCLOhooA2qCylUWwQUTZCAVwA26Ve06p4-BY+cUEATx0uBBlg1TocZ2QARgAGAF8yU3MQSzwGCBg8dBhBBwg-HxBXSKKM7hy8gtV-QNRg6VCKcMiAVnjEkDMuVOF0dMzs3PzC4u6BfvKhqt8AkvrGkGaUNoSkse08GjgHOCwBFw4SrZ29wpqS4nR5eAcQVc7k1MIIS83MSgURw65ny4Bld6faqzIIhQpLaLtNYWKAbBxYABG6AcTjeUA+igObhA8KRKPQAPRQJmtRA83BuFa8QAuhQ+no9AZjLSQHAaDQIPJEPQGIZkEZqQkcXA-BA7EhkMAhTlzKBiFhtlcJWg-DQAI63CgQahQbCXPlSuJxIA">Ouvrir l'énoncé dans Meriz</a>
+      <a class="mz-btn mz-btn-g" href="https://app.meriz.fr/?lang=fr#partage=v1.N4IgZg9gTgtghgFxALhDAplAlgLwLQwDGAJiADQgBumAzlhAHYoBMFDcGKIAogwlOgAO2GugAEACkLRsAcwCXASnJoSKUMIiDMCLOhooA2qCylUmwQUTZCAVwA26Fe06p4-LHccqEAT21cCOgAHkEqdDhOyACMAAwAvmQmZiAWeAwQMHjoMIL2EL5ObBxRIBkw3Ln5hT7+pUGhRSARUQCsCUkgplxpwujl2VUFTS6lfeWVecO1AagNYRQtKO2JyT1QWng0cPZwWALOJVzbu-tNfrMgxOiEWPD2IKtdKWnS11uYlJ4jR6hv6ABlT7fGb1EILZq4KJxJ7dcwbSz2LAAI3Q9kcHygX0IP1cICRqPRgOBONBgXBTSWyBWAF0KP1dLp9EY1qgGYMpjVinjJtUmogPMjbEEDMhjKkETpfABJF4IqweLxNLA0WUMrBgPRQFD8WzoJ4WKWy9abAY5TnK1XXPgarUoMA7UQGyVQPzG+GbcaZDl8lQqtU2zWYe2O-WdQ2umVyzYnPYHCj+626IPa5AO+xOmmwlLs0RYkHc0pA-OkigC7BCkUsiVaI3Ryz-THYy0B5N25C6sMaF1u+t4AlojF55t+q3qlMhjP6rN0kBwGg0CC3RD0Bii8VwucLiB4fhwSh7InawuBKD7w+OY9zhCC4XMsWzxyydes-HoWS7s8HrBHn3Tek2r2XDsuavoUIQcBQMQWDsEifjqGgMEoNEFDwMEyHxNmXBPp+54-peTYFiA6pAWyfCEaWIAQVBME7Fg8HIKAMBITEqFwOhqBMJhWadJu86LtkDAQcQAhXqMwFCXAInBmWN4Vne66Pu+L7PNh76CcJol-oUeCEAAFugYAqCRUYSQg2lNNR0GwfRvgIcxTDILEbEcWUjwUBs3h-AZRlYagOH9JpmAWVstjItAxCMAwTQme6xHkaB-5UZB1l0QxTEsc5aDsRhHkQF5zRhRFUVOPEM6JPicC+BAwoISBQw1IxIAcVldkxAAbB08XmcOIJNRx7XMK1yGdRV-E7nu35HghHEAMyzcNyBDV140aVJokzSgAAsi0JBVuRmKA0E7DcSBuL4NAAI4PBQEDUFA2DXKKwCYfEQA">Ouvrir le corrigé dans Meriz</a>
+    </div>
+    <p class="mz-small" style="margin-top:14px;max-width:720px">L'énoncé s'ouvre avec le dictionnaire déjà rempli : il reste à placer les propriétés, les entités et les associations. Le modèle voyage dans le lien et reste dans votre navigateur. Rien n'est envoyé tant que vous ne gardez pas de copie.</p>
+  </section>
+
+  <section style="margin-top:48px" aria-labelledby="corrige"><h2 class="mz-h2" id="corrige">Le corrigé</h2>
+    <details class="mz-ex-sol">
+      <summary>Afficher le corrigé</summary>
+      <p class="mz-small">Un corrigé parmi d'autres possibles. Les noms suivent les règles de Meriz : entités au singulier, associations à l'infinitif.</p>
+      <h3 class="mz-h3">Les entités</h3>
+      <div class="mz-ex-ents">
+      <div class="mz-tbl"><div class="mz-tbl-h">Employe</div><div class="mz-tbl-r"><span class="mz-id">matricule</span><span>texte (10)</span></div><div class="mz-tbl-r"><span>nomEmploye</span><span>texte (50)</span></div><div class="mz-tbl-r"><span>prenomEmploye</span><span>texte (50)</span></div><div class="mz-tbl-r"><span>salaire</span><span>decimal</span></div></div>
+      <div class="mz-tbl"><div class="mz-tbl-h">Service</div><div class="mz-tbl-r"><span class="mz-id">codeService</span><span>texte (10)</span></div><div class="mz-tbl-r"><span>libelleService</span><span>texte (50)</span></div></div>
+      </div>
+      <h3 class="mz-h3">Les associations</h3>
+      <div class="mz-ex-scroll" tabindex="0"><table class="mz-ex-table">
+        <thead><tr><th scope="col">Association</th><th scope="col">Pattes et cardinalités</th><th scope="col">Attributs et contraintes</th></tr></thead>
+        <tbody>
+        <tr><th scope="row" class="mz-mono">travailler</th><td><ul class="mz-ex-legs"><li>Employe <span class="mz-card">1,1</span></li><li>Service <span class="mz-card">1,n</span></li></ul></td><td class="mz-mono"><span class="mz-muted">aucun</span></td></tr>
+        <tr><th scope="row" class="mz-mono">encadrer</th><td><ul class="mz-ex-legs"><li>Employe <span class="mz-muted">(chef)</span> <span class="mz-card">0,n</span></li><li>Employe <span class="mz-muted">(subordonne)</span> <span class="mz-card">0,1</span></li></ul></td><td class="mz-mono"><span class="mz-muted">aucun</span></td></tr>
+        </tbody>
+      </table></div>
+      <h3 class="mz-h3">Le modèle relationnel</h3>
+      <p class="mz-pre mz-ex-mld"><span class="mz-kw">Employe</span> (<span class="mz-id">matricule</span>, nomEmploye, prenomEmploye, salaire, #codeService, #chef_matricule)<br><span class="mz-kw">Service</span> (<span class="mz-id">codeService</span>, libelleService)</p>
+      <p class="mz-small">Souligné : identifiant ou clé primaire. # : clé étrangère.</p>
+      <h3 class="mz-h3">Le script SQL (MySQL)</h3>
+      <pre class="mz-pre mz-ex-sql" tabindex="0">CREATE TABLE `Service` (
+  `codeService` VARCHAR(10) NOT NULL,
+  `libelleService` VARCHAR(50) NOT NULL,
+  PRIMARY KEY (`codeService`)
+);
+
+CREATE TABLE `Employe` (
+  `matricule` VARCHAR(10) NOT NULL,
+  `nomEmploye` VARCHAR(50) NOT NULL,
+  `prenomEmploye` VARCHAR(50) NOT NULL,
+  `salaire` DECIMAL(10,2) NOT NULL,
+  `codeService` VARCHAR(10) NOT NULL,
+  `chef_matricule` VARCHAR(10),
+  PRIMARY KEY (`matricule`)
+);
+
+ALTER TABLE `Employe`
+  ADD CONSTRAINT `fk_employe_service` FOREIGN KEY (`codeService`) REFERENCES `Service` (`codeService`);
+
+ALTER TABLE `Employe`
+  ADD CONSTRAINT `fk_employe_employe` FOREIGN KEY (`chef_matricule`) REFERENCES `Employe` (`matricule`);</pre>
+    </details>
+  </section>
+
+  <section style="margin-top:48px" aria-labelledby="pieges"><h2 class="mz-h2" id="pieges">Les pièges de cet exercice</h2>
+    <ul class="mz-ex-pitfalls">
+      <li>Le chef est lui-même un employé : encadrer relie Employe à Employe. C'est une association réflexive.</li>
+      <li>Sans rôles nommés, on ne sait pas quelle patte porte quelle cardinalité. Ici, chef (0,n) et subordonne (0,1).</li>
+      <li>Un employé a au plus un chef : au MLD, Employe reçoit #chef_matricule, qui peut rester vide pour la personne qui dirige l'entreprise.</li>
+    </ul>
+    <p style="margin-top:16px"><a href="/merise.html#etape-4">Revoir la notion dans la page Merise</a></p>
+  </section>
+
+  <nav class="mz-ex-pager" aria-label="Autres exercices">
+    <a href="/exercices/location-de-voitures.html"><span class="mz-small">Exercice précédent</span><span>Location de voitures</span></a>
+    <a href="/exercices/"><span class="mz-small">Tous les exercices</span><span>12 exercices</span></a>
+    <a href="/exercices/agence-de-voyages.html"><span class="mz-small">Exercice suivant</span><span>Agence de voyages</span></a>
+  </nav>
+  <p class="mz-small" style="margin-top:40px">Mis à jour le 28 novembre 2026, par Yassine Daif.</p>
+</main>
+
+<footer style="padding: 56px 0 40px; background: var(--surface); border-top: 1px solid var(--line)">
+  <div class="mz-wrap" style="display: flex; flex-direction: column; gap: 36px">
+    <div style="display: flex; flex-wrap: wrap; gap: 32px 56px">
+      <div style="flex: 2 1 280px; display: flex; flex-direction: column; gap: 12px">
+        <a href="/" class="mz-logo" aria-label="Meriz, accueil" style="font-size: 19px"><svg viewBox="0 0 191 64" height="26" width="77.6" aria-hidden="true"><rect width="64" height="64" rx="15" fill="var(--logo)" /><path d="M24.3 32 32 15.2 39.7 32" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" /><circle cx="24.3" cy="40.4" r="10.5" fill="#fff" /><circle cx="39.7" cy="40.4" r="10.5" fill="#fff" stroke="var(--logo)" stroke-width="3.36" /><path fill="currentColor" d="M86.19 48L80 48L80 16L84.37 16L96.07 34.75L107.77 16L112.14 16L112.14 48L105.99 48L105.99 28.88L98.16 41.45L93.97 41.45L86.19 28.93L86.19 48M128.57 48.46Q125.11 48.46 122.42 46.98Q119.74 45.50 118.17 42.90Q116.60 40.31 116.60 36.98Q116.60 33.71 118.12 31.14Q119.65 28.56 122.29 27.04Q124.93 25.51 128.16 25.51Q131.35 25.51 133.78 26.95Q136.22 28.38 137.60 30.86Q138.99 33.34 138.99 36.48Q138.99 37.08 138.92 37.69Q138.86 38.30 138.67 39.08L122.61 39.12Q122.79 39.81 123.11 40.35Q123.83 41.85 125.25 42.65Q126.66 43.45 128.52 43.45Q130.21 43.45 131.57 42.88Q132.94 42.31 133.94 41.17L137.45 44.68Q135.85 46.54 133.55 47.50Q131.25 48.46 128.57 48.46M122.61 34.66L133.26 34.62Q133.08 33.84 132.80 33.21Q132.17 31.89 131 31.18Q129.84 30.48 128.16 30.48Q126.38 30.48 125.06 31.27Q123.74 32.07 123.06 33.48Q122.79 34.03 122.61 34.66M148.64 48L142.68 48L142.68 26.01L148.64 26.01L148.64 27.97Q148.64 27.93 148.69 27.88Q150.65 25.56 154.33 25.56Q155.93 25.56 157.20 26.08Q158.48 26.61 159.52 27.79L155.79 32.07Q155.29 31.52 154.58 31.25Q153.88 30.98 152.97 30.98Q151.06 30.98 149.85 32.18Q148.64 33.39 148.64 35.85L148.64 48M167.62 48L161.62 48L161.62 26.01L167.62 26.01L167.62 48M164.62 22.46Q163.16 22.46 162.21 21.49Q161.25 20.51 161.25 19.05Q161.25 17.64 162.21 16.64Q163.16 15.64 164.62 15.64Q166.12 15.64 167.06 16.64Q167.99 17.64 167.99 19.05Q167.99 20.51 167.06 21.49Q166.12 22.46 164.62 22.46M189.93 48L171.36 48L171.36 44.59L181.64 31.20L172.18 31.20L172.18 26.01L190.20 26.01L190.20 29.43L179.91 42.81L189.93 42.81" /></svg></a>
+        <p class="mz-small" style="max-width: 320px">Meriz, logiciel libre sous licence AGPL 3.0. Développé par Yassine Daif.</p>
+      </div>
+      <nav class="mz-fl" aria-label="Produit" style="flex: 1 1 140px"><p class="mz-fh">Produit</p><a href="https://app.meriz.fr/?lang=fr">Essayer en ligne</a><a href="/fonctionnalites.html">Fonctions</a><a href="/telecharger.html">Télécharger</a><a href="/nouveautes-2-0.html">Nouveautés 2.0</a></nav>
+      <nav class="mz-fl" aria-label="Apprendre" style="flex: 1 1 140px"><p class="mz-fh">Apprendre</p><a href="/merise.html">La méthode Merise</a><a href="/exercices/">Exercices corrigés</a><a href="/sql-vers-mcd.html">Script SQL en schéma</a></nav>
+      <nav class="mz-fl" aria-label="Projet" style="flex: 1 1 140px"><p class="mz-fh">Projet</p><a href="/contact.html">Contact</a><a href="/mentions-legales.html">Mentions légales</a><a href="https://github.com/Yassine-Daif/meriz" rel="noopener">Code source</a><a href="https://github.com/Yassine-Daif/meriz/releases" rel="noopener">Page des versions</a></nav>
+    </div>
+    <p class="mz-small" style="padding-top: 20px; border-top: 1px solid var(--line); font-size: 13px" data-version hidden>Dernière version : v1.0.1, publiée le 18 octobre 2026.</p>
+  </div>
+</footer>
+
+    <script src="/site.js?v=947c10b98913" defer></script>
+  </body>
+</html>

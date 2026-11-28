@@ -399,3 +399,42 @@ body.p-telecharger .mz-os{flex:1 0 auto;max-width:100%;padding-top:8px;padding-b
 [data-theme="dark"] .mz-field-erreur{color:#ffb4a8}
 [data-theme="dark"] .mz-form-etat[data-ton="erreur"]{background:#4a1f2a;color:#ffd7d0}
 [data-theme="dark"] .mz-field :is(input,select,textarea):focus-visible{outline-color:var(--logo)}
+
+/* --- pages générées : exercices corrigés, script SQL en schéma --- */
+.mz-ex{padding-top:24px;padding-bottom:80px;max-width:960px}
+.mz-ex-crumbs a{color:var(--muted)}
+.mz-ex-rules,.mz-ex-pitfalls{margin:14px 0 0;padding-left:24px;display:flex;flex-direction:column;gap:10px;max-width:760px}
+.mz-ex-rules li,.mz-ex-pitfalls li{line-height:1.65;padding-left:4px}
+.mz-ex-sol{margin-top:20px;border:1.5px solid var(--edge);border-radius:18px;background:var(--surface);padding:0 24px}
+.mz-ex-sol[open],.mz-ex-open{padding-bottom:24px}
+.mz-ex-open{padding-top:4px}
+.mz-ex-sol>summary{cursor:pointer;min-height:56px;display:flex;align-items:center;gap:12px;font-weight:600;font-size:16px;list-style:none}
+.mz-ex-sol>summary::-webkit-details-marker{display:none}
+.mz-ex-sol>summary::before{content:"+";flex:none;width:26px;height:26px;border-radius:50%;border:1.5px solid var(--edge2);display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-weight:700;color:var(--atext)}
+.mz-ex-sol[open]>summary::before{content:"−"}
+.mz-ex-sol>:not(summary){margin-top:16px}
+.mz-ex-sol>.mz-h3{margin-top:28px}
+.mz-ex-ents{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,220px),1fr));gap:14px;align-items:start}
+.mz-ex-ents .mz-tbl{min-width:0}
+.mz-ex-ents .mz-tbl-r span{overflow-wrap:anywhere}
+.mz-ex-inh span{color:var(--muted);font-style:italic}
+.mz-ex-scroll{overflow-x:auto}
+.mz-ex-table{width:100%;border-collapse:collapse;font-size:15px}
+.mz-ex-table th,.mz-ex-table td{text-align:left;vertical-align:top;padding:10px 12px;border-top:1px solid var(--line)}
+.mz-ex-table thead th{border-top:0;font-size:13px;font-weight:600;color:var(--muted)}
+.mz-ex-table tbody th{font-weight:600}
+.mz-ex-legs{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.mz-ex-mld{white-space:normal;overflow-wrap:anywhere;border:1.5px solid var(--edge);border-radius:12px}
+.mz-ex-sql{border:1.5px solid var(--edge);border-radius:12px}
+.mz-ex-grid{margin-top:20px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px}
+.mz-ex-grid .mz-h3 a{color:var(--ink)}
+.mz-ex-pager{margin-top:48px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.mz-ex-pager a{display:flex;flex-direction:column;gap:4px;padding:14px 16px;border:1.5px solid var(--line);border-radius:14px;background:var(--surface);color:var(--ink);text-decoration:none;font-weight:600}
+.mz-ex-pager a:hover{border-color:var(--edge2)}
+.mz-ex-pager a,.mz-ex-notions .mz-card,.mz-ex-rules li,.mz-ex-pitfalls li{overflow-wrap:anywhere}
+.mz-ex-notions{margin-top:16px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 8px}
+.mz-ex-notions .mz-card{white-space:normal}
+.mz-ex-pager a:nth-child(2){text-align:center}
+.mz-ex-pager a:last-child{text-align:right}
+@media (max-width:760px){.mz-ex-pager{grid-template-columns:1fr}.mz-ex-pager a:nth-child(n){text-align:left}}
+@media (max-width:620px){.mz-ex-sol{padding:0 16px}.mz-ex-sol.mz-ex-open{padding:4px 16px 20px}}
