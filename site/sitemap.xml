@@ -1,13 +1,17 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://meriz.fr/</loc><lastmod>2026-10-21</lastmod><priority>1.0</priority></url>
-  <url><loc>https://meriz.fr/en/</loc><lastmod>2026-10-21</lastmod><priority>1.0</priority></url>
-  <url><loc>https://meriz.fr/fonctionnalites.html</loc><lastmod>2026-10-21</lastmod><priority>0.8</priority></url>
-  <url><loc>https://meriz.fr/en/features.html</loc><lastmod>2026-10-21</lastmod><priority>0.8</priority></url>
-  <url><loc>https://meriz.fr/merise.html</loc><lastmod>2026-10-21</lastmod><priority>0.8</priority></url>
-  <url><loc>https://meriz.fr/en/merise.html</loc><lastmod>2026-10-21</lastmod><priority>0.8</priority></url>
-  <url><loc>https://meriz.fr/telecharger.html</loc><lastmod>2026-10-21</lastmod><priority>0.8</priority></url>
-  <url><loc>https://meriz.fr/en/download.html</loc><lastmod>2026-10-21</lastmod><priority>0.8</priority></url>
-  <url><loc>https://meriz.fr/mentions-legales.html</loc><lastmod>2026-10-21</lastmod><priority>0.8</priority></url>
-  <url><loc>https://meriz.fr/en/legal.html</loc><lastmod>2026-10-21</lastmod><priority>0.8</priority></url>
+  <url><loc>https://meriz.fr/</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://meriz.fr/en/</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://meriz.fr/fonctionnalites.html</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://meriz.fr/en/features.html</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://meriz.fr/merise.html</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://meriz.fr/en/merise.html</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://meriz.fr/nouveautes-2-0.html</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://meriz.fr/en/whats-new-2-0.html</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://meriz.fr/telecharger.html</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://meriz.fr/en/download.html</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://meriz.fr/contact.html</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://meriz.fr/en/contact.html</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://meriz.fr/mentions-legales.html</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://meriz.fr/en/legal.html</loc><lastmod>2026-11-28</lastmod></url>
 </urlset>

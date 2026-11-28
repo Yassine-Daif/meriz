@@ -7,11 +7,12 @@ elles changent. Il n'est pas déployé.
 
 Valeur en place : `https://app.meriz.fr`
 
-Dix-sept liens, dans les quatre pages : le bouton de la barre de
-navigation et celui du menu des petits écrans sur chaque page, le lien
-du pied de page, les deux actions de l'accueil, celui de la fin de la
-page Fonctions, celui de la page Merise, et celui de la page
-Télécharger.
+Sur chaque page, trois liens : le bouton de la barre de navigation,
+celui du menu des petits écrans et celui du pied de page. S'y ajoutent
+les deux actions de l'accueil, celle de la fin de la page Fonctions,
+celle de la page Merise, celle de la page Télécharger et celle de la
+page des nouveautés. La version anglaise suit le même plan, avec
+`?lang=en`.
 
 L'application est servie **à la racine de ce sous-domaine**, sans
 préfixe de chemin. Pour les retrouver :
@@ -41,6 +42,16 @@ pas être écrite dans la page.
 Si l'API ne répond pas, quota atteint ou réseau coupé, les boutons
 gardent le repli et la ligne de version reste masquée plutôt que
 d'afficher un numéro faux.
+
+## 2 bis. Le formulaire de contact
+
+Valeur en place : `https://api.meriz.fr/api/contact`
+
+Elle est écrite dans l'attribut `action` du formulaire de `contact.html`
+et de `en/contact.html`. `contact.js` la lit là, rien n'est en dur dans le
+script. Le serveur doit compter `https://meriz.fr` dans
+`CORS_ALLOWED_ORIGINS`, sinon le navigateur bloque l'envoi. Les messages
+se lisent dans l'admin, Pilotage > Messages de contact.
 
 ## 3. Le numéro de version
 

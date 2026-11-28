@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>The Merise method explained: conceptual models, cardinalities and SQL</title>
+    <title>The Merise method explained: from MCD to SQL, inheritance and CIFs</title>
     <meta
       name="description"
-      content="Learn Merise step by step: the data dictionary, entities, relationships, cardinalities and transformation into SQL, through one worked example."
+      content="Learn Merise step by step: data dictionary, entities, cardinalities, inheritance, weak entities, CIFs and transformation into SQL, through one worked example."
     />
     <link rel="canonical" href="https://meriz.fr/en/merise.html" />
     <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
@@ -14,7 +14,7 @@
     <!-- La police est demandée tout de suite : sans cela, le premier rendu
          attend la feuille de style pour la découvrir. -->
     <link rel="preload" href="../polices/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="../style.css?v=c3296ba86b32" />
+    <link rel="stylesheet" href="../style.css?v=a6c23aa3badd" />
     <script>
       /* Deux choses avant le premier rendu : le thème retenu, sinon un
          visiteur en sombre verrait un éclair blanc à chaque page, et la
@@ -32,10 +32,10 @@
     <meta property="og:type" content="article" />
     <meta property="og:locale" content="en_GB" />
     <meta property="og:site_name" content="Meriz" />
-    <meta property="og:title" content="The Merise method explained: conceptual models, cardinalities and SQL" />
+    <meta property="og:title" content="The Merise method explained: from MCD to SQL, inheritance and CIFs" />
     <meta
       property="og:description"
-      content="Learn Merise step by step: the data dictionary, entities, relationships, cardinalities and transformation into SQL, through one worked example."
+      content="Learn Merise step by step: data dictionary, entities, cardinalities, inheritance, weak entities, CIFs and transformation into SQL, through one worked example."
     />
     <meta property="og:url" content="https://meriz.fr/en/merise.html" />
     <meta property="og:image" content="https://meriz.fr/partage.png" />
@@ -44,12 +44,10 @@
 {
   "@context": "https://schema.org",
   "@type": "Article",
-  "headline": "La méthode Merise expliquée : MCD, cardinalités et passage au SQL",
-  "description": "Free, open-source Merise database modelling: design and validate a conceptual model, then generate the logical model, physical model and SQL.",
-  "inLanguage": [
-    "fr",
-    "en"
-  ],
+  "headline": "The Merise method explained: conceptual model, cardinalities and transformation into SQL",
+  "description": "The data dictionary and its review, entities, relationships, cardinalities, inheritance, weak entities and CIFs, then the rules that turn the conceptual model into a relational model and SQL.",
+  "inLanguage": "en",
+  "dateModified": "2026-11-28",
   "author": {
     "@type": "Person",
     "name": "Yassine Daif"
@@ -67,11 +65,19 @@
     },
     {
       "@type": "Thing",
-      "name": "Modèle conceptuel de données"
+      "name": "Conceptual data model"
     },
     {
       "@type": "Thing",
-      "name": "Modèle relationnel"
+      "name": "Relational model"
+    },
+    {
+      "@type": "Thing",
+      "name": "Inheritance and specialisation"
+    },
+    {
+      "@type": "Thing",
+      "name": "Functional integrity constraint"
     }
   ]
 }
@@ -80,41 +86,54 @@
 {
   "@context": "https://schema.org",
   "@type": "FAQPage",
-  "inLanguage": [
-    "fr",
-    "en"
-  ],
+  "inLanguage": "en",
   "mainEntity": [
     {
       "@type": "Question",
-      "name": "Qu'est-ce que la méthode Merise ?",
+      "name": "What is the Merise method?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Merise est une méthode française d'analyse et de conception de systèmes d'information, née à la fin des années 1970. Pour les données, elle décrit d'abord le domaine sans se soucier de la base, c'est le modèle conceptuel de données, puis elle en déduit le modèle logique, les tables, et enfin le modèle physique, les types propres au moteur choisi."
+        "text": "Merise is a French method for analysing and designing information systems, created in the late 1970s. For data, it first describes the domain without thinking about the database, which is the conceptual data model, then derives the logical model, the tables, and finally the physical model, with the types of the chosen database engine."
       }
     },
     {
       "@type": "Question",
-      "name": "Comment lit-on une cardinalité en Merise ?",
+      "name": "How do you read a cardinality in Merise?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "La cardinalité se lit depuis l'entité, vers l'association. Elle répond à la question : une occurrence de cette entité participe au minimum combien de fois, et au maximum combien de fois, à cette association. Un client qui peut n'avoir passé aucune commande et en passer plusieurs porte donc 0,n, et une commande qui appartient à un client et un seul porte 1,1."
+        "text": "A cardinality is read from the entity towards the relationship. It answers the question: one occurrence of this entity takes part in this relationship at least how many times, and at most how many times. A member who may never have borrowed a book, or may have borrowed many, therefore has 0,n."
       }
     },
     {
       "@type": "Question",
-      "name": "Quelle est la différence entre MCD, MLD et MPD ?",
+      "name": "What is the difference between MCD, MLD and MPD?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Le MCD décrit le domaine : des entités, des associations et des cardinalités, sans aucune notion de table. Le MLD en déduit des tables, des clés primaires et des clés étrangères, toujours sans moteur précis. Le MPD ajoute les types concrets du moteur visé, comme VARCHAR(255) ou INT, et donne le script SQL."
+        "text": "The MCD describes the domain: entities, relationships and cardinalities, with no notion of tables. The MLD derives tables, primary keys and foreign keys from it, still without a specific engine. The MPD adds the concrete types of the target engine, such as VARCHAR(255) or INT, and gives the SQL script."
       }
     },
     {
       "@type": "Question",
-      "name": "Comment passe-t-on d'une association many-to-many au SQL ?",
+      "name": "How does a many-to-many relationship become SQL?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Quand les deux pattes d'une association portent un maximum n, l'association devient une table à part entière. Sa clé primaire est composée des identifiants des entités reliées, et les éventuelles propriétés de l'association deviennent ses colonnes."
+        "text": "When both connections of a relationship have a maximum of n, the relationship becomes a table of its own. Its primary key is made of the identifiers of the linked entities, and the properties of the relationship become its columns."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How do you turn Merise inheritance into tables?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "There are three translations. One table per subtype, whose primary key is also a foreign key to the supertype. A single table, where the subtype columns become optional and a type column says which subtype each row belongs to. Or the supertype attributes pushed down into each subtype, with no supertype table, which assumes a total specialisation."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What is a CIF in Merise?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "A functional integrity constraint applies to a relationship with at least three connections. It states that some entities, the sources, determine another entity, the target. In the relational model, the target leaves the primary key of the junction table and stays a required foreign key."
       }
     }
   ]
@@ -191,7 +210,11 @@
           <a class="mz-st" href="#etape-5" id="onglet-etape-5" data-onglet="5"><span class="mz-st-n">05</span><span>Cardinalities</span></a>
           <a class="mz-st" href="#etape-6" id="onglet-etape-6" data-onglet="6"><span class="mz-st-n">06</span><span>From MCD to relational model</span></a>
           <a class="mz-st" href="#etape-7" id="onglet-etape-7" data-onglet="7"><span class="mz-st-n">07</span><span>From relational model to SQL</span></a>
-          <a class="mz-st" href="#etape-8" id="onglet-etape-8" data-onglet="8"><span class="mz-st-n">08</span><span>Practise the method</span></a>
+          <a class="mz-st" href="#heritage" id="onglet-heritage" data-onglet="heritage"><span class="mz-st-n">08</span><span>Inheritance</span></a>
+          <a class="mz-st" href="#entite-faible" id="onglet-entite-faible" data-onglet="entite-faible"><span class="mz-st-n">09</span><span>Weak entities</span></a>
+          <a class="mz-st" href="#cif" id="onglet-cif" data-onglet="cif"><span class="mz-st-n">10</span><span>The CIF</span></a>
+          <a class="mz-st" href="#epuration" id="onglet-epuration" data-onglet="epuration"><span class="mz-st-n">11</span><span>Reviewing the dictionary</span></a>
+          <a class="mz-st" href="#etape-8" id="onglet-etape-8" data-onglet="8"><span class="mz-st-n">12</span><span>Practise the method</span></a>
       </div>
       <div style="margin: 8px 10px 0; padding: 14px 16px; border-radius: 14px; border: 1.5px dashed var(--edge2); display: flex; flex-direction: column; gap: 4px">
         <span class="mz-small" style="font-size: 12.5px">The worked example</span>
@@ -201,8 +224,8 @@
     </nav>
 
     <article role="tabpanel" class="mz-doc" style="flex: 999 1 640px; min-width: 0">
-      <div class="mz-progres" data-progres hidden style="display: flex; align-items: center; gap: 16px"><span class="mz-mono" style="font-size: 12.5px; font-weight: 700; color: var(--atext); white-space: nowrap">Step 01 of 08</span>
-        <span aria-hidden="true" style="flex: 1; height: 4px; border-radius: 4px; background: var(--line); overflow: hidden"><span style="display: block; height: 100%; border-radius: 4px; background: var(--accent); transition: width .5s cubic-bezier(.2,.7,.2,1); width: 12.5%"></span></span>
+      <div class="mz-progres" data-progres hidden style="display: flex; align-items: center; gap: 16px"><span class="mz-mono" style="font-size: 12.5px; font-weight: 700; color: var(--atext); white-space: nowrap">Step 01 of 12</span>
+        <span aria-hidden="true" style="flex: 1; height: 4px; border-radius: 4px; background: var(--line); overflow: hidden"><span style="display: block; height: 100%; border-radius: 4px; background: var(--accent); transition: width .5s cubic-bezier(.2,.7,.2,1); width: 8.333%"></span></span>
       </div>
 
       <div class="mz-panneau" id="etape-1" data-panneau="1" aria-labelledby="onglet-etape-1">
@@ -377,11 +400,112 @@
         </div>
       </div>
 
+      <div class="mz-panneau" id="heritage" data-panneau="heritage" aria-labelledby="onglet-heritage">
+        <h2>Inheritance: specialising an entity</h2>
+        <div class="mz-cols mz-a-in">
+          <div class="mz-txt">
+            <p>Some entities share most of their data and differ on a few attributes. The library lends books and magazines: both have a call number and a title, only a book has an ISBN, only a magazine has an issue number. Rather than repeat the call number and the title, you create a <strong>supertype</strong> entity, <span class="mz-ic">Document</span>, and two <strong>subtype</strong> entities, <span class="mz-ic">Book</span> and <span class="mz-ic">Magazine</span>. This is a <strong>specialisation</strong>, the “is a” link.</p>
+            <p>A subtype declares no identifier: it inherits the identifier of its supertype. The specialisation carries two constraints. <strong>Exclusion</strong> (X) says a document is never both a book and a magazine. <strong>Totality</strong> (T) says every document is one or the other. Together they form a partition, written XT.</p>
+            <p>When moving to the relational model, there are three translations. None is right in every case: each one loses or adds something.</p>
+            <div class="mz-rule"><span class="mz-rule-n">Choice 1</span><div style="display: flex; flex-direction: column; gap: 4px"><h3 class="mz-h3">One table per subtype, inherited key</h3><p class="mz-muted" style="font-size: 15px">The supertype keeps its table. Each subtype has its own, whose primary key is also a foreign key to the supertype. This is the translation closest to the MCD.</p></div></div>
+            <div class="mz-rule"><span class="mz-rule-n">Choice 2</span><div style="display: flex; flex-direction: column; gap: 4px"><h3 class="mz-h3">A single table, with a discriminator</h3><p class="mz-muted" style="font-size: 15px">The subtypes merge into the supertype table. Their columns become optional, and a type column says which subtype each row belongs to. With overlap, one boolean per subtype replaces this discriminator.</p></div></div>
+            <div class="mz-rule"><span class="mz-rule-n">Choice 3</span><div style="display: flex; flex-direction: column; gap: 4px"><h3 class="mz-h3">Supertype attributes pushed down into the subtypes</h3><p class="mz-muted" style="font-size: 15px">The supertype table disappears, and each subtype receives its attributes. This choice assumes a total specialisation: otherwise, a document that is neither a book nor a magazine has no table left. A relationship that touched the supertype is duplicated for each subtype.</p></div></div>
+          </div>
+          <div class="mz-figc">
+            <figure class="mz-fig">
+              <figcaption class="mz-fig-h"><span>Document, Book and Magazine</span><span class="mz-mono" style="font-size: 12px">XT</span></figcaption>
+              <div class="mz-dots" style="padding: 22px; display: flex; flex-direction: column; align-items: center">
+                <div class="mz-ent mz-a-snap" style="width: 220px; animation-delay: .2s"><div class="mz-ent-h">Document</div><div style="padding: 8px 12px"><div class="mz-attr"><span class="mz-id">callNumber</span><span>text</span></div><div class="mz-attr"><span>title</span><span>text</span></div></div></div>
+                <div style="height: 34px; position: relative; display: flex; justify-content: center"><span class="mz-a-legy" style="width: 2px; background: var(--accent); animation-delay: .45s"></span><span class="mz-card mz-a-popc" style="position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); animation-delay: .7s">XT</span></div>
+                <div style="display: flex; gap: 14px; flex-wrap: wrap; justify-content: center">
+                  <div class="mz-ent mz-a-snap" style="width: 150px; animation-delay: .55s"><div class="mz-ent-h">Book</div><div style="padding: 8px 12px"><div class="mz-attr"><span>isbn</span></div></div></div>
+                  <div class="mz-ent mz-a-snap" style="width: 150px; animation-delay: .65s"><div class="mz-ent-h">Magazine</div><div style="padding: 8px 12px"><div class="mz-attr"><span>issueNumber</span></div></div></div>
+                </div>
+              </div>
+            </figure>
+            <figure class="mz-fig">
+              <figcaption class="mz-fig-h"><span>The three possible logical models</span></figcaption>
+              <div style="padding: 14px 16px; border-bottom: 1px solid var(--line); background: var(--surface)"><span class="mz-card" style="font-size: 11px">Choice 1</span><p class="mz-mono" style="font-size: 12.5px; line-height: 1.8; margin-top: 8px">Document (<span class="mz-id">callNumber</span>, title)<br>Book (<span class="mz-id">#callNumber</span>, isbn)<br>Magazine (<span class="mz-id">#callNumber</span>, issueNumber)</p></div>
+              <div style="padding: 14px 16px; border-bottom: 1px solid var(--line); background: var(--surface)"><span class="mz-card" style="font-size: 11px">Choice 2</span><p class="mz-mono" style="font-size: 12.5px; line-height: 1.8; margin-top: 8px">Document (<span class="mz-id">callNumber</span>, title, isbn, issueNumber, <span class="mz-kw">type_Document</span>)</p></div>
+              <div style="padding: 14px 16px; background: var(--surface)"><span class="mz-card" style="font-size: 11px">Choice 3</span><p class="mz-mono" style="font-size: 12.5px; line-height: 1.8; margin-top: 8px">Book (<span class="mz-id">callNumber</span>, title, isbn)<br>Magazine (<span class="mz-id">callNumber</span>, title, issueNumber)</p></div>
+            </figure>
+          </div>
+        </div>
+      </div>
+
+      <div class="mz-panneau" id="entite-faible" data-panneau="entite-faible" aria-labelledby="onglet-entite-faible">
+        <h2>Weak entities and relative identification</h2>
+        <div class="mz-cols mz-a-in">
+          <div class="mz-txt">
+            <p>The library owns several copies of the same book, numbered 1, 2, 3 for each title. The copy number alone identifies nothing: every book has a copy 1. It only becomes an identifier together with the book.</p>
+            <p><span class="mz-ic">Copy</span> is a <strong>weak entity</strong>, identified <strong>relatively</strong> to <span class="mz-ic">Book</span>, the strong entity. On the MCD, the connection of the copy has 1,1 and the mark <strong>(R)</strong>.</p>
+            <div class="mz-rule"><span class="mz-rule-n">Rule</span><div style="display: flex; flex-direction: column; gap: 4px"><h3 class="mz-h3">The key of a weak entity is composite</h3><p class="mz-muted" style="font-size: 15px">In the logical model, the weak entity table receives the identifier of the strong entity, as for any 1,1 connection. The difference: this foreign key also becomes part of the primary key, next to the entity’s own identifier.</p></div></div>
+            <p>Three conditions apply. The relative connection is 1,1, on a binary relationship. The weak entity keeps at least one identifier of its own, here <span class="mz-ic">copyNumber</span>. And the dependency never loops: an entity cannot depend on itself, directly or through others.</p>
+          </div>
+          <div class="mz-figc">
+            <figure class="mz-fig">
+              <figcaption class="mz-fig-h"><span>A copy depends on its book</span><span class="mz-mono" style="font-size: 12px">(R)</span></figcaption>
+              <div style="padding: 14px 16px; border-bottom: 1px solid var(--line)"><span class="mz-card" style="font-size: 11px">MCD</span><p class="mz-mono" style="font-size: 12.5px; line-height: 1.8; margin-top: 8px">Book ──<strong>(1,n)</strong>── BelongTo ──<strong>(1,1) (R)</strong>── Copy</p></div>
+              <div style="padding: 14px 16px; background: var(--surface)"><span class="mz-card" style="font-size: 11px; background: var(--accent); color: #ffffff; border-color: var(--accent)">MLD</span><p class="mz-mono mz-a-write" style="animation-delay: .55s; font-size: 12.5px; line-height: 1.8; margin-top: 8px">Book (<span class="mz-id">isbn</span>, title)<br>Copy (<span class="mz-id">#isbn</span>, <span class="mz-id">copyNumber</span>, condition)</p></div>
+            </figure>
+            <aside class="mz-note">
+              <span class="mz-note-i" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"></path><path d="M12 10v5M12 18h.01"></path></svg></span>
+              <p><strong>Not to be confused.</strong> A subtype is not a weak entity. It already inherits the whole key of its supertype, with no identifier of its own. The two mechanisms do not combine on the same entity.</p>
+            </aside>
+          </div>
+        </div>
+      </div>
+
+      <div class="mz-panneau" id="cif" data-panneau="cif" aria-labelledby="onglet-cif">
+        <h2>The CIF on an n-ary relationship</h2>
+        <div class="mz-cols mz-a-in">
+          <div class="mz-txt">
+            <p>The network has several branches, and each branch orders its books from booksellers. The <span class="mz-ic">Supply</span> relationship links three entities: <span class="mz-ic">Bookseller</span>, <span class="mz-ic">Book</span> and <span class="mz-ic">Branch</span>. A business rule adds: for a given book, a branch always uses the same bookseller.</p>
+            <p>This is a <strong>functional integrity constraint</strong>, or CIF. The pair (Book, Branch) determines the bookseller. It is written with <strong>sources</strong>, here the book and the branch, and a <strong>target</strong>, the bookseller.</p>
+            <div class="mz-rule"><span class="mz-rule-n">Rule</span><div style="display: flex; flex-direction: column; gap: 4px"><h3 class="mz-h3">The target leaves the junction key</h3><p class="mz-muted" style="font-size: 15px">Without a CIF, the <span class="mz-ic">Supply</span> table would have the three identifiers as its key. With it, the key shrinks to the sources. The bookseller stays a required foreign key, outside the primary key.</p></div></div>
+            <p>A CIF only makes sense from three connections. On a binary relationship, a maximum cardinality of 1 already says the same thing. And if a source itself has a maximum of 1, the CIF adds nothing: the relationship would be better split.</p>
+          </div>
+          <div class="mz-figc">
+            <figure class="mz-fig">
+              <figcaption class="mz-fig-h"><span>Supply, with and without a CIF</span><span class="mz-mono" style="font-size: 12px">{Book, Branch} → Bookseller</span></figcaption>
+              <div style="padding: 14px 16px; border-bottom: 1px solid var(--line); background: var(--surface)"><span class="mz-card" style="font-size: 11px">Without CIF</span><p class="mz-mono" style="font-size: 12.5px; line-height: 1.8; margin-top: 8px">Supply (<span class="mz-id">#booksellerNumber</span>, <span class="mz-id">#isbn</span>, <span class="mz-id">#branchCode</span>)</p></div>
+              <div style="padding: 14px 16px; background: var(--surface)"><span class="mz-card" style="font-size: 11px; background: var(--accent); color: #ffffff; border-color: var(--accent)">With CIF</span><p class="mz-mono mz-a-write" style="animation-delay: .55s; font-size: 12.5px; line-height: 1.8; margin-top: 8px">Supply (<span class="mz-id">#isbn</span>, <span class="mz-id">#branchCode</span>, <span class="mz-kw">#booksellerNumber</span>)</p></div>
+            </figure>
+            <p class="mz-small" style="font-size: 14.5px">The reduced key makes the database refuse what the rule forbids: two booksellers for the same book at the same branch.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mz-panneau" id="epuration" data-panneau="epuration" aria-labelledby="onglet-epuration">
+        <h2>Reviewing the data dictionary</h2>
+        <div class="mz-cols mz-a-in">
+          <div class="mz-txt">
+            <p>Before placing properties in entities, you reread the dictionary. A list written during interviews almost always holds hidden duplicates and names that are too vague. Look for three cases.</p>
+            <div class="mz-rule"><span class="mz-rule-n">Synonym</span><div style="display: flex; flex-direction: column; gap: 4px"><h3 class="mz-h3">Two names for the same data</h3><p class="mz-muted" style="font-size: 15px"><span class="mz-ic">memberName</span> and <span class="mz-ic">readerName</span> mean the same thing. Keep a single name.</p></div></div>
+            <div class="mz-rule"><span class="mz-rule-n">Polyseme</span><div style="display: flex; flex-direction: column; gap: 4px"><h3 class="mz-h3">One name for two pieces of data</h3><p class="mz-muted" style="font-size: 15px">A property called <span class="mz-ic">date</span>: the loan date, or the return date? Split it into two named properties.</p></div></div>
+            <div class="mz-rule"><span class="mz-rule-n">Redundancy</span><div style="display: flex; flex-direction: column; gap: 4px"><h3 class="mz-h3">Data already known elsewhere</h3><p class="mz-muted" style="font-size: 15px">A member’s number of loans can be counted from the loans. Storing it risks a figure that no longer matches reality. Remove it, or mark it as computed data.</p></div></div>
+          </div>
+          <div class="mz-figc">
+            <figure class="mz-fig">
+              <figcaption class="mz-fig-h"><span>The reviewed dictionary</span></figcaption>
+              <div style="background: var(--surface)">
+                <div style="display: flex; justify-content: space-between; gap: 12px; padding: 9px 16px; font-family: var(--mono); font-size: 13px"><span>readerName</span><span class="mz-card" style="font-family: inherit">synonym</span></div>
+                <div style="display: flex; justify-content: space-between; gap: 12px; padding: 9px 16px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 13px"><span>date</span><span class="mz-card" style="font-family: inherit">polyseme</span></div>
+                <div style="display: flex; justify-content: space-between; gap: 12px; padding: 9px 16px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 13px"><span>loanCount</span><span class="mz-card" style="font-family: inherit">redundancy</span></div>
+                <div style="display: flex; justify-content: space-between; gap: 12px; padding: 9px 16px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 13px"><span>borrowedOn</span><span class="mz-card" style="font-family: inherit; background: var(--ok-bg); color: var(--ok); border-color: transparent">clean</span></div>
+              </div>
+            </figure>
+            <p class="mz-small" style="font-size: 14.5px">In Meriz, these cases are suggested, never imposed. You set the status yourself, and it never blocks generation.</p>
+          </div>
+        </div>
+      </div>
+
       <div class="mz-panneau" id="etape-8" data-panneau="8" aria-labelledby="onglet-etape-8">
         <h2>Practise the method</h2>
         <div class="mz-cols mz-a-in">
           <div class="mz-txt">
             <p>You learn Merise by modelling. In Meriz, you draw the MCD, validate its rules and see the generated logical model, physical model and SQL. Changing a cardinality immediately shows its effect on the final database, helping you understand why it matters.</p>
+            <p>To practise, the Meriz exercise bank offers twelve cases, from a sports club to a university, each with its brief, its business rules and its solution.</p>
             <div style="display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px">
               <a class="mz-btn mz-btn-p" href="https://app.meriz.fr/?lang=en">Start modelling</a>
               <a class="mz-btn mz-btn-g" href="features.html">See all features</a>
@@ -422,9 +546,9 @@
         <a href="/en/" class="mz-logo" aria-label="Meriz home" style="font-size: 19px"><svg viewBox="0 0 191 64" height="26" width="77.6" aria-hidden="true"><rect width="64" height="64" rx="15" fill="var(--logo)" /><path d="M24.3 32 32 15.2 39.7 32" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" /><circle cx="24.3" cy="40.4" r="10.5" fill="#fff" /><circle cx="39.7" cy="40.4" r="10.5" fill="#fff" stroke="var(--logo)" stroke-width="3.36" /><path fill="currentColor" d="M86.19 48L80 48L80 16L84.37 16L96.07 34.75L107.77 16L112.14 16L112.14 48L105.99 48L105.99 28.88L98.16 41.45L93.97 41.45L86.19 28.93L86.19 48M128.57 48.46Q125.11 48.46 122.42 46.98Q119.74 45.50 118.17 42.90Q116.60 40.31 116.60 36.98Q116.60 33.71 118.12 31.14Q119.65 28.56 122.29 27.04Q124.93 25.51 128.16 25.51Q131.35 25.51 133.78 26.95Q136.22 28.38 137.60 30.86Q138.99 33.34 138.99 36.48Q138.99 37.08 138.92 37.69Q138.86 38.30 138.67 39.08L122.61 39.12Q122.79 39.81 123.11 40.35Q123.83 41.85 125.25 42.65Q126.66 43.45 128.52 43.45Q130.21 43.45 131.57 42.88Q132.94 42.31 133.94 41.17L137.45 44.68Q135.85 46.54 133.55 47.50Q131.25 48.46 128.57 48.46M122.61 34.66L133.26 34.62Q133.08 33.84 132.80 33.21Q132.17 31.89 131 31.18Q129.84 30.48 128.16 30.48Q126.38 30.48 125.06 31.27Q123.74 32.07 123.06 33.48Q122.79 34.03 122.61 34.66M148.64 48L142.68 48L142.68 26.01L148.64 26.01L148.64 27.97Q148.64 27.93 148.69 27.88Q150.65 25.56 154.33 25.56Q155.93 25.56 157.20 26.08Q158.48 26.61 159.52 27.79L155.79 32.07Q155.29 31.52 154.58 31.25Q153.88 30.98 152.97 30.98Q151.06 30.98 149.85 32.18Q148.64 33.39 148.64 35.85L148.64 48M167.62 48L161.62 48L161.62 26.01L167.62 26.01L167.62 48M164.62 22.46Q163.16 22.46 162.21 21.49Q161.25 20.51 161.25 19.05Q161.25 17.64 162.21 16.64Q163.16 15.64 164.62 15.64Q166.12 15.64 167.06 16.64Q167.99 17.64 167.99 19.05Q167.99 20.51 167.06 21.49Q166.12 22.46 164.62 22.46M189.93 48L171.36 48L171.36 44.59L181.64 31.20L172.18 31.20L172.18 26.01L190.20 26.01L190.20 29.43L179.91 42.81L189.93 42.81" /></svg></a>
         <p class="mz-small" style="max-width: 320px">Meriz is free software under the AGPL 3.0 licence. Developed by Yassine Daif.</p>
       </div>
-      <nav class="mz-fl" aria-label="Product" style="flex: 1 1 140px"><p class="mz-fh">Product</p><a href="https://app.meriz.fr/?lang=en">Try it online</a><a href="features.html">Features</a><a href="download.html">Download</a></nav>
+      <nav class="mz-fl" aria-label="Product" style="flex: 1 1 140px"><p class="mz-fh">Product</p><a href="https://app.meriz.fr/?lang=en">Try it online</a><a href="features.html">Features</a><a href="download.html">Download</a><a href="whats-new-2-0.html">What's new in 2.0</a></nav>
       <nav class="mz-fl" aria-label="Learn" style="flex: 1 1 140px"><p class="mz-fh">Learn</p><a href="merise.html">The Merise method</a></nav>
-      <nav class="mz-fl" aria-label="Project" style="flex: 1 1 140px"><p class="mz-fh">Project</p><a href="legal.html">Legal notice</a><a href="https://github.com/Yassine-Daif/meriz" rel="noopener">Source code</a><a href="https://github.com/Yassine-Daif/meriz/releases" rel="noopener">Releases</a></nav>
+      <nav class="mz-fl" aria-label="Project" style="flex: 1 1 140px"><p class="mz-fh">Project</p><a href="contact.html">Contact</a><a href="legal.html">Legal notice</a><a href="https://github.com/Yassine-Daif/meriz" rel="noopener">Source code</a><a href="https://github.com/Yassine-Daif/meriz/releases" rel="noopener">Releases</a></nav>
     </div>
     <p class="mz-small" style="padding-top: 20px; border-top: 1px solid var(--line); font-size: 13px" data-version hidden>Latest release: v1.0.1, published on 18 October 2026.</p>
   </div>

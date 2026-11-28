@@ -3,10 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Fonctions de Meriz, MCD, MLD, SQL, classes et temps réel</title>
+    <title>Fonctions de Meriz 2.0, du MCD au SQL, import et examen</title>
     <meta
       name="description"
-      content="Modélisation du MCD au SQL, export Laravel et Symfony, classes et devoirs, correction automatique, co-édition en temps réel. Tout ce que fait Meriz."
+      content="Héritage, entité faible et CIF, import SQL, Looping et Mocodo, vue UML, exercices corrigés, mode examen, co-édition. Tout ce que fait Meriz 2.0."
     />
     <link rel="canonical" href="https://meriz.fr/fonctionnalites.html" />
     <link rel="icon" type="image/svg+xml" href="favicon.svg" />
@@ -14,7 +14,7 @@
     <!-- La police est demandée tout de suite : sans cela, le premier rendu
          attend la feuille de style pour la découvrir. -->
     <link rel="preload" href="polices/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="style.css?v=c3296ba86b32" />
+    <link rel="stylesheet" href="style.css?v=a6c23aa3badd" />
     <script>
       /* Deux choses avant le premier rendu : le thème retenu, sinon un
          visiteur en sombre verrait un éclair blanc à chaque page, et la
@@ -32,14 +32,25 @@
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="fr_FR" />
     <meta property="og:site_name" content="Meriz" />
-    <meta property="og:title" content="Fonctions de Meriz, MCD, MLD, SQL, classes et temps réel" />
+    <meta property="og:title" content="Fonctions de Meriz 2.0, du MCD au SQL, import et examen" />
     <meta
       property="og:description"
-      content="Modélisation du MCD au SQL, export Laravel et Symfony, classes et devoirs, correction automatique, co-édition en temps réel. Tout ce que fait Meriz."
+      content="Héritage, entité faible et CIF, import SQL, Looping et Mocodo, vue UML, exercices corrigés, mode examen, co-édition. Tout ce que fait Meriz 2.0."
     />
     <meta property="og:url" content="https://meriz.fr/fonctionnalites.html" />
     <meta property="og:image" content="https://meriz.fr/partage.png" />
     <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebPage",
+        "name": "Fonctions de Meriz 2.0",
+        "url": "https://meriz.fr/fonctionnalites.html",
+        "inLanguage": "fr",
+        "dateModified": "2026-11-28",
+        "about": { "@type": "SoftwareApplication", "name": "Meriz", "url": "https://meriz.fr/" }
+      }
+    </script>
 
     <link rel="alternate" hreflang="fr" href="https://meriz.fr/fonctionnalites.html" />
     <link rel="alternate" hreflang="en" href="https://meriz.fr/en/features.html" />
@@ -103,12 +114,17 @@
       <a class="mz-tabbig is-on" href="#famille-coeur" id="onglet-famille-coeur" data-onglet="coeur">
         <span class="mz-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="2" y="4" width="8" height="6" rx="1.5"></rect><rect x="14" y="14" width="8" height="6" rx="3"></rect><path d="M10 7h3a2 2 0 0 1 2 2v5"></path></svg></span>
         <span style="flex: 1; display: flex; flex-direction: column"><span class="mz-small" style="font-size: 12.5px">Le cœur de l'outil</span><span style="font-weight: 600; font-size: 16px">Modéliser, du MCD au SQL</span></span>
-        <span class="mz-card">6</span>
+        <span class="mz-card">10</span>
       </a>
       <a class="mz-tabbig" href="#famille-classe" id="onglet-famille-classe" data-onglet="classe">
         <span class="mz-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"></rect><path d="M8 20l4-4 4 4M7 9h6M7 12h9"></path></svg></span>
         <span style="flex: 1; font-weight: 600; font-size: 16px">Enseigner et apprendre</span>
-        <span class="mz-card">6</span>
+        <span class="mz-card">8</span>
+      </a>
+      <a class="mz-tabbig" href="#famille-importer" id="onglet-famille-importer" data-onglet="importer">
+        <span class="mz-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"></path></svg></span>
+        <span style="flex: 1; font-weight: 600; font-size: 16px">Importer, voir, partager</span>
+        <span class="mz-card">5</span>
       </a>
       <a class="mz-tabbig" href="#famille-ensemble" id="onglet-famille-ensemble" data-onglet="ensemble">
         <span class="mz-ico"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"></circle><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"></path></svg></span>
@@ -128,13 +144,17 @@
         <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-wrap: wrap; gap: 14px">
           <article class="mz-feat mz-a-snap"><span class="mz-feat-n">01</span><div style="display: flex; flex-direction: column; gap: 5px"><h3 class="mz-h3">Dictionnaire des données</h3><p class="mz-muted" style="font-size: 15px">Chaque propriété est définie une seule fois, avec son type conceptuel, puis placée dans au plus une entité ou association. C'est la règle d'unicité de Merise, tenue par l'outil.</p></div></article>
           <article class="mz-feat mz-a-snap" style="animation-delay: .04s"><span class="mz-feat-n">02</span><div style="display: flex; flex-direction: column; gap: 5px"><h3 class="mz-h3">Dessin du MCD</h3><p class="mz-muted" style="font-size: 15px">Entités, associations, pattes et cardinalités, à la souris ou au clavier. Les liens restent accrochés quand vous déplacez un bloc.</p></div></article>
-          <article class="mz-feat mz-a-snap" style="animation-delay: .08s"><span class="mz-feat-n">03</span><div style="display: flex; flex-direction: column; gap: 5px"><h3 class="mz-h3">Vérification du modèle</h3><p class="mz-muted" style="font-size: 15px">Dix-sept règles contrôlées en continu : identifiant manquant, propriété placée deux fois, association sans patte, cardinalité impossible. Chaque problème mène à l'élément concerné.</p></div></article>
-          <article class="mz-feat mz-a-snap" style="animation-delay: .12s; border-style: dashed"><span class="mz-feat-n">04</span><div style="display: flex; flex-direction: column; gap: 5px"><h3 class="mz-h3">MLD et MPD</h3><p class="mz-muted" style="font-size: 15px">Les tables, clés primaires, clés étrangères et tables de jonction sont déduites par les règles de passage. Au modèle physique, les types SQL s'adaptent à MySQL ou PostgreSQL, et restent modifiables colonne par colonne.</p></div></article>
-          <article class="mz-feat mz-a-snap" style="animation-delay: .16s; border-style: dashed"><span class="mz-feat-n">05</span><div style="display: flex; flex-direction: column; gap: 5px"><h3 class="mz-h3">Script SQL</h3><p class="mz-muted" style="font-size: 15px">Le <span class="mz-ic">CREATE TABLE</span> complet, avec les contraintes, à copier ou à exporter en <span class="mz-ic">.sql</span>. Les <span class="mz-ic">DROP TABLE</span> préalables sont optionnels.</p></div></article>
-          <article class="mz-feat mz-a-snap" style="animation-delay: .2s; border-style: dashed"><span class="mz-feat-n">06</span><div style="display: flex; flex-direction: column; gap: 5px"><h3 class="mz-h3">Code Laravel et Symfony</h3><p class="mz-muted" style="font-size: 15px">Les migrations et les modèles Eloquent, ou les entités Doctrine et leur migration, aux conventions de chaque framework. Les fondations de la base, pas vos règles métier.</p></div></article>
+          <article class="mz-feat mz-a-snap" style="animation-delay: .06s"><span class="mz-feat-n">03</span><div style="display: flex; flex-direction: column; gap: 5px"><h3 class="mz-h3">Héritage et spécialisation</h3><p class="mz-muted" style="font-size: 15px">Une entité mère, des filles qui héritent de son identifiant, et les contraintes d'exclusion et de totalité. Au MLD, vous choisissez : une table par fille, une table unique avec discriminant, ou les attributs de la mère poussés dans les filles.</p></div></article>
+          <article class="mz-feat mz-a-snap" style="animation-delay: .08s"><span class="mz-feat-n">04</span><div style="display: flex; flex-direction: column; gap: 5px"><h3 class="mz-h3">Identification relative</h3><p class="mz-muted" style="font-size: 15px">Une patte (1,1) marquée (R) rend l'entité faible : sa clé au MLD réunit l'identifiant de l'entité forte et le sien, comme une ligne de commande avec sa commande.</p></div></article>
+          <article class="mz-feat mz-a-snap" style="animation-delay: .1s"><span class="mz-feat-n">05</span><div style="display: flex; flex-direction: column; gap: 5px"><h3 class="mz-h3">CIF sur une association n-aire</h3><p class="mz-muted" style="font-size: 15px">Sur une ternaire ou au-delà, une contrainte d'intégrité fonctionnelle dit quelles pattes en déterminent une autre. La cible sort de la clé de la table de jonction et reste une clé étrangère obligatoire.</p></div></article>
+          <article class="mz-feat mz-a-snap" style="animation-delay: .12s"><span class="mz-feat-n">06</span><div style="display: flex; flex-direction: column; gap: 5px"><h3 class="mz-h3">Épuration du dictionnaire</h3><p class="mz-muted" style="font-size: 15px">Des suggestions de synonymes, de polysèmes et de redondances, que vous confirmez ou écartez propriété par propriété. Elles ne bloquent jamais la génération.</p></div></article>
+          <article class="mz-feat mz-a-snap" style="animation-delay: .14s"><span class="mz-feat-n">07</span><div style="display: flex; flex-direction: column; gap: 5px"><h3 class="mz-h3">Vérification du modèle</h3><p class="mz-muted" style="font-size: 15px">Plus de trente règles contrôlées en continu : identifiant manquant, propriété placée deux fois, association sans patte, héritage en boucle, CIF mal posée. Chaque problème mène à l'élément concerné.</p></div></article>
+          <article class="mz-feat mz-a-snap" style="animation-delay: .16s; border-style: dashed"><span class="mz-feat-n">08</span><div style="display: flex; flex-direction: column; gap: 5px"><h3 class="mz-h3">MLD et MPD</h3><p class="mz-muted" style="font-size: 15px">Les tables, clés primaires, clés étrangères et tables de jonction sont déduites par les règles de passage. Au modèle physique, les types SQL s'adaptent à MySQL ou PostgreSQL, et restent modifiables colonne par colonne.</p></div></article>
+          <article class="mz-feat mz-a-snap" style="animation-delay: .18s; border-style: dashed"><span class="mz-feat-n">09</span><div style="display: flex; flex-direction: column; gap: 5px"><h3 class="mz-h3">Script SQL</h3><p class="mz-muted" style="font-size: 15px">Le <span class="mz-ic">CREATE TABLE</span> complet, avec les contraintes, à copier ou à exporter en <span class="mz-ic">.sql</span>. Les <span class="mz-ic">DROP TABLE</span> préalables sont optionnels.</p></div></article>
+          <article class="mz-feat mz-a-snap" style="animation-delay: .2s; border-style: dashed"><span class="mz-feat-n">10</span><div style="display: flex; flex-direction: column; gap: 5px"><h3 class="mz-h3">Code Laravel et Symfony</h3><p class="mz-muted" style="font-size: 15px">Les migrations et les modèles Eloquent, ou les entités Doctrine et leur migration, aux conventions de chaque framework. Pour l'héritage, les tables et les clés sont produites, pas encore la méthode de relation « est un ».</p></div></article>
         </div>
         <aside class="mz-prev mz-hide-sm mz-a-snap" aria-hidden="true" style="flex: 1 1 320px; min-width: 0; animation-delay: .22s">
-          <div class="mz-prev-h">Vérification<span style="margin-left: auto" class="mz-card">17 règles</span></div>
+          <div class="mz-prev-h">Vérification<span style="margin-left: auto" class="mz-card">30+ règles</span></div>
           <div class="mz-row" style="border-top: 0"><span class="mz-ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>Identifiant présent sur chaque entité</div>
           <div class="mz-row"><span class="mz-ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>Chaque propriété placée une fois</div>
           <div class="mz-row"><span class="mz-ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg></span>Chaque association a ses pattes</div>
@@ -156,6 +176,8 @@
           <article class="mz-feat mz-a-snap" style="animation-delay: .12s"><span class="mz-feat-n">04</span><div style="display: flex; flex-direction: column; gap: 5px"><h3 class="mz-h3">Comparaison automatique</h3><p class="mz-muted" style="font-size: 15px">Le rendu d'un élève se compare au corrigé : ce qui correspond, ce qui manque, ce qui diffère. Le prof garde la main sur la note.</p></div></article>
           <article class="mz-feat mz-a-snap" style="animation-delay: .16s"><span class="mz-feat-n">05</span><div style="display: flex; flex-direction: column; gap: 5px"><h3 class="mz-h3">Cours</h3><p class="mz-muted" style="font-size: 15px">Des cours composés de blocs, texte, images, vidéos, audios et exemples, publiés à la classe quand ils sont prêts.</p></div></article>
           <article class="mz-feat mz-a-snap" style="animation-delay: .2s"><span class="mz-feat-n">06</span><div style="display: flex; flex-direction: column; gap: 5px"><h3 class="mz-h3">Suivi en direct</h3><p class="mz-muted" style="font-size: 15px">Quand le suivi est ouvert, le prof voit le travail avancer pendant la séance, et peut entrer dans le modèle pour corriger à deux.</p></div></article>
+          <article class="mz-feat mz-a-snap" style="animation-delay: .24s"><span class="mz-feat-n">07</span><div style="display: flex; flex-direction: column; gap: 5px"><h3 class="mz-h3">Banque d'exercices corrigés</h3><p class="mz-muted" style="font-size: 15px">Douze cas, du club de sport à l'université, en trois niveaux : débuter, s'entraîner, approfondir. Chacun a son énoncé et ses règles de gestion. Vous partez du dictionnaire déjà rempli, ou vous ouvrez le corrigé pour comparer.</p></div></article>
+          <article class="mz-feat mz-a-snap" style="animation-delay: .28s"><span class="mz-feat-n">08</span><div style="display: flex; flex-direction: column; gap: 5px"><h3 class="mz-h3">Mode examen</h3><p class="mz-muted" style="font-size: 15px">Pendant l'épreuve, l'élève n'atteint que son devoir. Le prof choisit les outils rendus (cours, copier, exports) et lit le journal : début, enregistrements, rendu, sorties d'onglet. Une page web ne verrouille pas l'ordinateur, ces sorties sont signalées par le navigateur, donc indicatives.</p></div></article>
         </div>
         <aside class="mz-prev mz-hide-sm mz-a-snap" aria-hidden="true" style="flex: 1 1 320px; min-width: 0; animation-delay: .22s">
           <div class="mz-prev-h">Comparaison au corrigé<span style="margin-left: auto" class="mz-card">Rendu</span></div><div class="mz-a-c3" aria-hidden="true" style="position: absolute; left: 0; top: 0; z-index: 2; display: flex; gap: 2px"><svg width="18" height="18" viewBox="0 0 20 20"><path d="M3 2l14 6.5-6 1.6L8.2 16z" style="fill: var(--accent)" stroke="#ffffff" stroke-width="1.2"></path></svg><span style="margin-top: 12px; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--accent); color: #ffffff">Prof.</span></div>
@@ -164,6 +186,26 @@
           <div class="mz-row" style="justify-content: space-between"><span class="mz-mono" style="font-size: 13px">Emprunter, patte Livre</span><span class="mz-card" style="font-family: inherit; background: var(--soft); border-color: var(--soft-edge)">diffère</span></div>
           <div class="mz-row" style="justify-content: space-between"><span class="mz-mono" style="font-size: 13px">emprunteLe</span><span class="mz-card" style="font-family: inherit; border-style: dashed">manque</span></div>
           <div style="padding: 14px; border-top: 1.5px solid var(--line); background: var(--raise); display: flex; align-items: center; justify-content: space-between; font-size: 13.5px"><span class="mz-muted">Note</span><span style="font-weight: 600">[NOTE DU PROF]</span></div>
+        </aside>
+      </div>
+
+      <div class="mz-panneau" id="famille-importer" data-panneau="importer" aria-labelledby="onglet-famille-importer">
+        <div style="flex: 999 1 560px; min-width: 0; display: flex; flex-wrap: wrap; gap: 14px; align-content: flex-start">
+          <article class="mz-feat mz-a-snap"><span class="mz-feat-n">01</span><div style="display: flex; flex-direction: column; gap: 5px"><h3 class="mz-h3">Import d'un script SQL</h3><p class="mz-muted" style="font-size: 15px">Collez un script <span class="mz-ic">CREATE TABLE</span>, MySQL ou PostgreSQL, ou choisissez un fichier <span class="mz-ic">.sql</span>. Meriz en tire un MCD de départ. Il devine la structure, pas le sens : les cardinalités minimales et les noms d'associations restent à confirmer.</p></div></article>
+          <article class="mz-feat mz-a-snap" style="animation-delay: .04s"><span class="mz-feat-n">02</span><div style="display: flex; flex-direction: column; gap: 5px"><h3 class="mz-h3">Import Looping et Mocodo</h3><p class="mz-muted" style="font-size: 15px">Un fichier <span class="mz-ic">.loo</span> de Looping 4 garde ses positions. Un texte Mocodo ou un fichier <span class="mz-ic">.mcd</span> passe aussi. Dans les deux cas, une proposition à relire, avec les points à vérifier, avant de créer le MCD.</p></div></article>
+          <article class="mz-feat mz-a-snap" style="animation-delay: .08s"><span class="mz-feat-n">03</span><div style="display: flex; flex-direction: column; gap: 5px"><h3 class="mz-h3">Vue UML</h3><p class="mz-muted" style="font-size: 15px">Le MCD rendu en diagramme de classes, en lecture seule. Il suit chaque modification et n'enregistre rien de plus dans le fichier.</p></div></article>
+          <article class="mz-feat mz-a-snap" style="animation-delay: .12s"><span class="mz-feat-n">04</span><div style="display: flex; flex-direction: column; gap: 5px"><h3 class="mz-h3">Export PNG, SVG et PDF</h3><p class="mz-muted" style="font-size: 15px">Le schéma en image PNG, en SVG vectoriel pour un rapport, ou en PDF pour l'impression.</p></div></article>
+          <article class="mz-feat mz-a-snap" style="animation-delay: .16s"><span class="mz-feat-n">05</span><div style="display: flex; flex-direction: column; gap: 5px"><h3 class="mz-h3">Partage par lien</h3><p class="mz-muted" style="font-size: 15px">Le modèle entier tient dans le lien, après le <span class="mz-ic">#</span> de l'adresse : il ne passe par aucun serveur. C'est une copie figée. Un modèle trop lourd se partage en fichier.</p></div></article>
+        </div>
+        <aside class="mz-prev mz-hide-sm mz-a-snap" aria-hidden="true" style="flex: 1 1 320px; min-width: 0; animation-delay: .22s">
+          <div class="mz-prev-h">Importer depuis un autre outil<span style="margin-left: auto" class="mz-card">Proposition</span></div>
+          <div class="mz-row" style="border-top: 0; justify-content: space-between"><span>Script SQL</span><span class="mz-mono mz-muted" style="font-size: 12.5px">.sql</span></div>
+          <div class="mz-row" style="justify-content: space-between"><span>Looping 4</span><span class="mz-mono mz-muted" style="font-size: 12.5px">.loo</span></div>
+          <div class="mz-row" style="justify-content: space-between"><span>Mocodo</span><span class="mz-mono mz-muted" style="font-size: 12.5px">.mcd</span></div>
+          <div style="padding: 14px; border-top: 1.5px solid var(--line); background: var(--raise); display: flex; align-items: center; font-size: 12.5px; font-weight: 600">
+            <span style="padding: 6px 10px; border-radius: 8px; border: 1.5px dashed var(--edge2); background: var(--surface)">À vérifier</span><span class="mz-flow" style="flex: 1"></span>
+            <span style="padding: 6px 10px; border-radius: 8px; background: var(--accent); color: #ffffff">MCD</span>
+          </div>
         </aside>
       </div>
 
@@ -224,9 +266,9 @@
         <a href="/" class="mz-logo" aria-label="Meriz, accueil" style="font-size: 19px"><svg viewBox="0 0 191 64" height="26" width="77.6" aria-hidden="true"><rect width="64" height="64" rx="15" fill="var(--logo)" /><path d="M24.3 32 32 15.2 39.7 32" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" /><circle cx="24.3" cy="40.4" r="10.5" fill="#fff" /><circle cx="39.7" cy="40.4" r="10.5" fill="#fff" stroke="var(--logo)" stroke-width="3.36" /><path fill="currentColor" d="M86.19 48L80 48L80 16L84.37 16L96.07 34.75L107.77 16L112.14 16L112.14 48L105.99 48L105.99 28.88L98.16 41.45L93.97 41.45L86.19 28.93L86.19 48M128.57 48.46Q125.11 48.46 122.42 46.98Q119.74 45.50 118.17 42.90Q116.60 40.31 116.60 36.98Q116.60 33.71 118.12 31.14Q119.65 28.56 122.29 27.04Q124.93 25.51 128.16 25.51Q131.35 25.51 133.78 26.95Q136.22 28.38 137.60 30.86Q138.99 33.34 138.99 36.48Q138.99 37.08 138.92 37.69Q138.86 38.30 138.67 39.08L122.61 39.12Q122.79 39.81 123.11 40.35Q123.83 41.85 125.25 42.65Q126.66 43.45 128.52 43.45Q130.21 43.45 131.57 42.88Q132.94 42.31 133.94 41.17L137.45 44.68Q135.85 46.54 133.55 47.50Q131.25 48.46 128.57 48.46M122.61 34.66L133.26 34.62Q133.08 33.84 132.80 33.21Q132.17 31.89 131 31.18Q129.84 30.48 128.16 30.48Q126.38 30.48 125.06 31.27Q123.74 32.07 123.06 33.48Q122.79 34.03 122.61 34.66M148.64 48L142.68 48L142.68 26.01L148.64 26.01L148.64 27.97Q148.64 27.93 148.69 27.88Q150.65 25.56 154.33 25.56Q155.93 25.56 157.20 26.08Q158.48 26.61 159.52 27.79L155.79 32.07Q155.29 31.52 154.58 31.25Q153.88 30.98 152.97 30.98Q151.06 30.98 149.85 32.18Q148.64 33.39 148.64 35.85L148.64 48M167.62 48L161.62 48L161.62 26.01L167.62 26.01L167.62 48M164.62 22.46Q163.16 22.46 162.21 21.49Q161.25 20.51 161.25 19.05Q161.25 17.64 162.21 16.64Q163.16 15.64 164.62 15.64Q166.12 15.64 167.06 16.64Q167.99 17.64 167.99 19.05Q167.99 20.51 167.06 21.49Q166.12 22.46 164.62 22.46M189.93 48L171.36 48L171.36 44.59L181.64 31.20L172.18 31.20L172.18 26.01L190.20 26.01L190.20 29.43L179.91 42.81L189.93 42.81" /></svg></a>
         <p class="mz-small" style="max-width: 320px">Meriz, logiciel libre sous licence AGPL 3.0. Développé par Yassine Daif.</p>
       </div>
-      <nav class="mz-fl" aria-label="Produit" style="flex: 1 1 140px"><p class="mz-fh">Produit</p><a href="https://app.meriz.fr/?lang=fr">Essayer en ligne</a><a href="fonctionnalites.html">Fonctions</a><a href="telecharger.html">Télécharger</a></nav>
+      <nav class="mz-fl" aria-label="Produit" style="flex: 1 1 140px"><p class="mz-fh">Produit</p><a href="https://app.meriz.fr/?lang=fr">Essayer en ligne</a><a href="fonctionnalites.html">Fonctions</a><a href="telecharger.html">Télécharger</a><a href="nouveautes-2-0.html">Nouveautés 2.0</a></nav>
       <nav class="mz-fl" aria-label="Apprendre" style="flex: 1 1 140px"><p class="mz-fh">Apprendre</p><a href="merise.html">La méthode Merise</a></nav>
-      <nav class="mz-fl" aria-label="Projet" style="flex: 1 1 140px"><p class="mz-fh">Projet</p><a href="mentions-legales.html">Mentions légales</a><a href="https://github.com/Yassine-Daif/meriz" rel="noopener">Code source</a><a href="https://github.com/Yassine-Daif/meriz/releases" rel="noopener">Page des versions</a></nav>
+      <nav class="mz-fl" aria-label="Projet" style="flex: 1 1 140px"><p class="mz-fh">Projet</p><a href="contact.html">Contact</a><a href="mentions-legales.html">Mentions légales</a><a href="https://github.com/Yassine-Daif/meriz" rel="noopener">Code source</a><a href="https://github.com/Yassine-Daif/meriz/releases" rel="noopener">Page des versions</a></nav>
     </div>
     <p class="mz-small" style="padding-top: 20px; border-top: 1px solid var(--line); font-size: 13px" data-version hidden>Dernière version : v1.0.1, publiée le 18 octobre 2026.</p>
   </div>
