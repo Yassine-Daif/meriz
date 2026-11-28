@@ -112,6 +112,7 @@ export const englishExtras: Readonly<Record<string, string>> = {
   "Impossible de vérifier les réglages de l’exercice.": "Assignment settings could not be checked.",
   "Quelle interface souhaitez-vous utiliser ?": "Which interface would you like to use?",
   "Niveau de l’interface": "Interface level",
+  "Affichage": "Display",
   "Le même Meriz, avec les outils adaptés à votre pratique. Vos documents et la collaboration restent compatibles.": "The same Meriz, with tools suited to your needs. Your documents and collaboration remain compatible.",
   "Dictionnaire simplifié avec les vrais noms des types.": "A simplified data dictionary using standard type names.",
   "MCD, cardinalités, vérification et MLD.": "Conceptual model (MCD), cardinalities, model checks and logical model (MLD).",
