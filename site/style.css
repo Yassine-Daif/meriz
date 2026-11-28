@@ -143,6 +143,7 @@ body{margin:0}
 .mz-tabbig:hover{border-color:var(--soft-edge)}
 .mz-tabbig.is-on{border-color:var(--accent);box-shadow:0 0 0 4px var(--soft)}
 .mz-tabbig.is-on .mz-ico{background:var(--accent);color:#ffffff}
+@media (max-width:360px){.mz-tabbig{gap:10px;padding:14px 12px}}
 .mz-feat{flex:1 1 280px;min-width:0;display:flex;gap:14px;padding:20px;background:var(--surface);border:1.5px solid var(--edge);border-radius:16px}
 .mz-feat-n{font-family:var(--mono);font-size:12px;font-weight:700;color:var(--atext);padding-top:3px}
 .mz-prev-h{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1.5px solid var(--line);background:var(--raise);font-size:13.5px;font-weight:600}
