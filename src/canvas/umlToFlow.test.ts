@@ -41,3 +41,23 @@ describe('diagramme UML en nœuds React Flow', () => {
     expect(generalizations[0]!.data?.centerLabel).toBe('{complete, disjoint}')
   })
 })
+
+describe('diagramme UML, positions choisies dans la vue', () => {
+  it('une position enregistrée prime, les autres restent calculées', () => {
+    const { nodes } = umlToFlow(mcdToUml(clientCommande), exampleLayout, { 'ent-client': { x: 5, y: 6 } })
+    expect(nodes.find((node) => node.id === 'ent-client')!.position).toEqual({ x: 5, y: 6 })
+    const commande = exampleLayout['ent-commande']!
+    expect(nodes.find((node) => node.id === 'ent-commande')!.position).toEqual({ x: commande.x * UML_SPREAD, y: commande.y * UML_SPREAD })
+  })
+
+  it('une classe-association suit son point déplacé, sauf si elle a sa propre place', () => {
+    const diagram = mcdToUml(inscription)
+    const hub = { x: 100, y: 100 }
+    const followed = umlToFlow(diagram, {}, { 'asso-inscrire': hub }).nodes
+    expect(followed.find((node) => node.id === 'asso-inscrire')!.position).toEqual(hub)
+    const free = followed.find((node) => node.id === 'asso-inscrire-classe')!.position
+    expect(free.y).toBeGreaterThan(hub.y)
+    const own = umlToFlow(diagram, {}, { 'asso-inscrire': hub, 'asso-inscrire-classe': { x: 0, y: 0 } }).nodes
+    expect(own.find((node) => node.id === 'asso-inscrire-classe')!.position).toEqual({ x: 0, y: 0 })
+  })
+})

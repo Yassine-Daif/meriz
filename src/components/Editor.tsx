@@ -455,7 +455,7 @@ export function Editor({
               readOnly={locked}
             />
 
-            {activeView === 'uml' && <UmlView mcd={state.mcd} layout={state.layout} />}
+            {activeView === 'uml' && <UmlView mcd={state.mcd} layout={state.layout} umlLayout={state.umlLayout} dispatch={dispatch} readOnly={locked} />}
 
             {activeView === 'mld' && (
               <MldView

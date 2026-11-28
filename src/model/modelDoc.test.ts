@@ -812,3 +812,68 @@ describe('document Yjs, historique', () => {
     doc.destroy()
   })
 })
+
+describe('document Yjs, disposition de la vue UML', () => {
+  const at = (x: number, y: number) => ({ x, y })
+
+  it('suit le réducteur : déplacer, reprendre la disposition du MCD, supprimer une entité', () => {
+    expectSameAsReducer(stateOf(clientCommande), [
+      () => ({ type: 'MOVE_UML_NODES', moves: [{ id: 'ent-client', position: at(10, 20) }, { id: 'ent-commande', position: at(400, 20) }] }),
+      () => ({ type: 'DELETE_ENTITY', id: 'ent-client' }),
+    ])
+    expectSameAsReducer(stateOf(clientCommande), [
+      () => ({ type: 'MOVE_UML_NODES', moves: [{ id: 'ent-client', position: at(10, 20) }] }),
+      () => ({ type: 'RESET_UML_LAYOUT' }),
+    ])
+  })
+
+  it('annule un glisser en une étape et fond les flèches du clavier par classe', () => {
+    const doc = createModelDoc(stateOf(clientCommande))
+    doc.apply({ type: 'MOVE_UML_NODES', moves: [{ id: 'ent-client', position: at(10, 20) }], gesture: 'g1' })
+    doc.apply({ type: 'MOVE_UML_NODES', moves: [{ id: 'ent-client', position: at(15, 20) }] })
+    doc.apply({ type: 'MOVE_UML_NODES', moves: [{ id: 'ent-client', position: at(20, 20) }] })
+    doc.undo()
+    expect(doc.snapshot().umlLayout).toEqual({ 'ent-client': at(10, 20) })
+    doc.undo()
+    expect(doc.snapshot().umlLayout).toBeUndefined()
+    doc.redo()
+    expect(doc.snapshot().umlLayout).toEqual({ 'ent-client': at(10, 20) })
+    doc.destroy()
+  })
+
+  it('passe d’un pair à l’autre', () => {
+    const premier = createModelDoc(stateOf(clientCommande))
+    premier.apply({ type: 'MOVE_UML_NODES', moves: [{ id: 'ent-client', position: at(10, 20) }] })
+    const arrivant = createModelDoc(EMPTY, { seed: false })
+    arrivant.sync.applyRemote(premier.sync.diffSince(arrivant.sync.stateVector()))
+    expect(arrivant.snapshot().umlLayout).toEqual({ 'ent-client': at(10, 20) })
+    premier.destroy()
+    arrivant.destroy()
+  })
+})
+
+describe('réducteur, disposition de la vue UML', () => {
+  const moved = mcdReducer(stateOf(inscription), {
+    type: 'MOVE_UML_NODES',
+    moves: [{ id: 'asso-inscrire', position: { x: 1, y: 2 } }, { id: 'asso-inscrire-classe', position: { x: 3, y: 4 } }],
+  })
+
+  it('n’écrit que la disposition UML, jamais le MCD ni son layout', () => {
+    expect(moved.mcd).toBe(stateOf(inscription).mcd)
+    expect(moved.layout).toEqual(exampleLayout)
+    expect(moved.umlLayout).toEqual({ 'asso-inscrire': { x: 1, y: 2 }, 'asso-inscrire-classe': { x: 3, y: 4 } })
+  })
+
+  it('garde la disposition à travers une action du MCD et oublie un élément supprimé', () => {
+    const renamed = mcdReducer(moved, { type: 'RENAME_ASSOCIATION', id: 'asso-inscrire', name: 'suivre' })
+    expect(renamed.umlLayout).toBe(moved.umlLayout)
+    const deleted = mcdReducer(moved, { type: 'DELETE_ASSOCIATION', id: 'asso-inscrire' })
+    expect(deleted.umlLayout).toBeUndefined()
+  })
+
+  it('reprend la disposition du MCD', () => {
+    expect(mcdReducer(moved, { type: 'RESET_UML_LAYOUT' }).umlLayout).toBeUndefined()
+    const plain = stateOf(inscription)
+    expect(mcdReducer(plain, { type: 'RESET_UML_LAYOUT' })).toBe(plain)
+  })
+})

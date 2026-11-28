@@ -31,6 +31,11 @@ export interface McdEditorState {
   layout: McdLayout
   /** Réglages physiques, hors du MCD mais partagés dans le même document. */
   mpd?: MpdSettings
+  /**
+   * Positions choisies dans la vue UML, à part de celles du MCD. Absente :
+   * chaque classe prend la place de son entité, comme avant.
+   */
+  umlLayout?: McdLayout
 }
 
 /** Modification partielle d'une propriété du dictionnaire. */
@@ -90,6 +95,9 @@ export type McdAction =
   | { type: 'DETACH_SPECIALIZATION_CHILD'; id: string; entityId: string }
   | { type: 'SET_SPECIALIZATION_CONSTRAINT'; id: string; coverage: SpecializationCoverage; disjunction: SpecializationDisjunction }
   | { type: 'SET_INHERITANCE_STRATEGY'; strategy: InheritanceStrategy }
+  // Vue UML : la disposition seule, jamais le modèle.
+  | { type: 'MOVE_UML_NODES'; moves: { id: string; position: Position }[]; gesture?: string }
+  | { type: 'RESET_UML_LAYOUT' }
 
 /** Premier nom « base N » non encore utilisé. */
 function nextName(base: string, usedNames: string[]): string {
@@ -213,6 +221,8 @@ function updateSpecialization(
 
 function reduceModel(state: McdEditorState, action: McdAction): McdEditorState {
   switch (action.type) {
+    // Disposition UML : traitée par `mcdReducer`, avant le modèle.
+    case 'MOVE_UML_NODES': case 'RESET_UML_LAYOUT': return state
     case 'SET_INHERITANCE_STRATEGY': return { ...state, mpd: { ...(state.mpd ?? DEFAULT_MPD_SETTINGS), inheritance: action.strategy } }
     case 'ADD_SPECIALIZATION': {
       if (!findEntity(state.mcd, action.parentId) || findSpecialization(state.mcd, action.id)) return state
@@ -575,6 +585,38 @@ function reduceModel(state: McdEditorState, action: McdAction): McdEditorState {
 
 /** Les actions du MCD conservent les réglages physiques, y compris lors d'une création. */
 export function mcdReducer(state: McdEditorState, action: McdAction): McdEditorState {
-  const next = reduceModel(state, action)
-  return state.mpd && !next.mpd ? { ...next, mpd: state.mpd } : next
+  if (action.type === 'MOVE_UML_NODES') {
+    const umlLayout = { ...state.umlLayout }
+    for (const move of action.moves) umlLayout[move.id] = move.position
+    return { ...state, umlLayout }
+  }
+  if (action.type === 'RESET_UML_LAYOUT') {
+    if (!state.umlLayout) return state
+    const { umlLayout: _cleared, ...rest } = state
+    void _cleared
+    return rest
+  }
+  const reduced = reduceModel(state, action)
+  const next = state.mpd && !reduced.mpd ? { ...reduced, mpd: state.mpd } : reduced
+  return state.umlLayout ? withUmlLayout(next, state.umlLayout, next.mcd !== state.mcd) : next
+}
+
+/**
+ * Garde la disposition UML après une action du MCD. Si le modèle a changé,
+ * les positions d'un élément disparu s'en vont : entité, association, ou
+ * classe-association (`<association>-classe`, voir `uml.ts`).
+ */
+function withUmlLayout(next: McdEditorState, umlLayout: McdLayout, modelChanged: boolean): McdEditorState {
+  if (!modelChanged) return next.umlLayout === umlLayout ? next : { ...next, umlLayout }
+  const known = new Set<string>()
+  for (const entity of next.mcd.entities) known.add(entity.id)
+  for (const association of next.mcd.associations) { known.add(association.id); known.add(`${association.id}-classe`) }
+  const kept = Object.entries(umlLayout).filter(([id]) => known.has(id))
+  if (kept.length === Object.keys(umlLayout).length) return { ...next, umlLayout }
+  if (kept.length === 0) {
+    const { umlLayout: _gone, ...rest } = next
+    void _gone
+    return rest
+  }
+  return { ...next, umlLayout: Object.fromEntries(kept) }
 }

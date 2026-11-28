@@ -520,6 +520,9 @@ function actionSignature(action: McdAction): string | null {
       return action.gesture === undefined ? `${action.type}:${action.id}` : `GESTURE:${action.gesture}`
     case 'MOVE_NODES':
       return action.gesture === undefined ? null : `GESTURE:${action.gesture}`
+    case 'MOVE_UML_NODES':
+      if (action.gesture !== undefined) return `GESTURE:${action.gesture}`
+      return action.moves.length === 1 ? `${action.type}:${action.moves[0]!.id}` : null
     default:
       return null
   }
@@ -543,6 +546,8 @@ export function createModelDoc(initial: McdEditorState, options: ModelDocOptions
     specializations: doc.getArray<YNode>('specializations'),
   }
   const layoutMap = doc.getMap<Position>('layout')
+  // Disposition de la vue UML : une racine à part, qu'un pair d'avant ignore.
+  const umlLayoutMap = doc.getMap<Position>('umlLayout')
   const physicalMap = doc.getMap<string | boolean>('physical')
   const placements = doc.getMap<string | null>('placements')
   function readPhysical() {
@@ -554,6 +559,10 @@ export function createModelDoc(initial: McdEditorState, options: ModelDocOptions
       if (key.startsWith('identity:') && typeof value === 'boolean') identity[key.slice(9)] = value
     }
     return parseMpdSettings({ dialect, overrides, identity, inheritance: physicalMap.get('inheritance') }) ?? undefined
+  }
+  /** Vide : absente de l'état, comme dans un document d'avant. */
+  function readUmlLayout(): McdLayout | undefined {
+    return umlLayoutMap.size > 0 ? readLayout(umlLayoutMap) : undefined
   }
   function normalizedMcd() {
     const mcd = readMcd(roots), used = new Set<string>()
@@ -581,6 +590,7 @@ export function createModelDoc(initial: McdEditorState, options: ModelDocOptions
     reconcileList(roots.associations, state.mcd.associations, ASSOCIATION_SHAPE)
     reconcileList(roots.specializations, state.mcd.specializations ?? [], SPECIALIZATION_SHAPE)
     reconcileLayout(layoutMap, state.layout)
+    reconcileLayout(umlLayoutMap, state.umlLayout ?? {})
     if (state.mpd) {
       const values = new Map<string, string | boolean>([['dialect', state.mpd.dialect]])
       if (state.mpd.inheritance) values.set('inheritance', state.mpd.inheritance)
@@ -592,7 +602,7 @@ export function createModelDoc(initial: McdEditorState, options: ModelDocOptions
   }
 
   const undoManager = new Y.UndoManager(
-    [roots.properties, roots.entities, roots.associations, roots.specializations, layoutMap, physicalMap, placements],
+    [roots.properties, roots.entities, roots.associations, roots.specializations, layoutMap, umlLayoutMap, physicalMap, placements],
     {
       trackedOrigins: new Set([LOCAL_ORIGIN]),
       captureTimeout: MERGE_WINDOW_MS,
@@ -603,10 +613,12 @@ export function createModelDoc(initial: McdEditorState, options: ModelDocOptions
   // pas faire revalider le modèle, comme avant Yjs.
   let cachedMcd: Mcd = normalizedMcd()
   let cachedLayout: McdLayout = readLayout(layoutMap)
+  let cachedUmlLayout = readUmlLayout()
   let cachedPhysical = readPhysical()
-  let cachedState: McdEditorState = { mcd: cachedMcd, layout: cachedLayout, ...(cachedPhysical ? { mpd: cachedPhysical } : {}) }
+  let cachedState: McdEditorState = { mcd: cachedMcd, layout: cachedLayout, ...(cachedPhysical ? { mpd: cachedPhysical } : {}), ...(cachedUmlLayout ? { umlLayout: cachedUmlLayout } : {}) }
   let mcdDirty = false
   let layoutDirty = false
+  let umlLayoutDirty = false
   let physicalDirty = false
   let changed = false
   let lastSignature: string | null = null
@@ -624,6 +636,7 @@ export function createModelDoc(initial: McdEditorState, options: ModelDocOptions
     changed = true
   })
   physicalMap.observe(() => { physicalDirty = true; changed = true })
+  umlLayoutMap.observe(() => { umlLayoutDirty = true; changed = true })
   placements.observe(() => { mcdDirty = true; changed = true })
   // Une transaction, un avertissement : les observateurs se contentent
   // de marquer ce qui a bougé.
@@ -638,7 +651,7 @@ export function createModelDoc(initial: McdEditorState, options: ModelDocOptions
   })
 
   const snapshot = (): McdEditorState => {
-    if (!mcdDirty && !layoutDirty && !physicalDirty) {
+    if (!mcdDirty && !layoutDirty && !physicalDirty && !umlLayoutDirty) {
       return cachedState
     }
     if (mcdDirty) {
@@ -650,7 +663,8 @@ export function createModelDoc(initial: McdEditorState, options: ModelDocOptions
       layoutDirty = false
     }
     if (physicalDirty) cachedPhysical = readPhysical()
-    cachedState = { mcd: cachedMcd, layout: cachedLayout, ...(cachedPhysical ? { mpd: cachedPhysical } : {}) }; physicalDirty = false
+    if (umlLayoutDirty) { cachedUmlLayout = readUmlLayout(); umlLayoutDirty = false }
+    cachedState = { mcd: cachedMcd, layout: cachedLayout, ...(cachedPhysical ? { mpd: cachedPhysical } : {}), ...(cachedUmlLayout ? { umlLayout: cachedUmlLayout } : {}) }; physicalDirty = false
     return cachedState
   }
 

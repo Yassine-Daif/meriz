@@ -8,8 +8,8 @@ import type { AnchorSide } from './anchors'
 /**
  * Le diagramme de classes en nœuds et liens React Flow. Les positions
  * viennent du layout du MCD : chaque classe à la place de son entité,
- * chaque point ou losange à la place de son association. Rien n'est
- * enregistré, la vue se recalcule à chaque changement du MCD.
+ * chaque point ou losange à la place de son association. Une position
+ * choisie dans la vue UML (`umlLayout`) prime sur ce calcul.
  */
 
 export type UmlClassFlowNode = Node<{ umlClass: UmlClass }, 'umlClass'>
@@ -55,12 +55,13 @@ const OPPOSITE: Record<AnchorSide, AnchorSide> = { left: 'right', right: 'left',
 /** Le côté voisin, pour écarter deux traits qui tomberaient l'un sur l'autre. */
 const NEXT: Record<AnchorSide, AnchorSide> = { left: 'top', top: 'right', right: 'bottom', bottom: 'left' }
 
-export function umlToFlow(diagram: UmlDiagram, layout: McdLayout): { nodes: UmlFlowNode[]; edges: UmlFlowEdge[] } {
+export function umlToFlow(diagram: UmlDiagram, layout: McdLayout, umlLayout: McdLayout = {}): { nodes: UmlFlowNode[]; edges: UmlFlowEdge[] } {
   const nodes: UmlFlowNode[] = []
   const centres = new Map<string, Position>()
   const classById = new Map(diagram.classes.map((umlClass) => [umlClass.id, umlClass]))
 
-  const addClass = (umlClass: UmlClass, position: Position) => {
+  const addClass = (umlClass: UmlClass, computed: Position) => {
+    const position = umlLayout[umlClass.id] ?? computed
     nodes.push({
       id: umlClass.id,
       type: 'umlClass',
@@ -127,9 +128,12 @@ export function umlToFlow(diagram: UmlDiagram, layout: McdLayout): { nodes: UmlF
     const known = layout[association.id]
     const mcdPosition = known ? spread(known) : undefined
     const meanOfEnds = association.ends.map((end) => centres.get(end.classId) ?? { x: 0, y: 0 })
-    const centre = mcdPosition
-      ? { x: mcdPosition.x + ASSOCIATION_CENTRE.x, y: mcdPosition.y + ASSOCIATION_CENTRE.y }
-      : { x: meanOfEnds.reduce((s, p) => s + p.x, 0) / meanOfEnds.length, y: meanOfEnds.reduce((s, p) => s + p.y, 0) / meanOfEnds.length + 60 }
+    const chosen = umlLayout[association.id]
+    const centre = chosen
+      ? { x: chosen.x + HUB_SIZE / 2, y: chosen.y + HUB_SIZE / 2 }
+      : mcdPosition
+        ? { x: mcdPosition.x + ASSOCIATION_CENTRE.x, y: mcdPosition.y + ASSOCIATION_CENTRE.y }
+        : { x: meanOfEnds.reduce((s, p) => s + p.x, 0) / meanOfEnds.length, y: meanOfEnds.reduce((s, p) => s + p.y, 0) / meanOfEnds.length + 60 }
     nodes.push({
       id: association.id,
       type: 'umlHub',

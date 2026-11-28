@@ -64,3 +64,28 @@ describe('statut de relecture du dictionnaire', () => {
     expect(parsed.ok && 'status' in parsed.state.mcd.properties[0]!).toBe(false)
   })
 })
+
+describe('disposition de la vue UML dans le fichier', () => {
+  const umlLayout = { 'ent-client': { x: 10, y: 20 } }
+
+  it('s’écrit et se relit, sans changer la version', () => {
+    const text = serializeModel({ ...state, umlLayout }, DEFAULT_MPD_SETTINGS)
+    expect(JSON.parse(text)).toMatchObject({ version: 2, umlLayout })
+    const parsed = parseModelFile(text)
+    expect(parsed.ok && parsed.state.umlLayout).toEqual(umlLayout)
+  })
+
+  it('reste absente quand rien n’a été déplacé, comme dans un fichier d’avant', () => {
+    const text = serializeModel({ ...state, umlLayout: {} }, DEFAULT_MPD_SETTINGS)
+    expect('umlLayout' in JSON.parse(text)).toBe(false)
+    const parsed = parseModelFile(serializeModel(state, DEFAULT_MPD_SETTINGS))
+    expect(parsed.ok && 'umlLayout' in parsed.state).toBe(false)
+  })
+
+  it('ignore une disposition mal formée sans refuser le fichier', () => {
+    const file = JSON.parse(serializeModel(state, DEFAULT_MPD_SETTINGS)) as Record<string, unknown>
+    const parsed = parseModelFile(JSON.stringify({ ...file, umlLayout: { 'ent-client': { x: 'a' } } }))
+    expect(parsed.ok).toBe(true)
+    expect(parsed.ok && 'umlLayout' in parsed.state).toBe(false)
+  })
+})

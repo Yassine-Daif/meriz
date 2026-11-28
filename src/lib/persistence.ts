@@ -46,6 +46,11 @@ export interface MerizFile {
   mcd: Mcd
   layout: McdLayout
   mpd?: MpdSettings
+  /**
+   * Positions de la vue UML, écrites seulement si on en a choisi. La
+   * version ne change pas : une version d'avant ignore le champ.
+   */
+  umlLayout?: McdLayout
 }
 
 /**
@@ -77,6 +82,7 @@ export function serializeModel(
     mcd: state.mcd,
     layout: state.layout,
     mpd: mpdSettings,
+    ...(state.umlLayout && Object.keys(state.umlLayout).length > 0 ? { umlLayout: state.umlLayout } : {}),
   }
   return JSON.stringify(file, null, 2)
 }
@@ -462,6 +468,8 @@ export function parseModelFile(text: string): ParseResult {
     state: {
       mcd: { properties, entities, associations, ...(specializations.length > 0 ? { specializations } : {}) },
       layout: raw.layout,
+      // Positions UML mal formées : ignorées, le fichier s'ouvre quand même.
+      ...(isLayout(raw.umlLayout) && Object.keys(raw.umlLayout).length > 0 ? { umlLayout: raw.umlLayout } : {}),
     },
     mpdSettings: parseMpdSettings(raw.mpd),
     name: parseName(raw.name),
