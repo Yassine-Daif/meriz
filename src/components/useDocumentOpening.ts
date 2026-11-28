@@ -10,6 +10,7 @@ import type { AssignmentField } from '../lib/assignmentsApi'
 import { createInertSaver } from '../lib/documentRepository'
 import type { DocumentRepository } from '../lib/documentRepository'
 import { loadSolution, starterState } from '../lib/exerciseBank'
+import { reportExerciseOpened } from '../lib/exerciseStats'
 import type { Exercise } from '../lib/exerciseBank'
 import { importModelFile, importModelText } from '../lib/importFile'
 import { parseModelFile } from '../lib/persistence'
@@ -214,7 +215,9 @@ export function useDocumentOpening({
       }
       const name = mode === 'start' ? t("{0} (exercice)", [exercise.title]) : t("{0} (corrigé)", [exercise.title])
       const state = mode === 'start' ? starterState(result.state) : result.state
-      return (await createAndOpen(name, state, result.mpdSettings))?.message ?? null
+      const error = await createAndOpen(name, state, result.mpdSettings)
+      if (error === null) reportExerciseOpened(exercise.id, mode)
+      return error?.message ?? null
     },
     [createAndOpen],
   )
