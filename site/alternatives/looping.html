@@ -87,7 +87,7 @@
       <tbody>
         <tr><th scope="row">Licence et prix</th><td>Gratuit, « libre d'utilisation »</td><td>Libre (AGPL 3.0) et gratuit, sans compte pour modéliser</td></tr>
         <tr><th scope="row">Où il tourne</th><td>Programme à télécharger, en versions 32 et 64 bits</td><td>Navigateur, et logiciel pour Windows, macOS et Linux</td></tr>
-        <tr><th scope="row">Ce qu’il produit</th><td>Sa page montre des MCD et des diagrammes de classes UML</td><td>MCD, MLD, MPD et script SQL, plus une vue UML en lecture</td></tr>
+        <tr><th scope="row">Ce qu’il produit</th><td>Sa page montre des MCD et des diagrammes de classes UML</td><td>MCD, MLD, MPD et script SQL, plus une vue UML déduite du MCD</td></tr>
         <tr><th scope="row">Bases visées par le SQL</th><td>Non vérifié sur sa page</td><td>MySQL et PostgreSQL</td></tr>
         <tr><th scope="row">Ce que Meriz importe</th><td>Fichiers .loo de Looping 4, positions comprises</td><td>Script SQL, fichier Looping 4 (.loo), texte Mocodo</td></tr>
       </tbody>
@@ -110,7 +110,7 @@
 
   <section style="margin-top:48px" aria-labelledby="limites"><h2 class="mz-h2" id="limites">Ce que Looping fait, et pas Meriz</h2>
     <ul class="mz-ex-pitfalls">
-      <li>Dans Looping, le diagramme de classes UML se dessine. Dans Meriz, il est déduit du MCD et se lit sans se modifier.</li>
+      <li>Dans Looping, le diagramme de classes UML se dessine. Dans Meriz, il est déduit du MCD : on y range les classes, le contenu se modifie dans le MCD.</li>
       <li>L'héritage et les CIF d'un fichier Looping ne sont pas repris à l'import : ils sont signalés et restent à refaire dans Meriz.</li>
       <li>Meriz ne sait pas enregistrer au format .loo : un fichier ouvert dans Meriz ne repart pas vers Looping.</li>
     </ul>

@@ -87,7 +87,7 @@
       <tbody>
         <tr><th scope="row">Licence and price</th><td>Free, “free to use”</td><td>Open source (AGPL 3.0) and free, no account needed to model</td></tr>
         <tr><th scope="row">Where it runs</th><td>Program to download, in 32-bit and 64-bit versions</td><td>Browser, and desktop app for Windows, macOS and Linux</td></tr>
-        <tr><th scope="row">What it produces</th><td>Its page shows conceptual models and UML class diagrams</td><td>Conceptual, logical and physical models and SQL script, plus a read-only UML view</td></tr>
+        <tr><th scope="row">What it produces</th><td>Its page shows conceptual models and UML class diagrams</td><td>Conceptual, logical and physical models and SQL script, plus a UML view derived from it</td></tr>
         <tr><th scope="row">SQL target databases</th><td>Not verified on its page</td><td>MySQL and PostgreSQL</td></tr>
         <tr><th scope="row">What Meriz imports</th><td>Looping 4 .loo files, positions included</td><td>SQL script, Looping 4 file (.loo), Mocodo text</td></tr>
       </tbody>
@@ -110,7 +110,7 @@
 
   <section style="margin-top:48px" aria-labelledby="limites"><h2 class="mz-h2" id="limites">What Looping does that Meriz does not</h2>
     <ul class="mz-ex-pitfalls">
-      <li>In Looping, you draw the UML class diagram. In Meriz, it is derived from the conceptual model and is read-only.</li>
+      <li>In Looping, you draw the UML class diagram. In Meriz, it is derived from the conceptual model: you arrange the classes, and edit the content in the conceptual model.</li>
       <li>Inheritance and CIFs in a Looping file are not carried over on import: they are reported and need redoing in Meriz.</li>
       <li>Meriz cannot save to .loo: a file opened in Meriz does not go back to Looping.</li>
     </ul>

@@ -18,14 +18,14 @@ const MERIZ = {
   fr: {
     licence: 'Libre (AGPL 3.0) et gratuit, sans compte pour modéliser',
     platforms: 'Navigateur, et logiciel pour Windows, macOS et Linux',
-    levels: 'MCD, MLD, MPD et script SQL, plus une vue UML en lecture',
+    levels: 'MCD, MLD, MPD et script SQL, plus une vue UML déduite du MCD',
     sql: 'MySQL et PostgreSQL',
     imports: 'Script SQL, fichier Looping 4 (.loo), texte Mocodo',
   },
   en: {
     licence: 'Open source (AGPL 3.0) and free, no account needed to model',
     platforms: 'Browser, and desktop app for Windows, macOS and Linux',
-    levels: 'Conceptual, logical and physical models and SQL script, plus a read-only UML view',
+    levels: 'Conceptual, logical and physical models and SQL script, plus a UML view derived from it',
     sql: 'MySQL and PostgreSQL',
     imports: 'SQL script, Looping 4 file (.loo), Mocodo text',
   },
@@ -104,7 +104,7 @@ export const TOOLS = [
         'Partage par lien sans compte. Avec un compte : documents synchronisés, co-édition, et pour un prof des classes, des devoirs et un mode examen.',
       ],
       theirs: [
-        "Dans Looping, le diagramme de classes UML se dessine. Dans Meriz, il est déduit du MCD et se lit sans se modifier.",
+        "Dans Looping, le diagramme de classes UML se dessine. Dans Meriz, il est déduit du MCD : on y range les classes, le contenu se modifie dans le MCD.",
         "L'héritage et les CIF d'un fichier Looping ne sont pas repris à l'import : ils sont signalés et restent à refaire dans Meriz.",
         "Meriz ne sait pas enregistrer au format .loo : un fichier ouvert dans Meriz ne repart pas vers Looping.",
       ],
@@ -127,7 +127,7 @@ export const TOOLS = [
         'Share links without an account. With an account: synced documents, shared editing, and for teachers classes, assignments and an exam mode.',
       ],
       theirs: [
-        'In Looping, you draw the UML class diagram. In Meriz, it is derived from the conceptual model and is read-only.',
+        'In Looping, you draw the UML class diagram. In Meriz, it is derived from the conceptual model: you arrange the classes, and edit the content in the conceptual model.',
         'Inheritance and CIFs in a Looping file are not carried over on import: they are reported and need redoing in Meriz.',
         'Meriz cannot save to .loo: a file opened in Meriz does not go back to Looping.',
       ],
@@ -303,7 +303,7 @@ export const TOOLS = [
       theirs: [
         'Un outil de dessin fait aussi les organigrammes, les maquettes et tout le reste. Meriz ne fait que des modèles de données.',
         "Lucidchart exporte vers SQL Server et Oracle ; Meriz s'arrête à MySQL et PostgreSQL.",
-        'dbdiagram.io et Lucidchart travaillent en notation pied de corbeau, courante hors de France. Meriz parle Merise, avec une vue UML en lecture.',
+        'dbdiagram.io et Lucidchart travaillent en notation pied de corbeau, courante hors de France. Meriz parle Merise, avec une vue UML déduite du MCD.',
       ],
       move: "Si vous avez déjà un schéma dans un de ces outils, exportez son script SQL et importez-le dans Meriz : chaque table redevient une entité ou une association, à relire. Un dessin draw.io sans SQL se refait à la main.",
       keep: "Gardez un outil de dessin pour documenter une base existante en notation pied de corbeau, ou pour un schéma qui mêle tables et autre chose.",
@@ -327,7 +327,7 @@ export const TOOLS = [
       theirs: [
         'A diagram tool also does org charts, mock-ups and everything else. Meriz only does data models.',
         'Lucidchart exports to SQL Server and Oracle; Meriz stops at MySQL and PostgreSQL.',
-        'dbdiagram.io and Lucidchart use crow’s foot notation, common outside France. Meriz speaks Merise, with a read-only UML view.',
+        'dbdiagram.io and Lucidchart use crow’s foot notation, common outside France. Meriz speaks Merise, with a UML view derived from the conceptual model.',
       ],
       move: 'If you already have a diagram in one of these tools, export its SQL script and import it into Meriz: each table becomes an entity or a relationship again, to review. A draw.io drawing without SQL has to be redone by hand.',
       keep: 'Keep a diagram tool to document an existing database in crow’s foot notation, or for a diagram that mixes tables with other things.',
