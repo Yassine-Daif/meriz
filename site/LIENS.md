@@ -66,12 +66,23 @@ par page.
 
 ## 4. Les pages générées
 
-Les exercices corrigés (`exercices/`, `en/exercises/`) et la page
-« script SQL en schéma » (`sql-vers-mcd.html`, `en/sql-to-diagram.html`)
-ne s'écrivent pas à la main. Elles sortent du code de l'application :
-énoncés, règles, corrigés, MLD et SQL viennent de la banque d'exercices
-et de l'import SQL. Les pièges et le script d'exemple sont dans
-`scripts/site-pages/content.mjs`.
+Ces pages ne s'écrivent pas à la main :
+
+- les exercices corrigés (`exercices/`, `en/exercises/`) ;
+- « script SQL en schéma » (`sql-vers-mcd.html`, `en/sql-to-diagram.html`) ;
+- « du MCD au SQL » et « du MCD à l'UML » (`mcd-vers-sql.html`,
+  `mcd-vers-uml.html`, `en/erd-to-sql.html`, `en/erd-to-uml.html`) ;
+- les comparaisons (`alternatives/`, `en/alternatives/`).
+
+Elles sortent du code de l'application : énoncés, corrigés, MLD, SQL et
+UML viennent des mêmes fonctions que dans Meriz. Le texte écrit à la
+main est dans `scripts/site-pages/` : `content.mjs` (pièges, script
+d'exemple), `conversions.mjs` (règles de passage) et `alternatives.mjs`
+(comparaisons). `layout.mjs` porte le gabarit commun.
+
+Les comparaisons citent d'autres outils. Chaque fait vient de leur page
+officielle, lue à la date `VERIFIED` d'`alternatives.mjs`. À relire au
+moins une fois par an : version, licence, prix changent.
 
 ```
 node scripts/build-site-pages.mjs          # réécrit les pages

@@ -1,0 +1,462 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>From ERD to SQL: the Merise mapping rules, with examples</title>
+    <meta name="description" content="How a Merise conceptual model becomes a relational model and an SQL script, rule by rule: foreign keys, junction tables, CIF, weak entities, inheritance." />
+    <link rel="canonical" href="https://meriz.fr/en/erd-to-sql.html" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/polices/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/style.css?v=bb582dccd599" />
+    <script>
+      document.documentElement.classList.add('js')
+      try {
+        if (localStorage.getItem('meriz-theme') === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark')
+        }
+      } catch (e) {}
+    </script>
+    <meta name="theme-color" content="#f7f3ec" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#171428" media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content="article" />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:site_name" content="Meriz" />
+    <meta property="og:title" content="From ERD to SQL: the Merise mapping rules, with examples" />
+    <meta property="og:description" content="How a Merise conceptual model becomes a relational model and an SQL script, rule by rule: foreign keys, junction tables, CIF, weak entities, inheritance." />
+    <meta property="og:url" content="https://meriz.fr/en/erd-to-sql.html" />
+    <meta property="og:image" content="https://meriz.fr/partage.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://meriz.fr/en/"},{"@type":"ListItem","position":2,"name":"From ERD to SQL","item":"https://meriz.fr/en/erd-to-sql.html"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"From ERD to SQL: the Merise mapping rules, with examples","description":"How a Merise conceptual model becomes a relational model and an SQL script, rule by rule: foreign keys, junction tables, CIF, weak entities, inheritance.","inLanguage":"en","dateModified":"2026-11-28","author":{"@type":"Person","name":"Yassine Daif"},"publisher":{"@type":"Organization","name":"Meriz","url":"https://meriz.fr/"},"mainEntityOfPage":"https://meriz.fr/en/erd-to-sql.html"}</script>
+    <link rel="alternate" hreflang="fr" href="https://meriz.fr/mcd-vers-sql.html" />
+    <link rel="alternate" hreflang="en" href="https://meriz.fr/en/erd-to-sql.html" />
+    <link rel="alternate" hreflang="x-default" href="https://meriz.fr/mcd-vers-sql.html" />
+  </head>
+  <body class="mz p-telecharger">
+    <a class="lien-evitement" href="#contenu">Skip to content</a>
+
+<header class="mz-nav">
+  <div class="mz-wrap mz-nav-row">
+    <a href="/en/" class="mz-logo" aria-label="Meriz home"><svg viewBox="0 0 191 64" height="28" width="83.6" aria-hidden="true"><rect width="64" height="64" rx="15" fill="var(--logo)" /><path d="M24.3 32 32 15.2 39.7 32" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" /><circle cx="24.3" cy="40.4" r="10.5" fill="#fff" /><circle cx="39.7" cy="40.4" r="10.5" fill="#fff" stroke="var(--logo)" stroke-width="3.36" /><path fill="currentColor" d="M86.19 48L80 48L80 16L84.37 16L96.07 34.75L107.77 16L112.14 16L112.14 48L105.99 48L105.99 28.88L98.16 41.45L93.97 41.45L86.19 28.93L86.19 48M128.57 48.46Q125.11 48.46 122.42 46.98Q119.74 45.50 118.17 42.90Q116.60 40.31 116.60 36.98Q116.60 33.71 118.12 31.14Q119.65 28.56 122.29 27.04Q124.93 25.51 128.16 25.51Q131.35 25.51 133.78 26.95Q136.22 28.38 137.60 30.86Q138.99 33.34 138.99 36.48Q138.99 37.08 138.92 37.69Q138.86 38.30 138.67 39.08L122.61 39.12Q122.79 39.81 123.11 40.35Q123.83 41.85 125.25 42.65Q126.66 43.45 128.52 43.45Q130.21 43.45 131.57 42.88Q132.94 42.31 133.94 41.17L137.45 44.68Q135.85 46.54 133.55 47.50Q131.25 48.46 128.57 48.46M122.61 34.66L133.26 34.62Q133.08 33.84 132.80 33.21Q132.17 31.89 131 31.18Q129.84 30.48 128.16 30.48Q126.38 30.48 125.06 31.27Q123.74 32.07 123.06 33.48Q122.79 34.03 122.61 34.66M148.64 48L142.68 48L142.68 26.01L148.64 26.01L148.64 27.97Q148.64 27.93 148.69 27.88Q150.65 25.56 154.33 25.56Q155.93 25.56 157.20 26.08Q158.48 26.61 159.52 27.79L155.79 32.07Q155.29 31.52 154.58 31.25Q153.88 30.98 152.97 30.98Q151.06 30.98 149.85 32.18Q148.64 33.39 148.64 35.85L148.64 48M167.62 48L161.62 48L161.62 26.01L167.62 26.01L167.62 48M164.62 22.46Q163.16 22.46 162.21 21.49Q161.25 20.51 161.25 19.05Q161.25 17.64 162.21 16.64Q163.16 15.64 164.62 15.64Q166.12 15.64 167.06 16.64Q167.99 17.64 167.99 19.05Q167.99 20.51 167.06 21.49Q166.12 22.46 164.62 22.46M189.93 48L171.36 48L171.36 44.59L181.64 31.20L172.18 31.20L172.18 26.01L190.20 26.01L190.20 29.43L179.91 42.81L189.93 42.81" /></svg></a>
+    <span class="mz-ver mz-hide-sm" data-version-courte>v1.0.1</span>
+    <nav class="mz-navlinks" aria-label="Main navigation" style="display: flex; gap: 2px; margin-left: 12px">
+      <a class="mz-nl" href="/en/">Home</a>
+      <a class="mz-nl" href="/en/features.html">Features</a>
+      <a class="mz-nl" href="/en/merise.html">The Merise method</a>
+      <a class="mz-nl" href="/en/download.html">Download</a>
+    </nav>
+    <div style="flex: 1"></div>
+    <div class="mz-language" role="group" aria-label="Language"><a href="/mcd-vers-sql.html" lang="fr" hreflang="fr" data-language="fr" aria-label="Français">FR</a><a href="/en/erd-to-sql.html" lang="en" hreflang="en" data-language="en" aria-label="English" aria-current="true">EN</a></div>
+    <div class="mz-tg" role="group" aria-label="Website theme">
+        <button type="button" data-theme-choix="light" aria-pressed="true" class="is-on"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>Light</button>
+        <button type="button" data-theme-choix="dark" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg>Dark</button>
+      </div>
+    <a class="mz-iconbtn mz-hide-sm" href="https://github.com/Yassine-Daif/meriz" rel="noopener" aria-label="Source code on GitHub"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"></path></svg></a>
+    <a class="mz-btn mz-btn-p mz-btn-sm mz-hide-sm" href="https://app.meriz.fr/?lang=en">Try it online</a>
+    <button type="button" class="mz-burger" data-menu-bouton aria-expanded="false" aria-controls="menu-mobile" aria-label="Open menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"></path></svg></button>
+  </div>
+  <div class="mz-menu" id="menu-mobile" data-menu hidden>
+    <div class="mz-wrap">
+        <a class="mz-nl" href="/en/">Home</a>
+        <a class="mz-nl" href="/en/features.html">Features</a>
+        <a class="mz-nl" href="/en/merise.html">The Merise method</a>
+        <a class="mz-nl" href="/en/download.html">Download</a>
+      <div class="mz-menu-bas">
+        <div class="mz-tg" role="group" aria-label="Website theme">
+        <button type="button" data-theme-choix="light" aria-pressed="true" class="is-on"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>Light</button>
+        <button type="button" data-theme-choix="dark" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg>Dark</button>
+      </div>
+        <a class="mz-btn mz-btn-p mz-btn-sm" href="https://app.meriz.fr/?lang=en">Try it online</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="contenu" class="mz-wrap mz-ex">
+  <nav class="mz-ex-crumbs mz-small" aria-label="Breadcrumb"><a href="/en/">Home</a> <span aria-hidden="true">›</span> <span aria-current="page">From ERD to SQL</span></nav>
+
+  <div class="mz-eb" style="margin-top:24px"><span class="mz-eb-d"></span><span class="mz-eb-l"></span><span class="mz-eb-t">Relational mapping</span></div>
+  <h1 class="mz-h1" style="margin-top:18px">From conceptual model to SQL script</h1>
+  <p class="mz-lead" style="margin-top:20px">The conceptual model describes data and the links between them, without thinking about tables. Mapping it to the relational model applies a few fixed rules, always the same, then the physical model gives each column an SQL type. Here are those rules, each on a solved exercise, with the output Meriz produces.</p>
+
+  <section style="margin-top:44px" aria-labelledby="regles"><h2 class="mz-h2" id="regles">The rules, one by one</h2>
+
+    <article class="mz-ex-rule" aria-labelledby="regle-entite">
+      <h3 class="mz-h3" id="regle-entite"><span class="mz-ex-rule-n">1</span> An entity becomes a table</h3>
+      <p class="mz-ex-text">Each entity gives a table with the same name. Its identifier becomes the primary key and its properties become columns. The conceptual types of the model get an SQL type here, chosen for the target database.</p>
+      <p class="mz-small">Example from the exercise <a href="/en/exercises/sports-club.html">Sports club</a>.</p>
+      <h4 class="mz-ex-h4">In the conceptual model</h4>
+      <div class="mz-ex-ents">
+      <div class="mz-tbl"><div class="mz-tbl-h">Sport</div><div class="mz-tbl-r"><span class="mz-id">codeSport</span><span>text (10)</span></div><div class="mz-tbl-r"><span>libelleSport</span><span>text (50)</span></div></div>
+      </div>
+      <h4 class="mz-ex-h4">In the relational model</h4>
+      <p class="mz-pre mz-ex-mld"><span class="mz-kw">Sport</span> (<span class="mz-id">codeSport</span>, libelleSport)</p>
+      <h4 class="mz-ex-h4">In SQL (MySQL)</h4>
+      <pre class="mz-pre mz-ex-sql" tabindex="0">CREATE TABLE `Sport` (
+  `codeSport` VARCHAR(10) NOT NULL,
+  `libelleSport` VARCHAR(50) NOT NULL,
+  PRIMARY KEY (`codeSport`)
+);</pre>
+    </article>
+
+    <article class="mz-ex-rule" aria-labelledby="regle-patte-1-1">
+      <h3 class="mz-h3" id="regle-patte-1-1"><span class="mz-ex-rule-n">2</span> A (1,1) or (0,1) leg: a foreign key</h3>
+      <p class="mz-ex-text">When a leg has a maximum of 1, the relationship does not get a table. The identifier of the other entity goes into the table on that side as a foreign key: a book has a single publisher, so Livre receives numeroEditeur. The column is NOT NULL when the minimum is 1, optional with (0,1).</p>
+      <p class="mz-small">Example from the exercise <a href="/en/exercises/library.html">Library</a>.</p>
+      <h4 class="mz-ex-h4">In the conceptual model</h4>
+      <div class="mz-ex-ents">
+      <div class="mz-tbl"><div class="mz-tbl-h">Livre</div><div class="mz-tbl-r"><span class="mz-id">isbn</span><span>text (13)</span></div><div class="mz-tbl-r"><span>titreLivre</span><span>text (150)</span></div><div class="mz-tbl-r"><span>anneeParution</span><span>integer</span></div></div>
+      <div class="mz-tbl"><div class="mz-tbl-h">Editeur</div><div class="mz-tbl-r"><span class="mz-id">numeroEditeur</span><span>integer</span></div><div class="mz-tbl-r"><span>nomEditeur</span><span>text (100)</span></div><div class="mz-tbl-r"><span>villeEditeur</span><span>text (50)</span></div></div>
+      </div>
+      <div class="mz-ex-scroll" tabindex="0"><table class="mz-ex-table">
+        <thead><tr><th scope="col">Relationship</th><th scope="col">Legs and cardinalities</th><th scope="col">Attributes and constraints</th></tr></thead>
+        <tbody>
+        <tr><th scope="row" class="mz-mono">publier</th><td><ul class="mz-ex-legs"><li>Livre <span class="mz-card">1,1</span></li><li>Editeur <span class="mz-card">0,n</span></li></ul></td><td class="mz-mono"><span class="mz-muted">none</span></td></tr>
+        </tbody>
+      </table></div>
+      <h4 class="mz-ex-h4">In the relational model</h4>
+      <p class="mz-pre mz-ex-mld"><span class="mz-kw">Livre</span> (<span class="mz-id">isbn</span>, titreLivre, anneeParution, #numeroEditeur)<br><span class="mz-kw">Editeur</span> (<span class="mz-id">numeroEditeur</span>, nomEditeur, villeEditeur)</p>
+      <h4 class="mz-ex-h4">In SQL (MySQL)</h4>
+      <pre class="mz-pre mz-ex-sql" tabindex="0">CREATE TABLE `Editeur` (
+  `numeroEditeur` INT NOT NULL AUTO_INCREMENT,
+  `nomEditeur` VARCHAR(100) NOT NULL,
+  `villeEditeur` VARCHAR(50) NOT NULL,
+  PRIMARY KEY (`numeroEditeur`)
+);
+
+CREATE TABLE `Livre` (
+  `isbn` VARCHAR(13) NOT NULL,
+  `titreLivre` VARCHAR(150) NOT NULL,
+  `anneeParution` INT NOT NULL,
+  `numeroEditeur` INT NOT NULL,
+  PRIMARY KEY (`isbn`)
+);
+
+ALTER TABLE `Livre`
+  ADD CONSTRAINT `fk_livre_editeur` FOREIGN KEY (`numeroEditeur`) REFERENCES `Editeur` (`numeroEditeur`);</pre>
+    </article>
+
+    <article class="mz-ex-rule" aria-labelledby="regle-jonction">
+      <h3 class="mz-h3" id="regle-jonction"><span class="mz-ex-rule-n">3</span> Two maximums of n: a junction table</h3>
+      <p class="mz-ex-text">A member plays several sports and a sport has several players. The relationship becomes a table of its own. Its primary key combines the identifiers of both entities, and each one is also a foreign key.</p>
+      <p class="mz-small">Example from the exercise <a href="/en/exercises/sports-club.html">Sports club</a>.</p>
+      <h4 class="mz-ex-h4">In the conceptual model</h4>
+      <div class="mz-ex-ents">
+      <div class="mz-tbl"><div class="mz-tbl-h">Adherent</div><div class="mz-tbl-r"><span class="mz-id">numeroAdherent</span><span>integer</span></div><div class="mz-tbl-r"><span>nomAdherent</span><span>text (50)</span></div><div class="mz-tbl-r"><span>prenomAdherent</span><span>text (50)</span></div><div class="mz-tbl-r"><span>dateInscription</span><span>date</span></div></div>
+      <div class="mz-tbl"><div class="mz-tbl-h">Sport</div><div class="mz-tbl-r"><span class="mz-id">codeSport</span><span>text (10)</span></div><div class="mz-tbl-r"><span>libelleSport</span><span>text (50)</span></div></div>
+      </div>
+      <div class="mz-ex-scroll" tabindex="0"><table class="mz-ex-table">
+        <thead><tr><th scope="col">Relationship</th><th scope="col">Legs and cardinalities</th><th scope="col">Attributes and constraints</th></tr></thead>
+        <tbody>
+        <tr><th scope="row" class="mz-mono">pratiquer</th><td><ul class="mz-ex-legs"><li>Adherent <span class="mz-card">1,n</span></li><li>Sport <span class="mz-card">0,n</span></li></ul></td><td class="mz-mono"><span class="mz-muted">none</span></td></tr>
+        </tbody>
+      </table></div>
+      <h4 class="mz-ex-h4">In the relational model</h4>
+      <p class="mz-pre mz-ex-mld"><span class="mz-kw">pratiquer</span> (<span class="mz-id">#numeroAdherent</span>, <span class="mz-id">#codeSport</span>)</p>
+      <h4 class="mz-ex-h4">In SQL (MySQL)</h4>
+      <pre class="mz-pre mz-ex-sql" tabindex="0">CREATE TABLE `pratiquer` (
+  `numeroAdherent` INT NOT NULL,
+  `codeSport` VARCHAR(10) NOT NULL,
+  PRIMARY KEY (`numeroAdherent`, `codeSport`)
+);
+
+ALTER TABLE `pratiquer`
+  ADD CONSTRAINT `fk_pratiquer_adherent` FOREIGN KEY (`numeroAdherent`) REFERENCES `Adherent` (`numeroAdherent`);
+
+ALTER TABLE `pratiquer`
+  ADD CONSTRAINT `fk_pratiquer_sport` FOREIGN KEY (`codeSport`) REFERENCES `Sport` (`codeSport`);</pre>
+    </article>
+
+    <article class="mz-ex-rule" aria-labelledby="regle-attribut">
+      <h3 class="mz-h3" id="regle-attribut"><span class="mz-ex-rule-n">4</span> Relationship attributes go with it</h3>
+      <p class="mz-ex-text">The mark belongs neither to the pupil nor to the subject, but to the pair. It becomes a column of the junction table. When the relationship turns into a foreign key, its attributes go into the same table as the key.</p>
+      <p class="mz-small">Example from the exercise <a href="/en/exercises/report-card.html">Report card</a>.</p>
+      <h4 class="mz-ex-h4">In the conceptual model</h4>
+      <div class="mz-ex-ents">
+      <div class="mz-tbl"><div class="mz-tbl-h">Eleve</div><div class="mz-tbl-r"><span class="mz-id">numeroEleve</span><span>integer</span></div><div class="mz-tbl-r"><span>nomEleve</span><span>text (50)</span></div><div class="mz-tbl-r"><span>prenomEleve</span><span>text (50)</span></div></div>
+      <div class="mz-tbl"><div class="mz-tbl-h">Matiere</div><div class="mz-tbl-r"><span class="mz-id">codeMatiere</span><span>text (10)</span></div><div class="mz-tbl-r"><span>libelleMatiere</span><span>text (50)</span></div><div class="mz-tbl-r"><span>coefficient</span><span>decimal</span></div></div>
+      </div>
+      <div class="mz-ex-scroll" tabindex="0"><table class="mz-ex-table">
+        <thead><tr><th scope="col">Relationship</th><th scope="col">Legs and cardinalities</th><th scope="col">Attributes and constraints</th></tr></thead>
+        <tbody>
+        <tr><th scope="row" class="mz-mono">obtenir</th><td><ul class="mz-ex-legs"><li>Eleve <span class="mz-card">0,n</span></li><li>Matiere <span class="mz-card">0,n</span></li></ul></td><td class="mz-mono">noteSur20</td></tr>
+        </tbody>
+      </table></div>
+      <h4 class="mz-ex-h4">In the relational model</h4>
+      <p class="mz-pre mz-ex-mld"><span class="mz-kw">obtenir</span> (<span class="mz-id">#numeroEleve</span>, <span class="mz-id">#codeMatiere</span>, noteSur20)</p>
+      <h4 class="mz-ex-h4">In SQL (MySQL)</h4>
+      <pre class="mz-pre mz-ex-sql" tabindex="0">CREATE TABLE `obtenir` (
+  `numeroEleve` INT NOT NULL,
+  `codeMatiere` VARCHAR(10) NOT NULL,
+  `noteSur20` DECIMAL(10,2) NOT NULL,
+  PRIMARY KEY (`numeroEleve`, `codeMatiere`)
+);
+
+ALTER TABLE `obtenir`
+  ADD CONSTRAINT `fk_obtenir_eleve` FOREIGN KEY (`numeroEleve`) REFERENCES `Eleve` (`numeroEleve`);
+
+ALTER TABLE `obtenir`
+  ADD CONSTRAINT `fk_obtenir_matiere` FOREIGN KEY (`codeMatiere`) REFERENCES `Matiere` (`codeMatiere`);</pre>
+    </article>
+
+    <article class="mz-ex-rule" aria-labelledby="regle-reflexive">
+      <h3 class="mz-h3" id="regle-reflexive"><span class="mz-ex-rule-n">5</span> A recursive relationship: the role names the column</h3>
+      <p class="mz-ex-text">An employee has at most one manager, who is an employee. The (0,1) leg rule applies, inside the same table. The leg role prefixes the column so it differs from the identifier: chef_matricule.</p>
+      <p class="mz-small">Example from the exercise <a href="/en/exercises/company.html">Company</a>.</p>
+      <h4 class="mz-ex-h4">In the conceptual model</h4>
+      <div class="mz-ex-ents">
+      <div class="mz-tbl"><div class="mz-tbl-h">Employe</div><div class="mz-tbl-r"><span class="mz-id">matricule</span><span>text (10)</span></div><div class="mz-tbl-r"><span>nomEmploye</span><span>text (50)</span></div><div class="mz-tbl-r"><span>prenomEmploye</span><span>text (50)</span></div><div class="mz-tbl-r"><span>salaire</span><span>decimal</span></div></div>
+      </div>
+      <div class="mz-ex-scroll" tabindex="0"><table class="mz-ex-table">
+        <thead><tr><th scope="col">Relationship</th><th scope="col">Legs and cardinalities</th><th scope="col">Attributes and constraints</th></tr></thead>
+        <tbody>
+        <tr><th scope="row" class="mz-mono">encadrer</th><td><ul class="mz-ex-legs"><li>Employe <span class="mz-muted">(chef)</span> <span class="mz-card">0,n</span></li><li>Employe <span class="mz-muted">(subordonne)</span> <span class="mz-card">0,1</span></li></ul></td><td class="mz-mono"><span class="mz-muted">none</span></td></tr>
+        </tbody>
+      </table></div>
+      <h4 class="mz-ex-h4">In the relational model</h4>
+      <p class="mz-pre mz-ex-mld"><span class="mz-kw">Employe</span> (<span class="mz-id">matricule</span>, nomEmploye, prenomEmploye, salaire, #codeService, #chef_matricule)</p>
+      <h4 class="mz-ex-h4">In SQL (MySQL)</h4>
+      <pre class="mz-pre mz-ex-sql" tabindex="0">CREATE TABLE `Employe` (
+  `matricule` VARCHAR(10) NOT NULL,
+  `nomEmploye` VARCHAR(50) NOT NULL,
+  `prenomEmploye` VARCHAR(50) NOT NULL,
+  `salaire` DECIMAL(10,2) NOT NULL,
+  `codeService` VARCHAR(10) NOT NULL,
+  `chef_matricule` VARCHAR(10),
+  PRIMARY KEY (`matricule`)
+);
+
+ALTER TABLE `Employe`
+  ADD CONSTRAINT `fk_employe_service` FOREIGN KEY (`codeService`) REFERENCES `Service` (`codeService`);
+
+ALTER TABLE `Employe`
+  ADD CONSTRAINT `fk_employe_employe` FOREIGN KEY (`chef_matricule`) REFERENCES `Employe` (`matricule`);</pre>
+    </article>
+
+    <article class="mz-ex-rule" aria-labelledby="regle-ternaire">
+      <h3 class="mz-h3" id="regle-ternaire"><span class="mz-ex-rule-n">6</span> A ternary relationship and its CIF</h3>
+      <p class="mz-ex-text">A three-legged relationship becomes a junction table. The functional integrity constraint (CIF) says that class and subject are enough to find the teacher: they alone make the primary key. The teacher stays a mandatory foreign key outside the key.</p>
+      <p class="mz-small">Example from the exercise <a href="/en/exercises/timetable.html">Timetable</a>.</p>
+      <h4 class="mz-ex-h4">In the conceptual model</h4>
+      <div class="mz-ex-ents">
+      <div class="mz-tbl"><div class="mz-tbl-h">Classe</div><div class="mz-tbl-r"><span class="mz-id">codeClasse</span><span>text (10)</span></div><div class="mz-tbl-r"><span>effectif</span><span>integer</span></div></div>
+      <div class="mz-tbl"><div class="mz-tbl-h">Matiere</div><div class="mz-tbl-r"><span class="mz-id">codeMatiere</span><span>text (10)</span></div><div class="mz-tbl-r"><span>libelleMatiere</span><span>text (50)</span></div></div>
+      <div class="mz-tbl"><div class="mz-tbl-h">Enseignant</div><div class="mz-tbl-r"><span class="mz-id">numeroEnseignant</span><span>integer</span></div><div class="mz-tbl-r"><span>nomEnseignant</span><span>text (50)</span></div></div>
+      </div>
+      <div class="mz-ex-scroll" tabindex="0"><table class="mz-ex-table">
+        <thead><tr><th scope="col">Relationship</th><th scope="col">Legs and cardinalities</th><th scope="col">Attributes and constraints</th></tr></thead>
+        <tbody>
+        <tr><th scope="row" class="mz-mono">enseigner</th><td><ul class="mz-ex-legs"><li>Classe <span class="mz-card">1,n</span></li><li>Matiere <span class="mz-card">1,n</span></li><li>Enseignant <span class="mz-card">1,n</span></li></ul></td><td class="mz-mono">heuresParSemaine<br>CIF: Classe + Matiere → Enseignant</td></tr>
+        </tbody>
+      </table></div>
+      <h4 class="mz-ex-h4">In the relational model</h4>
+      <p class="mz-pre mz-ex-mld"><span class="mz-kw">enseigner</span> (<span class="mz-id">#codeClasse</span>, <span class="mz-id">#codeMatiere</span>, #numeroEnseignant, heuresParSemaine)</p>
+      <h4 class="mz-ex-h4">In SQL (MySQL)</h4>
+      <pre class="mz-pre mz-ex-sql" tabindex="0">CREATE TABLE `enseigner` (
+  `codeClasse` VARCHAR(10) NOT NULL,
+  `codeMatiere` VARCHAR(10) NOT NULL,
+  `numeroEnseignant` INT NOT NULL,
+  `heuresParSemaine` INT NOT NULL,
+  PRIMARY KEY (`codeClasse`, `codeMatiere`)
+);
+
+ALTER TABLE `enseigner`
+  ADD CONSTRAINT `fk_enseigner_classe` FOREIGN KEY (`codeClasse`) REFERENCES `Classe` (`codeClasse`);
+
+ALTER TABLE `enseigner`
+  ADD CONSTRAINT `fk_enseigner_matiere` FOREIGN KEY (`codeMatiere`) REFERENCES `Matiere` (`codeMatiere`);
+
+ALTER TABLE `enseigner`
+  ADD CONSTRAINT `fk_enseigner_enseignant` FOREIGN KEY (`numeroEnseignant`) REFERENCES `Enseignant` (`numeroEnseignant`);</pre>
+    </article>
+
+    <article class="mz-ex-rule" aria-labelledby="regle-relative">
+      <h3 class="mz-h3" id="regle-relative"><span class="mz-ex-rule-n">7</span> Relative identification: a composite key</h3>
+      <p class="mz-ex-text">Rooms are numbered within each hotel. The leg marked (R) puts the hotel identifier first in the primary key of Chambre, followed by the room number. Room 12 of hotel 3 and room 12 of hotel 5 are two separate rows.</p>
+      <p class="mz-small">Example from the exercise <a href="/en/exercises/hotel.html">Hotel</a>.</p>
+      <h4 class="mz-ex-h4">In the conceptual model</h4>
+      <div class="mz-ex-ents">
+      <div class="mz-tbl"><div class="mz-tbl-h">Hotel</div><div class="mz-tbl-r"><span class="mz-id">numeroHotel</span><span>integer</span></div><div class="mz-tbl-r"><span>nomHotel</span><span>text (100)</span></div><div class="mz-tbl-r"><span>villeHotel</span><span>text (50)</span></div><div class="mz-tbl-r"><span>nombreEtoiles</span><span>integer</span></div></div>
+      <div class="mz-tbl"><div class="mz-tbl-h">Chambre</div><div class="mz-tbl-r"><span class="mz-id">numeroChambre</span><span>integer</span></div><div class="mz-tbl-r"><span>etage</span><span>integer</span></div><div class="mz-tbl-r"><span>prixNuit</span><span>decimal</span></div></div>
+      </div>
+      <div class="mz-ex-scroll" tabindex="0"><table class="mz-ex-table">
+        <thead><tr><th scope="col">Relationship</th><th scope="col">Legs and cardinalities</th><th scope="col">Attributes and constraints</th></tr></thead>
+        <tbody>
+        <tr><th scope="row" class="mz-mono">comporter</th><td><ul class="mz-ex-legs"><li>Chambre <span class="mz-card">1,1</span> <span class="mz-card" title="relative identification">R</span></li><li>Hotel <span class="mz-card">1,n</span></li></ul></td><td class="mz-mono"><span class="mz-muted">none</span></td></tr>
+        </tbody>
+      </table></div>
+      <h4 class="mz-ex-h4">In the relational model</h4>
+      <p class="mz-pre mz-ex-mld"><span class="mz-kw">Hotel</span> (<span class="mz-id">numeroHotel</span>, nomHotel, villeHotel, nombreEtoiles)<br><span class="mz-kw">Chambre</span> (<span class="mz-id">#numeroHotel</span>, <span class="mz-id">numeroChambre</span>, etage, prixNuit)</p>
+      <h4 class="mz-ex-h4">In SQL (MySQL)</h4>
+      <pre class="mz-pre mz-ex-sql" tabindex="0">CREATE TABLE `Hotel` (
+  `numeroHotel` INT NOT NULL AUTO_INCREMENT,
+  `nomHotel` VARCHAR(100) NOT NULL,
+  `villeHotel` VARCHAR(50) NOT NULL,
+  `nombreEtoiles` INT NOT NULL,
+  PRIMARY KEY (`numeroHotel`)
+);
+
+CREATE TABLE `Chambre` (
+  `numeroHotel` INT NOT NULL,
+  `numeroChambre` INT NOT NULL,
+  `etage` INT NOT NULL,
+  `prixNuit` DECIMAL(10,2) NOT NULL,
+  PRIMARY KEY (`numeroHotel`, `numeroChambre`)
+);
+
+ALTER TABLE `Chambre`
+  ADD CONSTRAINT `fk_chambre_hotel` FOREIGN KEY (`numeroHotel`) REFERENCES `Hotel` (`numeroHotel`);</pre>
+    </article>
+  </section>
+
+  <section style="margin-top:48px" aria-labelledby="heritage"><h2 class="mz-h2" id="heritage">Inheritance: three ways to map it</h2>
+    <p class="mz-ex-text">A specialisation has no single translation. Meriz offers three strategies, chosen for the whole document. Here they are on the exercise <a href="/en/exercises/hospital.html">Hospital</a>.</p>
+    <div class="mz-ex-ents">
+      <div class="mz-tbl"><div class="mz-tbl-h">Personnel</div><div class="mz-tbl-r"><span class="mz-id">matricule</span><span>text (10)</span></div><div class="mz-tbl-r"><span>nomPersonnel</span><span>text (50)</span></div><div class="mz-tbl-r"><span>prenomPersonnel</span><span>text (50)</span></div><div class="mz-tbl-r"><span>dateEmbauche</span><span>date</span></div></div>
+      <div class="mz-tbl"><div class="mz-tbl-h">Medecin</div><div class="mz-tbl-r mz-ex-inh"><span>inherits from Personnel</span></div><div class="mz-tbl-r"><span>specialite</span><span>text (50)</span></div></div>
+      <div class="mz-tbl"><div class="mz-tbl-h">Infirmier</div><div class="mz-tbl-r mz-ex-inh"><span>inherits from Personnel</span></div><div class="mz-tbl-r"><span>gradeInfirmier</span><span>text (30)</span></div></div>
+      </div><p><span class="mz-mono">Personnel</span> specialises into <span class="mz-mono">Medecin</span> and <span class="mz-mono">Infirmier</span>, exclusive and partial.</p>
+
+      <div class="mz-ex-strategy">
+        <h4 class="mz-ex-h4">One table per child, inherited key</h4>
+        <p class="mz-ex-text">The default. Each child keeps its table, and its primary key is the parent key, which is also a foreign key.</p>
+        <p class="mz-pre mz-ex-mld"><span class="mz-kw">Personnel</span> (<span class="mz-id">matricule</span>, nomPersonnel, prenomPersonnel, dateEmbauche, #codeService)<br><span class="mz-kw">Medecin</span> (<span class="mz-id">#matricule</span>, specialite)<br><span class="mz-kw">Infirmier</span> (<span class="mz-id">#matricule</span>, gradeInfirmier)</p>
+      </div>
+      <div class="mz-ex-strategy">
+        <h4 class="mz-ex-h4">A single table with a discriminator</h4>
+        <p class="mz-ex-text">The children join the parent table. One column says which type each row is, and the child columns become optional.</p>
+        <p class="mz-pre mz-ex-mld"><span class="mz-kw">Personnel</span> (<span class="mz-id">matricule</span>, nomPersonnel, prenomPersonnel, dateEmbauche, specialite, gradeInfirmier, #codeService, type_Personnel)</p>
+      </div>
+      <div class="mz-ex-strategy">
+        <h4 class="mz-ex-h4">Parent attributes pushed into the children</h4>
+        <p class="mz-ex-text">The parent has no table. Its attributes and relationships are copied into each child.</p>
+        <p class="mz-pre mz-ex-mld"><span class="mz-kw">Medecin</span> (<span class="mz-id">matricule</span>, nomPersonnel, prenomPersonnel, dateEmbauche, specialite, #codeService)<br><span class="mz-kw">Infirmier</span> (<span class="mz-id">matricule</span>, nomPersonnel, prenomPersonnel, dateEmbauche, gradeInfirmier, #codeService)</p>
+      </div>
+  </section>
+
+  <section style="margin-top:48px" aria-labelledby="types"><h2 class="mz-h2" id="types">Types, from Merise to the database</h2>
+    <p class="mz-ex-text">The conceptual model knows only seven types. The physical model translates them for the target database, and each column can then be given another type by hand. A text takes the size of its property, 255 characters without one.</p>
+    <div class="mz-ex-scroll" tabindex="0"><table class="mz-ex-table">
+      <thead><tr><th scope="col">Conceptual type</th><th scope="col">MySQL</th><th scope="col">PostgreSQL</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">text</th><td class="mz-mono">VARCHAR(255)</td><td class="mz-mono">VARCHAR(255)</td></tr>
+        <tr><th scope="row">integer</th><td class="mz-mono">INT</td><td class="mz-mono">INTEGER</td></tr>
+        <tr><th scope="row">decimal</th><td class="mz-mono">DECIMAL(10,2)</td><td class="mz-mono">NUMERIC(10,2)</td></tr>
+        <tr><th scope="row">boolean</th><td class="mz-mono">TINYINT(1)</td><td class="mz-mono">BOOLEAN</td></tr>
+        <tr><th scope="row">date</th><td class="mz-mono">DATE</td><td class="mz-mono">DATE</td></tr>
+        <tr><th scope="row">datetime</th><td class="mz-mono">DATETIME</td><td class="mz-mono">TIMESTAMP</td></tr>
+        <tr><th scope="row">time</th><td class="mz-mono">TIME</td><td class="mz-mono">TIME</td></tr>
+      </tbody>
+    </table></div>
+  </section>
+
+  <section style="margin-top:48px" aria-labelledby="complet"><h2 class="mz-h2" id="complet">A complete script, for both databases</h2>
+    <p class="mz-ex-text">The whole Library exercise. Tables are created in dependency order, then foreign keys are added with ALTER TABLE.</p>
+    <h3 class="mz-h3" style="margin-top:20px">MySQL</h3>
+    <pre class="mz-pre mz-ex-sql" tabindex="0">CREATE TABLE `Auteur` (
+  `numeroAuteur` INT NOT NULL AUTO_INCREMENT,
+  `nomAuteur` VARCHAR(50) NOT NULL,
+  `prenomAuteur` VARCHAR(50) NOT NULL,
+  PRIMARY KEY (`numeroAuteur`)
+);
+
+CREATE TABLE `Editeur` (
+  `numeroEditeur` INT NOT NULL AUTO_INCREMENT,
+  `nomEditeur` VARCHAR(100) NOT NULL,
+  `villeEditeur` VARCHAR(50) NOT NULL,
+  PRIMARY KEY (`numeroEditeur`)
+);
+
+CREATE TABLE `Livre` (
+  `isbn` VARCHAR(13) NOT NULL,
+  `titreLivre` VARCHAR(150) NOT NULL,
+  `anneeParution` INT NOT NULL,
+  `numeroEditeur` INT NOT NULL,
+  PRIMARY KEY (`isbn`)
+);
+
+CREATE TABLE `ecrire` (
+  `numeroAuteur` INT NOT NULL,
+  `isbn` VARCHAR(13) NOT NULL,
+  PRIMARY KEY (`numeroAuteur`, `isbn`)
+);
+
+ALTER TABLE `Livre`
+  ADD CONSTRAINT `fk_livre_editeur` FOREIGN KEY (`numeroEditeur`) REFERENCES `Editeur` (`numeroEditeur`);
+
+ALTER TABLE `ecrire`
+  ADD CONSTRAINT `fk_ecrire_auteur` FOREIGN KEY (`numeroAuteur`) REFERENCES `Auteur` (`numeroAuteur`);
+
+ALTER TABLE `ecrire`
+  ADD CONSTRAINT `fk_ecrire_livre` FOREIGN KEY (`isbn`) REFERENCES `Livre` (`isbn`);</pre>
+    <h3 class="mz-h3" style="margin-top:20px">PostgreSQL</h3>
+    <pre class="mz-pre mz-ex-sql" tabindex="0">CREATE TABLE &quot;Auteur&quot; (
+  &quot;numeroAuteur&quot; SERIAL NOT NULL,
+  &quot;nomAuteur&quot; VARCHAR(50) NOT NULL,
+  &quot;prenomAuteur&quot; VARCHAR(50) NOT NULL,
+  PRIMARY KEY (&quot;numeroAuteur&quot;)
+);
+
+CREATE TABLE &quot;Editeur&quot; (
+  &quot;numeroEditeur&quot; SERIAL NOT NULL,
+  &quot;nomEditeur&quot; VARCHAR(100) NOT NULL,
+  &quot;villeEditeur&quot; VARCHAR(50) NOT NULL,
+  PRIMARY KEY (&quot;numeroEditeur&quot;)
+);
+
+CREATE TABLE &quot;Livre&quot; (
+  &quot;isbn&quot; VARCHAR(13) NOT NULL,
+  &quot;titreLivre&quot; VARCHAR(150) NOT NULL,
+  &quot;anneeParution&quot; INTEGER NOT NULL,
+  &quot;numeroEditeur&quot; INTEGER NOT NULL,
+  PRIMARY KEY (&quot;isbn&quot;)
+);
+
+CREATE TABLE &quot;ecrire&quot; (
+  &quot;numeroAuteur&quot; INTEGER NOT NULL,
+  &quot;isbn&quot; VARCHAR(13) NOT NULL,
+  PRIMARY KEY (&quot;numeroAuteur&quot;, &quot;isbn&quot;)
+);
+
+ALTER TABLE &quot;Livre&quot;
+  ADD CONSTRAINT &quot;fk_livre_editeur&quot; FOREIGN KEY (&quot;numeroEditeur&quot;) REFERENCES &quot;Editeur&quot; (&quot;numeroEditeur&quot;);
+
+ALTER TABLE &quot;ecrire&quot;
+  ADD CONSTRAINT &quot;fk_ecrire_auteur&quot; FOREIGN KEY (&quot;numeroAuteur&quot;) REFERENCES &quot;Auteur&quot; (&quot;numeroAuteur&quot;);
+
+ALTER TABLE &quot;ecrire&quot;
+  ADD CONSTRAINT &quot;fk_ecrire_livre&quot; FOREIGN KEY (&quot;isbn&quot;) REFERENCES &quot;Livre&quot; (&quot;isbn&quot;);</pre>
+    <div style="margin-top:24px"><a class="mz-btn mz-btn-p" href="https://app.meriz.fr/?lang=en#partage=v1.N4IgZg9gTgtghgFxALhDAplAlgLwLQwDGAJiADQgBumAzlhAHYoBMFDcGKIAMlgEZQ4UAJ4ACABQ0IAGwCuCegwCU5NCRSgADlAibMC9DRQBtUFlKptuvFhp8mbDui637qhML1cE6AB4-VOhxnZABGAGYAXzIzCxArTTwFBCh0PGksSlTVdk5UZNTeLOcKDy98vwCKIJDQgFYABmjYrgS8OAYGdDTNIXlFHKcuDq70AAU+hUZ3TxCQdAYDKBBmkHNWnUSGWQwddvl0WWXHPJBt3YgAQQOjmfL5xaxMFZi1uLaGCBh9n1uTuc+MGuv2OIDKcx8-hKIBqKEaq3Wlk2eG0Cy+P0OoNyc1RgOBmLuEMq0NhyHhr0R8WR50wEDw6GIWBBg1ONJ0AFFGczSrMuAsli8WkjrID6VyCf8uIDOUyJWDeRUoYFcLUGk0Ke9kZQsNJpGkGbK-mchqhtbr0DLufL7pCqjCVXCmgBdCj8plPIzIUxvPmLdKZbKS1BFQMgRApfgHT3ehL6YQASU11lcDjWNETbrAT2WyBSsnQq1jUA8iY21gKaQyxVUtgzjyzz2QYDg0hoBdeRZLScSI26KMmAwoteImezKGbrYLToRcX5GKN2K4+KN4ewfCjJi0mzjpeFWx2tPnoOHo8befbW90O+7eFFcBux-TI-rY6bLbbhe3xYTN9x6PvVoni+jYTh+04ar6CBioaWImiAlpyqukY+NGl56N+u5UiKB57AagFPqeObnp+V4YTeop4XKQEKA2OagReWHoV2ZaJGaerQfhdY0a+9GRNOLphjQUiEFgiCKKhPqoHAQl0ughDYKGi6oHJCnQkh64oSYAl6gA5hJlK6fS8lYKkR6qG6zHKX6AFyoQQiMuwGQeBoaBYEwYQUPAvhSisM5cIZKkmZWAbQhZP6Qf61YUHZUAOS2TLCC5MBuSgoSeXA3moEwkR8X5UkySish8BkzxBvERUlaC6kbl62noHpm6SSAhmaBV2aRaGYWYXOVahjFcVOYlyCgMl7lpWgGWpTlEGoC1bWYBxcpdbOfqUUa-VufFznDa57kNOlmVnL5-HRM1cDCBA8guT1IUuZlAAszD7SAQ2hE9p1zjZtw7Zlz2ve9rqreK32gJlAAc91-alAOCVIRmqXdLDhFDyDqrDdKtcVr6gygABsjQUENTSnTAmgWKAjItnJSCoDAwg0AAjtIqgQNQUDYCOnrADlkRAA">Open this example in Meriz</a></div>
+  </section>
+
+  <section style="margin-top:48px" aria-labelledby="limites"><h2 class="mz-h2" id="limites">What Meriz does not do</h2>
+    <ul class="mz-ex-pitfalls">
+      <li>Two databases only: MySQL and PostgreSQL. No Oracle, SQL Server or SQLite.</li>
+      <li>Indexes, views, triggers and CHECK constraints are not generated.</li>
+      <li>Laravel and Symfony code generation creates the inheritance tables and keys, but no relation method for the “is a” link.</li>
+    </ul>
+    <p style="margin-top:24px">The reverse path, from an existing script to a conceptual model, is described in <a href="/en/sql-to-diagram.html">see a SQL script as a diagram</a>. To practise, each <a href="/en/exercises/">solved exercise</a> gives its relational model and SQL.</p>
+  </section>
+  <p class="mz-small" style="margin-top:40px">Updated on 28 November 2026, by Yassine Daif.</p>
+</main>
+
+<footer style="padding: 56px 0 40px; background: var(--surface); border-top: 1px solid var(--line)">
+  <div class="mz-wrap" style="display: flex; flex-direction: column; gap: 36px">
+    <div style="display: flex; flex-wrap: wrap; gap: 32px 56px">
+      <div style="flex: 2 1 280px; display: flex; flex-direction: column; gap: 12px">
+        <a href="/en/" class="mz-logo" aria-label="Meriz home" style="font-size: 19px"><svg viewBox="0 0 191 64" height="26" width="77.6" aria-hidden="true"><rect width="64" height="64" rx="15" fill="var(--logo)" /><path d="M24.3 32 32 15.2 39.7 32" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" /><circle cx="24.3" cy="40.4" r="10.5" fill="#fff" /><circle cx="39.7" cy="40.4" r="10.5" fill="#fff" stroke="var(--logo)" stroke-width="3.36" /><path fill="currentColor" d="M86.19 48L80 48L80 16L84.37 16L96.07 34.75L107.77 16L112.14 16L112.14 48L105.99 48L105.99 28.88L98.16 41.45L93.97 41.45L86.19 28.93L86.19 48M128.57 48.46Q125.11 48.46 122.42 46.98Q119.74 45.50 118.17 42.90Q116.60 40.31 116.60 36.98Q116.60 33.71 118.12 31.14Q119.65 28.56 122.29 27.04Q124.93 25.51 128.16 25.51Q131.35 25.51 133.78 26.95Q136.22 28.38 137.60 30.86Q138.99 33.34 138.99 36.48Q138.99 37.08 138.92 37.69Q138.86 38.30 138.67 39.08L122.61 39.12Q122.79 39.81 123.11 40.35Q123.83 41.85 125.25 42.65Q126.66 43.45 128.52 43.45Q130.21 43.45 131.57 42.88Q132.94 42.31 133.94 41.17L137.45 44.68Q135.85 46.54 133.55 47.50Q131.25 48.46 128.57 48.46M122.61 34.66L133.26 34.62Q133.08 33.84 132.80 33.21Q132.17 31.89 131 31.18Q129.84 30.48 128.16 30.48Q126.38 30.48 125.06 31.27Q123.74 32.07 123.06 33.48Q122.79 34.03 122.61 34.66M148.64 48L142.68 48L142.68 26.01L148.64 26.01L148.64 27.97Q148.64 27.93 148.69 27.88Q150.65 25.56 154.33 25.56Q155.93 25.56 157.20 26.08Q158.48 26.61 159.52 27.79L155.79 32.07Q155.29 31.52 154.58 31.25Q153.88 30.98 152.97 30.98Q151.06 30.98 149.85 32.18Q148.64 33.39 148.64 35.85L148.64 48M167.62 48L161.62 48L161.62 26.01L167.62 26.01L167.62 48M164.62 22.46Q163.16 22.46 162.21 21.49Q161.25 20.51 161.25 19.05Q161.25 17.64 162.21 16.64Q163.16 15.64 164.62 15.64Q166.12 15.64 167.06 16.64Q167.99 17.64 167.99 19.05Q167.99 20.51 167.06 21.49Q166.12 22.46 164.62 22.46M189.93 48L171.36 48L171.36 44.59L181.64 31.20L172.18 31.20L172.18 26.01L190.20 26.01L190.20 29.43L179.91 42.81L189.93 42.81" /></svg></a>
+        <p class="mz-small" style="max-width: 320px">Meriz is free software under the AGPL 3.0 licence. Developed by Yassine Daif.</p>
+      </div>
+      <nav class="mz-fl" aria-label="Product" style="flex: 1 1 140px"><p class="mz-fh">Product</p><a href="https://app.meriz.fr/?lang=en">Try it online</a><a href="/en/features.html">Features</a><a href="/en/download.html">Download</a><a href="/en/whats-new-2-0.html">What's new in 2.0</a><a href="/en/alternatives/">Compare tools</a></nav>
+      <nav class="mz-fl" aria-label="Learn" style="flex: 1 1 140px"><p class="mz-fh">Learn</p><a href="/en/merise.html">The Merise method</a><a href="/en/exercises/">Solved exercises</a><a href="/en/erd-to-sql.html">From ERD to SQL</a><a href="/en/sql-to-diagram.html">SQL script to diagram</a></nav>
+      <nav class="mz-fl" aria-label="Project" style="flex: 1 1 140px"><p class="mz-fh">Project</p><a href="/en/contact.html">Contact</a><a href="/en/legal.html">Legal notice</a><a href="https://github.com/Yassine-Daif/meriz" rel="noopener">Source code</a><a href="https://github.com/Yassine-Daif/meriz/releases" rel="noopener">Releases</a></nav>
+    </div>
+    <p class="mz-small" style="padding-top: 20px; border-top: 1px solid var(--line); font-size: 13px" data-version hidden>Latest release: v1.0.1, published on 18 October 2026.</p>
+  </div>
+</footer>
+
+    <script src="/site.js?v=947c10b98913" defer></script>
+  </body>
+</html>
