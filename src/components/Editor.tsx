@@ -9,7 +9,9 @@ import { useLanguage } from "../lib/useLanguage"
 import type { McdEditorState } from '../model/mcdReducer'
 import { useViewEntrance } from './useViewEntrance'
 import { isSafeReload, registerUpdateGuard } from '../lib/updateSafety'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { PageLoading } from './ui/PageLoading'
+import { preload } from '../lib/whenIdle'
 import { ReactFlowProvider } from '@xyflow/react'
 import type { OpenedDocument } from '../model/document'
 import { validate, validationErrors } from '../model/validate'
@@ -26,7 +28,6 @@ import { useModelDoc } from './useModelDoc'
 import { useCollaboration } from './useCollaboration'
 import { useSharedSeed } from './useSharedSeed'
 import type { CollaborationInfo } from './useCollaboration'
-import { CodeView } from './CodeView'
 import { InheritanceStrategyControl } from './InheritanceStrategyControl'
 import { inheritanceNotices } from '../model/inheritance'
 import { SharedCopyNotice } from './SharedCopyNotice'
@@ -37,13 +38,20 @@ import { NavRail } from './NavRail'
 import { McdView } from './McdView'
 import { DictionaryView } from './DictionaryView'
 import { MldView } from './MldView'
-import { UmlView } from './UmlView'
 import { MpdView } from './MpdView'
-import { SqlView } from './SqlView'
-import { LearnView } from './LearnView'
-import { AboutView } from './AboutView'
 import { ConfirmDialog } from './ConfirmDialog'
 import { SkipLink } from './ui/SkipLink'
+
+/*
+ * Les vues absentes à l'ouverture arrivent à la demande, en un morceau
+ * préchargé dès que l'éditeur est là (voir whenIdle).
+ */
+const loadEditorViews = () => import('./editorViews')
+const UmlView = lazy(() => loadEditorViews().then((m) => ({ default: m.UmlView })))
+const SqlView = lazy(() => loadEditorViews().then((m) => ({ default: m.SqlView })))
+const CodeView = lazy(() => loadEditorViews().then((m) => ({ default: m.CodeView })))
+const LearnView = lazy(() => loadEditorViews().then((m) => ({ default: m.LearnView })))
+const AboutView = lazy(() => loadEditorViews().then((m) => ({ default: m.AboutView })))
 
 interface EditorProps {
   interfaceSettings?: AssignmentInterface | null
@@ -128,6 +136,7 @@ export function Editor({
   onKeepCopy,
 }: EditorProps) {
   const locale = useLanguage()
+  useEffect(() => preload(loadEditorViews), [])
   /*
    * Qui ensemence le document Yjs. L'invité d'une co-édition et le
    * membre d'un groupe naissent vides et se remplissent par la
@@ -455,7 +464,7 @@ export function Editor({
               readOnly={locked}
             />
 
-            {activeView === 'uml' && <UmlView mcd={state.mcd} layout={state.layout} umlLayout={state.umlLayout} dispatch={dispatch} readOnly={locked} />}
+            {activeView === 'uml' && <Suspense fallback={<PageLoading />}><UmlView mcd={state.mcd} layout={state.layout} umlLayout={state.umlLayout} dispatch={dispatch} readOnly={locked} /></Suspense>}
 
             {activeView === 'mld' && (
               <MldView
@@ -481,22 +490,22 @@ export function Editor({
             />
 
             {activeView === 'sql' && (
-              <SqlView tables={mpdTables} dialect={mpdSettings.dialect} hasErrors={hasErrors} canCopy={tools.copy} canExport={tools.exportModel} />
+              <Suspense fallback={<PageLoading />}><SqlView tables={mpdTables} dialect={mpdSettings.dialect} hasErrors={hasErrors} canCopy={tools.copy} canExport={tools.exportModel} /></Suspense>
             )}
 
             {activeView === 'code' && (
-              <CodeView
+              <Suspense fallback={<PageLoading />}><CodeView
                 mcd={state.mcd}
                 tables={mldTables}
                 settings={mpdSettings}
                 hasErrors={hasErrors}
                 canCopy={tools.copy}
                 canExport={tools.exportModel}
-              />
+              /></Suspense>
             )}
 
-            {activeView === 'apprendre' && <LearnView onSelectView={setActiveView} />}
-            {activeView === 'apropos' && <AboutView />}
+            {activeView === 'apprendre' && <Suspense fallback={<PageLoading />}><LearnView onSelectView={setActiveView} /></Suspense>}
+            {activeView === 'apropos' && <Suspense fallback={<PageLoading />}><AboutView /></Suspense>}
           </main>
         </div>
       </ReactFlowProvider>

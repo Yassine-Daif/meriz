@@ -301,6 +301,8 @@ try {
     sqlToMcd: await load('/src/model/sqlToMcd.ts'),
     validate: await load('/src/model/validate.ts'),
   }
+  // Le catalogue anglais de l'appli se charge à la demande.
+  await app.runtime.loadEnglish()
   exercisesByLang = await exerciseData(app)
   for (const lang of ['fr', 'en']) {
     const list = exercisesByLang[lang]

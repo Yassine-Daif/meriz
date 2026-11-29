@@ -1,5 +1,6 @@
 /** Phrases contextualisées et accords. */
 export const englishExtras: Readonly<Record<string, string>> = {
+  "L’anglais n’a pas pu être chargé. Vérifiez la connexion, puis réessayez.": "English could not be loaded. Check your connection, then try again.",
   "Référent d’établissement": "Institutional representative",
   "Non précisé": "Not specified",
   "Cette catégorie adapte votre parcours. Elle ne donne aucun droit supplémentaire et ne change pas votre niveau d’interface.": "This category adapts your experience. It does not grant additional permissions or change your interface level.",

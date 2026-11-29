@@ -11,25 +11,38 @@ import { DocumentsHome } from './components/DocumentsHome'
  * et Yjs, quarante-trois pour cent du paquet : l'accueil, les classes,
  * le travail et le profil n'ont pas à les télécharger.
  */
-const Editor = lazy(() => import('./components/Editor').then((m) => ({ default: m.Editor })))
+const loadEditor = () => import('./components/Editor')
+const Editor = lazy(() => loadEditor().then((m) => ({ default: m.Editor })))
+/*
+ * Les pages de compte arrivent aussi à la demande, en deux morceaux :
+ * connexion et liens reçus par email, puis l'espace connecté. Sans
+ * compte, on ne télécharge ni l'un ni l'autre.
+ */
+const loadAuthPages = () => import('./components/authPages')
+const loadConnectedPages = () => import('./components/connectedPages')
+const AuthPage = lazy(() => loadAuthPages().then((m) => ({ default: m.AuthPage })))
+const EmailVerifiedPage = lazy(() => loadAuthPages().then((m) => ({ default: m.EmailVerifiedPage })))
+const NewPasswordPage = lazy(() => loadAuthPages().then((m) => ({ default: m.NewPasswordPage })))
+const ProfilePage = lazy(() => loadConnectedPages().then((m) => ({ default: m.ProfilePage })))
+const ClassesPage = lazy(() => loadConnectedPages().then((m) => ({ default: m.ClassesPage })))
+const CorrectionsPage = lazy(() => loadConnectedPages().then((m) => ({ default: m.CorrectionsPage })))
+const GroupsPage = lazy(() => loadConnectedPages().then((m) => ({ default: m.GroupsPage })))
+const StudentHome = lazy(() => loadConnectedPages().then((m) => ({ default: m.StudentHome })))
+const TeacherHome = lazy(() => loadConnectedPages().then((m) => ({ default: m.TeacherHome })))
+const WorkPage = lazy(() => loadConnectedPages().then((m) => ({ default: m.WorkPage })))
 import { readVerification, urlWithoutVerification } from './lib/verificationLanding'
 import type { VerificationResult } from './lib/verificationLanding'
 import { readPasswordReset, urlWithoutPasswordReset } from './lib/passwordResetLanding'
 import { readShareLink, urlWithoutShare } from './lib/shareLink'
 import type { ParseResult } from './lib/persistence'
 import type { PasswordResetLink } from './lib/passwordResetLanding'
-import { AuthPage } from './components/AuthPage'
-import { EmailVerifiedPage } from './components/EmailVerifiedPage'
-import { NewPasswordPage } from './components/NewPasswordPage'
 import type { AuthMode } from './components/AuthPage'
 import { ImportLocalDialog } from './components/ImportLocalDialog'
 import { AccountLoading } from './components/AccountLoading'
 import { EditorLoading } from './components/EditorLoading'
-import { ProfilePage } from './components/ProfilePage'
-import { ClassesPage } from './components/ClassesPage'
+import { PageLoading } from './components/ui/PageLoading'
+import { preload } from './lib/whenIdle'
 import type { ClassroomOpening } from './components/ClassesPage'
-import { CorrectionsPage } from './components/CorrectionsPage'
-import { GroupsPage } from './components/groups/GroupsPage'
 import { ConnectedShell } from './components/ConnectedShell'
 import {
   collaborationFor,
@@ -39,9 +52,6 @@ import {
 } from './components/editorTarget'
 import type { EditorOrigin, EditorTarget, Opening } from './components/editorTarget'
 import type { ConnectedPage } from './components/ConnectedShell'
-import { StudentHome } from './components/StudentHome'
-import { TeacherHome } from './components/TeacherHome'
-import { WorkPage } from './components/WorkPage'
 import { useSession } from './components/sessionContext'
 import { useDocumentOpening } from './components/useDocumentOpening'
 import { useLocalImportOffer } from './components/useLocalImportOffer'
@@ -243,6 +253,18 @@ export function App() {
     repository,
   })
 
+  /*
+   * Préchargement, quand le navigateur est libre : l'éditeur pour tous,
+   * l'espace connecté pour un compte. Ils restent ainsi disponibles après
+   * une coupure réseau, comme quand tout était dans un seul fichier. La
+   * connexion n'est pas préchargée : elle demande le réseau de toute façon.
+   */
+  const signedIn = session.status === 'signed-in'
+  useEffect(() => {
+    preload(loadEditor)
+    if (signedIn) preload(loadConnectedPages)
+  }, [signedIn])
+
   /* ------------------------------ Rendu ------------------------------ */
 
   const showAuth = useCallback((mode: AuthMode) => {
@@ -260,6 +282,7 @@ export function App() {
       setVerification(null)
     }
     return (
+      <Suspense fallback={<PageLoading fullPage />}>
       <EmailVerifiedPage
         result={verification}
         onContinue={leave}
@@ -268,6 +291,7 @@ export function App() {
           showAuth('sign-in')
         }}
       />
+      </Suspense>
     )
   }
 
@@ -281,6 +305,7 @@ export function App() {
       setResetLink(null)
     }
     return (
+      <Suspense fallback={<PageLoading fullPage />}>
       <NewPasswordPage
         link={resetLink}
         onContinue={leave}
@@ -294,11 +319,13 @@ export function App() {
           showAuth('forgot')
         }}
       />
+      </Suspense>
     )
   }
 
   if (!current && authMode) {
     return (
+      <Suspense fallback={<PageLoading fullPage />}>
       <AuthPage
         mode={authMode}
         initialEmail={knownEmail}
@@ -310,6 +337,7 @@ export function App() {
           setAuthMode(null)
         }}
       />
+      </Suspense>
     )
   }
 
@@ -373,6 +401,7 @@ export function App() {
           notice={notice}
           onClearNotice={clearNotice}
         >
+          <Suspense fallback={<PageLoading />}>
           {page === 'home' &&
             (session.user.role === 'teacher' ? (
               <TeacherHome
@@ -442,6 +471,7 @@ export function App() {
               }
             />
           )}
+          </Suspense>
         </ConnectedShell>
         {importDialog}
       </>

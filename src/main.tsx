@@ -6,6 +6,7 @@ import { isTauri } from '@tauri-apps/api/core'
 import { StartupUpdate } from './components/StartupUpdate'
 import { updateBeforeStartup } from './lib/desktopUpdate'
 import { createRoot } from 'react-dom/client'
+import { prepareLanguage } from './i18n/runtime'
 /*
  * La feuille de React Flow reste au premier chargement, et c'est voulu.
  * Servie avec le chunk de l'éditeur, elle arrivait après index.css et
@@ -29,9 +30,15 @@ function renderApplication() {
   )
 }
 
+// En anglais, le catalogue arrive avant le premier rendu (voir prepareLanguage).
+const languageReady = prepareLanguage()
+
 if (isTauri()) {
   // Avant React StrictMode : un seul contrôle et une seule installation.
   void (async () => {
+    // Le catalogue est local dans le logiciel : l'écran de mise à jour
+    // s'affiche ainsi déjà dans la bonne langue.
+    await languageReady
     try {
       const [{ check }, { relaunch }] = await Promise.all([
         import('@tauri-apps/plugin-updater'), import('@tauri-apps/plugin-process'),
@@ -47,5 +54,5 @@ if (isTauri()) {
     }
   })()
 } else {
-  renderApplication()
+  void languageReady.then(renderApplication)
 }
