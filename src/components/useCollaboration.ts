@@ -15,6 +15,7 @@ import type { ChannelState } from '../lib/echoClient'
 import { openPresenceChannel } from '../lib/presenceChannel'
 import type { OpenPresence, PresenceHandle } from '../lib/presenceChannel'
 import { browserHidden, browserVisibility } from '../lib/poller'
+import { presenceInterval } from '../model/presenceRate'
 
 /**
  * Co-édition d'un document : la connexion, la présence et les curseurs.
@@ -30,8 +31,19 @@ import { browserHidden, browserVisibility } from '../lib/poller'
  * en solo ne se connecte à aucun canal.
  */
 
-/** Cadence d'envoi du curseur : assez fluide, sans inonder le canal. */
-const CURSOR_INTERVAL_MS = 66
+/**
+ * Une image d'écran. Les messages de présence arrivent en rafale à
+ * plusieurs : on ne redessine qu'une fois par image, pas une fois par
+ * message. Sans animation possible (essais), un délai court suffit.
+ */
+function nextFrame(run: () => void): () => void {
+  if (typeof requestAnimationFrame === 'function') {
+    const id = requestAnimationFrame(run)
+    return () => cancelAnimationFrame(id)
+  }
+  const id = setTimeout(run, 16)
+  return () => clearTimeout(id)
+}
 
 /**
  * Ma place sur ce document partagé.
@@ -109,8 +121,8 @@ export function useCollaboration({
   const [participants, setParticipants] = useState<CollabUser[]>([])
   const [others, setOthers] = useState<RemotePresence[]>([])
 
-  // La position du pointeur part au plus quinze fois par seconde : le
-  // reste du temps elle attend son tour.
+  // La position du pointeur part à cadence tenue (`presenceInterval`) :
+  // le reste du temps elle attend son tour.
   const cursorRef = useRef<CollabCursor | null>(null)
   const selectionRef = useRef<string[]>(selection)
   const viewRef = useRef(view)
@@ -119,6 +131,8 @@ export function useCollaboration({
   const inkRef = useRef<CollabInk | null>(null)
   const selectionBoxRef = useRef<CollabSelectionBox | null>(null)
   const publishRef = useRef<CollabProvider['publish'] | null>(null)
+  /** Présents, moi compris : la cadence d'envoi en dépend. */
+  const presentRef = useRef(1)
 
   const sourceOwnerId = info?.ownerId ?? null
   const sourceIdentity = useRef<{ documentId: string | null; clientId: number | null; known: Set<number> }>({ documentId: null, clientId: null, known: new Set() })
@@ -171,7 +185,21 @@ export function useCollaboration({
       setOthers(next)
       setSynced(provider.isSynced())
     }
-    const stopPresence = provider.onPresence(refreshOthers)
+    /*
+     * À trente, des centaines de messages de présence arrivent chaque
+     * seconde. On relit les autres une fois par image, pas une fois par
+     * message : l'éditeur se redessine au plus soixante fois par
+     * seconde. Un changement de source attend donc au plus une image.
+     */
+    let cancelFrame: (() => void) | null = null
+    const onPresence = () => {
+      if (cancelFrame !== null) return
+      cancelFrame = nextFrame(() => {
+        cancelFrame = null
+        if (!stopped) refreshOthers()
+      })
+    }
+    const stopPresence = provider.onPresence(onPresence)
 
     const open = () => {
       if (stopped || channel !== null || isHidden()) {
@@ -269,7 +297,10 @@ export function useCollaboration({
     open()
 
     // La position du pointeur et la sélection partent à cadence tenue.
-    const ticker = window.setInterval(() => {
+    // Le fournisseur ne fait rien partir si rien n'a changé.
+    let ticker = 0
+    const tick = () => {
+      ticker = window.setTimeout(tick, presenceInterval(presentRef.current))
       if (isHidden()) return
       provider.publish({
         cursor: cursorRef.current,
@@ -279,11 +310,13 @@ export function useCollaboration({
         ink: inkRef.current,
               selectionBox: selectionBoxRef.current,
       })
-    }, CURSOR_INTERVAL_MS)
+    }
+    tick()
 
     return () => {
       stopped = true
-      window.clearInterval(ticker)
+      window.clearTimeout(ticker)
+      cancelFrame?.()
       unsubscribe()
       stopPresence()
       close()
@@ -292,6 +325,10 @@ export function useCollaboration({
       setState('off')
     }
   }, [sync, documentId, meKey, observer, sourceOwnerId, onSourceChanged, openPresence, isHidden, subscribeVisibility])
+
+  useEffect(() => {
+    presentRef.current = participants.length + 1
+  }, [participants.length])
 
   // La sélection suit le rendu, sans redémarrer la connexion.
   useEffect(() => {

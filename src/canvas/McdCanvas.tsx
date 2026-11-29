@@ -40,8 +40,7 @@ import { CommentPins } from './CommentPins'
 import type { CommentPin } from './CommentPins'
 import { RemoteSelectionContext } from './remoteSelectionContext'
 import { RemoteSelections } from './RemoteSelections'
-import { RemoteCursors } from './RemoteCursors'
-import { RemoteDraftLinks } from './RemoteDraftLinks'
+import { RemotePresenceLayer } from './RemotePresenceLayer'
 import { RemoteInk } from './RemoteInk'
 import type { RemotePresence, CollabSelectionBox } from '../model/collabProvider'
 import { useTheme } from '../lib/useTheme'
@@ -597,8 +596,7 @@ export function McdCanvas({
         <Background gap={16} />
         <RemoteSelections others={canvasOthers} nodes={nodes} />
         <RemoteInk others={canvasOthers} localInk={ink?.preview} saved={savedInk} hidden={hideInk} />
-        {others && others.length > 0 && <RemoteDraftLinks others={canvasOthers} />}
-        {others && others.length > 0 && <RemoteCursors others={canvasOthers} teacherTag={teacherTag} />}
+        {others && others.length > 0 && <RemotePresenceLayer others={canvasOthers} teacherTag={teacherTag} />}
         {pins && pins.length > 0 && onOpenPin && (
           <CommentPins
             pins={pins}

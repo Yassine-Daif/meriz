@@ -8,6 +8,7 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
+    "bench:collab": "node scripts/collab-load.mjs",
     "preview": "vite preview",
     "test": "vitest run",
     "tauri": "tauri",

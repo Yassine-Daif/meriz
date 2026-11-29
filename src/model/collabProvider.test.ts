@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createCollabProvider, visibleCollaborators, readCollabView, readSelectionBox } from './collabProvider'
 import type { CollabEvent, CollabProvider, CollabUser } from './collabProvider'
 import { createModelDoc } from './modelDoc'
@@ -6,6 +6,7 @@ import type { ModelDoc } from './modelDoc'
 import { clientCommande } from './testFixtures'
 import { exampleLayout } from './example'
 import type { McdEditorState } from './mcdReducer'
+import { toBase64 } from '../lib/bytes'
 
 /**
  * Deux pairs sur un bus en mémoire : c'est le filet de la co-édition.
@@ -48,10 +49,13 @@ function bus() {
   const pairs: Pair[] = []
   let muet = false
   let messages = 0
+  let answerDelay = 0
+  const sent: { event: CollabEvent; payload: unknown }[] = []
 
   const transportFor = (self: () => Pair) => ({
     send: (event: CollabEvent, payload: unknown) => {
       messages += 1
+      sent.push({ event, payload })
       if (muet) {
         return
       }
@@ -72,6 +76,7 @@ function bus() {
       transport: transportFor(() => pair),
       me,
       readOnly,
+      answerDelay: () => answerDelay,
     })
     pairs.push(pair)
     return pair
@@ -89,6 +94,11 @@ function bus() {
       muet = value
     },
     messages: () => messages,
+    sent: () => sent,
+    /** Attente avant de répondre à un arrivant, pour les pairs créés ensuite. */
+    delayAnswers: (ms: number) => {
+      answerDelay = ms
+    },
     remove: (pair: Pair) => {
       const index = pairs.indexOf(pair)
       if (index >= 0) pairs.splice(index, 1)
@@ -318,6 +328,88 @@ describe('co-édition, les deux écrivent', () => {
   })
 })
 
+/**
+ * L'arrivée d'une trentième personne ne doit pas déclencher vingt-neuf
+ * copies du document, chacune renvoyée à tout le monde. Le premier qui
+ * répond fait taire les autres, et une réponse ne vise que l'arrivant.
+ */
+describe('co-édition, arrivée dans un groupe nombreux', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
+  const answers = (canal: ReturnType<typeof bus>, from: number) => canal.sent().slice(from).filter(
+    (message) => message.event === 'yjs-update' && (message.payload as { kind?: string }).kind === 'answer')
+  const updates = (canal: ReturnType<typeof bus>, from: number) => canal.sent().slice(from).filter(
+    (message) => message.event === 'yjs-update' && (message.payload as { kind?: string }).kind === 'update')
+
+  function groupe() {
+    const canal = bus()
+    const eleve = canal.owner(stateOf(clientCommande))
+    eleve.provider.start()
+    const membres = [11, 12, 13].map((id) => {
+      const membre = canal.member({ ...ELEVE, id })
+      membre.provider.start()
+      return membre
+    })
+    return { canal, eleve, membres }
+  }
+
+  it('ne reçoit qu’une réponse quand le premier a fait taire les autres', () => {
+    vi.useFakeTimers()
+    const { canal, eleve } = groupe()
+    canal.delayAnswers(100)
+    const depart = canal.sent().length
+
+    const arrivant = canal.member({ ...ELEVE, id: 20 })
+    arrivant.provider.start()
+    // Personne n'a encore répondu : chacun attend son tour.
+    expect(answers(canal, depart)).toHaveLength(0)
+
+    vi.advanceTimersByTime(200)
+    expect(answers(canal, depart)).toHaveLength(1)
+    // Seul l'arrivant complète celui qui lui a répondu.
+    expect(updates(canal, depart)).toHaveLength(1)
+    expect(arrivant.doc.snapshot()).toEqual(eleve.doc.snapshot())
+  })
+
+  it('répond tout de suite à un ancien client, qui ne dit pas qui il est', () => {
+    vi.useFakeTimers()
+    const { canal, membres } = groupe()
+    canal.delayAnswers(100)
+    const depart = canal.sent().length
+    const vide = createModelDoc(EMPTY, { seed: false })
+
+    membres[0]!.provider.receive('yjs-update', { kind: 'hello', vector: toBase64(vide.sync.stateVector()) })
+
+    const recues = answers(canal, depart)
+    expect(recues).toHaveLength(1)
+    expect((recues[0]!.payload as { to?: number }).to).toBeUndefined()
+  })
+
+  it('ne répond pas à une réponse qui vise quelqu’un d’autre', () => {
+    const { canal, membres } = groupe()
+    const depart = canal.sent().length
+    const autre = createModelDoc(stateOf(clientCommande))
+
+    membres[0]!.provider.receive('yjs-update', {
+      kind: 'answer', to: 999_999, vector: toBase64(autre.sync.stateVector()), update: toBase64(autre.sync.diffSince(new Uint8Array([0]))),
+    })
+    expect(updates(canal, depart)).toHaveLength(0)
+  })
+
+  it('répond encore à une réponse d’ancien client, sans destinataire', () => {
+    const { canal, membres } = groupe()
+    const depart = canal.sent().length
+    const autre = createModelDoc(stateOf(clientCommande))
+
+    membres[0]!.provider.receive('yjs-update', {
+      kind: 'answer', vector: toBase64(autre.sync.stateVector()), update: toBase64(autre.sync.diffSince(new Uint8Array([0]))),
+    })
+    expect(updates(canal, depart)).toHaveLength(1)
+  })
+})
+
 describe('co-édition, présence', () => {
   function duo() {
     const canal = bus()
@@ -347,6 +439,47 @@ describe('co-édition, présence', () => {
     const vu = eleve.provider.others()[0]!
     expect(vu.cursor).toEqual({ x: 120, y: 80 })
     expect(vu.selection).toEqual(['ent-client'])
+  })
+
+  it('se tait quand rien ne change, et repart dès que ça bouge', () => {
+    const { canal, eleve, prof } = duo()
+    prof.provider.publish({ cursor: { x: 10, y: 20 }, selection: ['ent-client'] })
+    const avant = canal.messages()
+
+    // Le tic de l'application republie le même état : rien ne part.
+    prof.provider.publish({ cursor: { x: 10, y: 20 }, selection: ['ent-client'] })
+    prof.provider.publish({ cursor: { x: 10.2, y: 19.8 }, selection: ['ent-client'] })
+    expect(canal.messages()).toBe(avant)
+
+    prof.provider.publish({ cursor: { x: 11, y: 20 }, selection: ['ent-client'] })
+    expect(canal.messages()).toBe(avant + 1)
+    expect(eleve.provider.others()[0]!.cursor).toEqual({ x: 11, y: 20 })
+  })
+
+  it('arrondit les positions au pixel, sans changer la forme du message', () => {
+    const { eleve, prof } = duo()
+    prof.provider.publish({
+      cursor: { x: 12.6, y: 7.4 },
+      selection: [],
+      draft: { from: { x: 0.4, y: 99.5 } },
+      selectionBox: { x: 1.2, y: 2.7, width: 0.3, height: 40.6 },
+    })
+
+    const vu = eleve.provider.others()[0]!
+    expect(vu.cursor).toEqual({ x: 13, y: 7 })
+    expect(vu.draft).toEqual({ from: { x: 0, y: 100 } })
+    // Une taille arrondie à zéro serait refusée à la lecture : un pixel au moins.
+    expect(vu.selectionBox).toEqual({ x: 1, y: 3, width: 1, height: 41 })
+  })
+
+  it('comprend un ancien client qui republie sans arrêt', () => {
+    const { eleve, prof } = duo()
+    // Un client 2.0.4 pose l'état à chaque tic, décimales comprises.
+    const ancien = eleve.doc.sync.awareness
+    for (let tic = 0; tic < 3; tic += 1) {
+      ancien.setLocalState({ user: ELEVE, cursor: { x: 5.5, y: 6.25 }, selection: [], view: null, draft: null, ink: null, selectionBox: null })
+    }
+    expect(prof.provider.others()[0]!.cursor).toEqual({ x: 5.5, y: 6.25 })
   })
 
   it('avertit à chaque changement de présence', () => {

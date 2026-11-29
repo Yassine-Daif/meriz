@@ -94,7 +94,20 @@ export interface CollabProviderOptions {
   me: CollabUser
   /** Observation : réception seule, aucune présence ni écriture diffusée. */
   readOnly?: boolean
+  /**
+   * Attente avant de répondre à un arrivant, en ms. Par défaut, un tirage
+   * entre 0 et `ANSWER_JITTER_MS`. Les essais passent 0 pour répondre
+   * sur-le-champ.
+   */
+  answerDelay?: () => number
 }
+
+/**
+ * Fenêtre de tirage avant de répondre à un arrivant. Le premier qui
+ * répond fait taire les autres : à trente, l'arrivant reçoit deux ou
+ * trois copies du document au lieu de vingt-neuf.
+ */
+export const ANSWER_JITTER_MS = 150
 
 export interface CollabProvider {
   isSynced: () => boolean
@@ -126,6 +139,14 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 /** Lecture prudente d'un message : le canal n'est pas une source sûre. */
+function readClientId(payload: unknown, key: string): number | null {
+  if (!isRecord(payload)) {
+    return null
+  }
+  const value = payload[key]
+  return typeof value === 'number' && Number.isSafeInteger(value) ? value : null
+}
+
 function readText(payload: unknown, key: string): string | null {
   if (!isRecord(payload)) {
     return null
@@ -219,8 +240,42 @@ export function readCollabView(raw: unknown): CollabView | null {
   return raw === 'dictionnaire' || raw === 'mcd' || raw === 'uml' || raw === 'mld' || raw === 'mpd' || raw === 'sql' || raw === 'code' ? raw : null
 }
 
-export function createCollabProvider({ sync, transport, me, readOnly = false }: CollabProviderOptions): CollabProvider {
+/**
+ * Coordonnées arrondies au pixel du modèle : la forme du message ne
+ * change pas, un ancien client le lit toujours, mais les décimales ne
+ * font plus partir un état « différent » au moindre frémissement.
+ */
+function roundPoint(point: CollabCursor): CollabCursor
+function roundPoint(point: CollabCursor | null): CollabCursor | null
+function roundPoint(point: CollabCursor | null): CollabCursor | null {
+  return point === null ? null : { x: Math.round(point.x), y: Math.round(point.y) }
+}
+
+/** Un rectangle garde au moins un pixel : la lecture refuse une taille nulle. */
+function roundBox(box: CollabSelectionBox | null): CollabSelectionBox | null {
+  if (box === null) return null
+  return {
+    x: Math.round(box.x),
+    y: Math.round(box.y),
+    width: Math.max(1, Math.round(box.width)),
+    height: Math.max(1, Math.round(box.height)),
+  }
+}
+
+export function createCollabProvider({
+  sync,
+  transport,
+  me,
+  readOnly = false,
+  answerDelay = () => Math.random() * ANSWER_JITTER_MS,
+}: CollabProviderOptions): CollabProvider {
   const { awareness } = sync
+  /** Réponses en attente, par arrivant : une réponse vue les annule. */
+  const pendingAnswers = new Map<number, ReturnType<typeof setTimeout>>()
+  const cancelAnswers = () => {
+    for (const timer of pendingAnswers.values()) clearTimeout(timer)
+    pendingAnswers.clear()
+  }
   let running = false
   let synced = false
   let stopUpdates: (() => void) | null = null
@@ -261,7 +316,9 @@ export function createCollabProvider({ sync, transport, me, readOnly = false }: 
       awareness.on('update', onAwarenessChange)
       awareness.setLocalState(readOnly ? null : { user: me, cursor: null, selection: [], view: null, draft: null, ink: null, selectionBox: null })
       // « Voilà ce que j'ai » : chacun répondra par ce qui me manque.
-      transport.send('yjs-update', { kind: 'hello', vector: toBase64(sync.stateVector()) })
+      // `from` permet aux autres de savoir à qui ils répondent. Un ancien
+      // client l'ignore et répond comme avant.
+      transport.send('yjs-update', { kind: 'hello', from: awareness.clientID, vector: toBase64(sync.stateVector()) })
     },
 
     stop: () => {
@@ -272,6 +329,7 @@ export function createCollabProvider({ sync, transport, me, readOnly = false }: 
       // encore ouvert, sinon on laisserait un curseur fantôme chez les
       // autres. L'ordre compte : couper d'abord, c'est se taire.
       awareness.setLocalState(null)
+      cancelAnswers()
       running = false
       synced = false
       stopUpdates?.()
@@ -297,7 +355,7 @@ export function createCollabProvider({ sync, transport, me, readOnly = false }: 
           // L’auteur peut arriver après l’observateur. Lui demander son état
           // ne publie ni présence ni modification du modèle.
           if (readText(payload, 'kind') === 'hello') transport.send('yjs-update', {
-            kind: 'observe', vector: toBase64(sync.stateVector()),
+            kind: 'observe', from: awareness.clientID, vector: toBase64(sync.stateVector()),
           })
           return
         }
@@ -312,13 +370,49 @@ export function createCollabProvider({ sync, transport, me, readOnly = false }: 
          * l'autre resterait incomplet, et plus rien de ce que l'autre
          * écrit ne pourrait s'intégrer chez lui.
          */
-        const answering = readText(payload, 'kind') === 'answer'
-        transport.send('yjs-update', {
-          kind: answering ? 'update' : 'answer',
-          ...(answering ? {} : { vector: toBase64(sync.stateVector()) }),
-          update: toBase64(sync.diffSince(fromBase64(vector))),
-        })
-        if (!answering && awareness.getLocalState() !== null) {
+        const kind = readText(payload, 'kind')
+        const from = readClientId(payload, 'from')
+        const to = readClientId(payload, 'to')
+        if (kind === 'answer') {
+          // Une réponse passe chez tout le monde. Celle qui vise un autre
+          // fait taire notre propre réponse à cet arrivant, et ne nous
+          // demande rien : avant, chacun y répondait, et l'arrivée d'une
+          // trentième personne faisait des centaines d'envois.
+          if (to !== null) {
+            const pending = pendingAnswers.get(to)
+            if (pending !== undefined) {
+              clearTimeout(pending)
+              pendingAnswers.delete(to)
+            }
+            if (to !== awareness.clientID) return
+          }
+          transport.send('yjs-update', {
+            kind: 'update',
+            update: toBase64(sync.diffSince(fromBase64(vector))),
+          })
+          return
+        }
+        const answer = () => {
+          if (!running) return
+          transport.send('yjs-update', {
+            kind: 'answer',
+            ...(from === null ? {} : { to: from }),
+            vector: toBase64(sync.stateVector()),
+            update: toBase64(sync.diffSince(fromBase64(vector))),
+          })
+        }
+        const wait = from === null ? 0 : answerDelay()
+        if (wait <= 0 || from === null) {
+          // Ancien client sans `from` : on ne peut pas savoir si un autre
+          // a répondu, on répond tout de suite, comme avant.
+          answer()
+        } else if (!pendingAnswers.has(from)) {
+          pendingAnswers.set(from, setTimeout(() => {
+            pendingAnswers.delete(from)
+            answer()
+          }, wait))
+        }
+        if (awareness.getLocalState() !== null) {
           // L'arrivant ne sait pas encore qui est là : on se présente à
           // nouveau, sinon le premier entré resterait invisible.
           transport.send('awareness', {
@@ -349,9 +443,28 @@ export function createCollabProvider({ sync, transport, me, readOnly = false }: 
     },
 
     publish: ({ cursor, selection, view = null, draft = null, ink = null, selectionBox = null }) => {
-      if (running && !readOnly) {
-        awareness.setLocalState({ user: me, cursor, selection, view, draft, ink, selectionBox })
+      if (!running || readOnly) {
+        return
       }
+      const next = {
+        user: me,
+        cursor: roundPoint(cursor),
+        selection,
+        view,
+        draft: draft === null ? null : { from: roundPoint(draft.from) },
+        ink,
+        selectionBox: roundBox(selectionBox),
+      }
+      /*
+       * Rien de neuf, rien d'envoyé : un curseur immobile se tait. La
+       * présence Yjs renouvelle d'elle-même l'état toutes les 15 s, ce
+       * qui suffit à dire « toujours là ». Avant, chaque tic partait,
+       * et le canal portait N² messages par seconde pour rien.
+       */
+      if (JSON.stringify(awareness.getLocalState()) === JSON.stringify(next)) {
+        return
+      }
+      awareness.setLocalState(next)
     },
 
     others: () => {
