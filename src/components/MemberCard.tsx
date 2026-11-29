@@ -16,6 +16,8 @@ interface MemberCardProps {
   badge?: ReactNode
   /** Bouton d'action sur ce membre, posé sous la pastille. */
   action?: ReactNode
+  /** Réglages propres à ce membre, sous la carte (droits d'un co-prof). */
+  footer?: ReactNode
 }
 
 /**
@@ -28,7 +30,7 @@ interface MemberCardProps {
  * La présentation, elle, reste repliée et vient en dernier, pour que son
  * ouverture pousse vers le bas sans décaler ce qui précède.
  */
-export function MemberCard({ person, joined, joinedLabel = t("Arrivé le"), badge, action }: MemberCardProps) {
+export function MemberCard({ person, joined, joinedLabel = t("Arrivé le"), badge, action, footer }: MemberCardProps) {
   useLanguage()
   return (
     <Card as="li" className="flex h-full flex-col">
@@ -36,7 +38,7 @@ export function MemberCard({ person, joined, joinedLabel = t("Arrivé le"), badg
         <Avatar person={person} size="md" />
 
         <div className="min-w-0 flex-1">
-          <p className="min-w-0 text-sm font-semibold text-ink"><PersonName person={person} /></p>
+          <p className="min-w-0 truncate text-sm font-semibold text-ink"><PersonName person={person} /></p>
 
           {/* Les deux lignes tiennent leur place, pleines ou vides. */}
           <p className="mt-0.5 min-h-4 text-xs text-ink-soft">
@@ -74,6 +76,7 @@ export function MemberCard({ person, joined, joinedLabel = t("Arrivé le"), badg
           <p className="mt-1 text-sm leading-6 text-ink-soft">{person.bio}</p>
         </details>
       )}
+      {footer}
     </Card>
   )
 }

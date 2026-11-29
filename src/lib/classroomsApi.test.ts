@@ -2,6 +2,12 @@ import { describe, expect, it } from 'vitest'
 import type { ApiClient, ApiResult, HttpMethod } from './apiClient'
 import { apiError } from './apiClient'
 import {
+  acceptInvitation,
+  declineInvitation,
+  inviteTeacher,
+  listClassroomInvitations,
+  removeTeacher,
+  updateTeacherRights,
   createClassroom,
   deleteClassroom,
   formatJoinCode,
@@ -174,5 +180,71 @@ describe('code de classe', () => {
     expect(formatJoinCode('ABCD2345')).toBe('ABCD-2345')
     expect(formatJoinCode('abcd-2345')).toBe('ABCD-2345')
     expect(formatJoinCode('ABC')).toBe('ABC')
+  })
+})
+
+describe('équipe enseignante', () => {
+  const coTeacher = { ...member, id: 3, seat_id: '01J8ZPLACE', rights: { grade: false, assign: true, students: true, library: true }, accepted_at: null }
+
+  it('ancien serveur : le prof garde tous les droits, sans équipe', () => {
+    const classroom = parseClassroomDetail(teacherView)
+
+    expect(classroom?.myRights).toEqual({ owner: true, grade: true, assign: true, students: true, library: true })
+    expect(classroom?.coTeachers).toEqual([])
+    expect(classroom?.pendingTeachers).toEqual([])
+  })
+
+  it('un élève n’a aucun droit, et voit les co-profs sans leurs droits', () => {
+    const classroom = parseClassroomDetail({ ...studentView, co_teachers: [{ ...member, id: 3 }] })
+
+    expect(classroom?.myRights.owner).toBe(false)
+    expect(classroom?.myRights.grade).toBe(false)
+    expect(classroom?.coTeachers[0]).toMatchObject({ id: 3, seatId: null, rights: null })
+  })
+
+  it('un co-prof lit ses droits, l’équipe et rien des invitations', () => {
+    const classroom = parseClassroomDetail({
+      ...teacherView,
+      my_rights: { owner: false, grade: false, assign: true, students: false, library: true },
+      co_teachers: [coTeacher],
+    })
+
+    expect(classroom?.myRights).toEqual({ owner: false, grade: false, assign: true, students: false, library: true })
+    expect(classroom?.coTeachers[0]).toMatchObject({ seatId: '01J8ZPLACE', rights: { grade: false } })
+  })
+
+  it('refuse des droits mal formés', () => {
+    expect(parseClassroomDetail({ ...teacherView, my_rights: { owner: true } })).toBeNull()
+    expect(parseClassroomDetail({ ...teacherView, co_teachers: [{ ...coTeacher, rights: { grade: 'oui' } }] })).toBeNull()
+  })
+
+  it('invite, règle, retire, et répond aux invitations', async () => {
+    const pending = [{ id: '01J8ZINVIT', email: 'collegue@ecole.fr', name: 'Hopper', first_name: 'Grace', invited_at: '2026-11-30T10:00:00+00:00' }]
+    const invitation = { id: '01J8ZINVIT', classroom: { id: '01J8ZCLASSE', name: 'MMI 2' }, teacher, rights: {}, invited_at: null }
+    const { client, sent } = scriptedClient([
+      ok({ ...teacherView, pending_teachers: pending }, 201),
+      ok(teacherView),
+      ok(undefined, 204),
+      ok([invitation]),
+      ok(teacherView),
+    ])
+
+    const invited = await inviteTeacher(client, '01J8ZCLASSE', ' collegue@ecole.fr ')
+    await updateTeacherRights(client, '01J8ZCLASSE', '01J8ZPLACE', { grade: false })
+    await removeTeacher(client, '01J8ZCLASSE', '01J8ZPLACE')
+    const listed = await listClassroomInvitations(client)
+    await acceptInvitation(client, '01J8ZINVIT')
+    await declineInvitation(client, '01J8ZINVIT')
+
+    expect(invited.ok && invited.value.pendingTeachers[0]?.email).toBe('collegue@ecole.fr')
+    expect(listed.ok && listed.value[0]?.classroom.name).toBe('MMI 2')
+    expect(sent).toEqual([
+      { method: 'POST', path: '/classrooms/01J8ZCLASSE/teachers', body: { email: 'collegue@ecole.fr' } },
+      { method: 'PATCH', path: '/classrooms/01J8ZCLASSE/teachers/01J8ZPLACE', body: { grade: false } },
+      { method: 'DELETE', path: '/classrooms/01J8ZCLASSE/teachers/01J8ZPLACE', body: undefined },
+      { method: 'GET', path: '/me/classroom-invitations', body: undefined },
+      { method: 'POST', path: '/classroom-invitations/01J8ZINVIT/accept', body: undefined },
+      { method: 'DELETE', path: '/classroom-invitations/01J8ZINVIT', body: undefined },
+    ])
   })
 })

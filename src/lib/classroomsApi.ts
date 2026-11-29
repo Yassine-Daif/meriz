@@ -6,8 +6,12 @@ import { DEFAULT_AVATAR_BG, DEFAULT_AVATAR_FG, parseAvatarColor } from './color'
 /**
  * Classes : rejoindre par code côté élève, créer et gérer côté prof.
  * Les personnes arrivent toujours en profil public, sans email de
- * connexion. Le code et les dates d'arrivée ne sont renvoyés qu'au prof
+ * connexion. Le code et les dates d'arrivée ne sont renvoyés qu'aux profs
  * de la classe : l'application ne les affiche que s'ils sont présents.
+ *
+ * Une classe a un prof responsable et des co-profs éventuels. Les champs
+ * de l'équipe (`my_rights`, `co_teachers`, `pending_teachers`) manquent sur
+ * un ancien serveur : un prof y garde alors tous les droits.
  */
 
 export interface PublicProfile {
@@ -30,6 +34,36 @@ export interface ClassroomMember extends PublicProfile {
 
 export type ClassroomRole = 'teacher' | 'student'
 
+/** Droits qu'un responsable accorde à un co-prof. Lire la classe est acquis. */
+export type TeachingRight = 'grade' | 'assign' | 'students' | 'library'
+
+export const TEACHING_RIGHTS: readonly TeachingRight[] = ['grade', 'assign', 'students', 'library']
+
+export type TeachingRights = Record<TeachingRight, boolean>
+
+/** Mes droits de prof dans la classe. Le responsable les a tous. */
+export interface MyTeachingRights extends TeachingRights {
+  owner: boolean
+}
+
+export interface CoTeacher extends PublicProfile {
+  /** Place dans l'équipe, et droits : visibles par les profs seulement. */
+  seatId: string | null
+  rights: TeachingRights | null
+}
+
+/** Invitation envoyée, en attente de réponse : vue du responsable. */
+export interface PendingTeacher {
+  id: string
+  email: string
+  name: string
+  firstName: string | null
+  invitedAt: string | null
+}
+
+const ALL_RIGHTS: MyTeachingRights = { owner: true, grade: true, assign: true, students: true, library: true }
+const NO_RIGHTS: MyTeachingRights = { owner: false, grade: false, assign: false, students: false, library: false }
+
 export interface ClassroomSummary {
   id: string
   name: string
@@ -39,11 +73,17 @@ export interface ClassroomSummary {
   joinCode: string | null
   membersCount: number | null
   teacher: PublicProfile | null
+  /** Co-profs qui ont accepté, du plus ancien au plus récent. */
+  coTeachers: CoTeacher[]
+  /** Mes droits. Un élève n'en a aucun. */
+  myRights: MyTeachingRights
   createdAt: string | null
 }
 
 export interface ClassroomDetail extends ClassroomSummary {
   members: ClassroomMember[]
+  /** Invitations en attente, pour le responsable seulement. */
+  pendingTeachers: PendingTeacher[]
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -71,6 +111,55 @@ export function parsePublicProfile(raw: unknown): PublicProfile | null {
   }
 }
 
+function parseRights(raw: unknown): TeachingRights | null {
+  if (!isRecord(raw)) return null
+  const { grade, assign, students, library } = raw
+  if (typeof grade !== 'boolean' || typeof assign !== 'boolean' || typeof students !== 'boolean' || typeof library !== 'boolean') return null
+  return { grade, assign, students, library }
+}
+
+function parseMyRights(raw: unknown, role: ClassroomRole): MyTeachingRights | null {
+  if (role === 'student') return NO_RIGHTS
+  // Ancien serveur : un seul prof par classe, qui a tout.
+  if (raw === undefined) return ALL_RIGHTS
+  const rights = parseRights(raw)
+  if (!rights || !isRecord(raw) || typeof raw.owner !== 'boolean') return null
+  return { owner: raw.owner, ...rights }
+}
+
+function parseCoTeacher(raw: unknown): CoTeacher | null {
+  const profile = parsePublicProfile(raw)
+  if (!profile || !isRecord(raw)) return null
+  const seatId = optionalText(raw.seat_id)
+  if (seatId === undefined) return null
+  let rights: TeachingRights | null = null
+  if (raw.rights !== undefined) {
+    rights = parseRights(raw.rights)
+    if (!rights) return null
+  }
+  return { ...profile, seatId, rights }
+}
+
+function parsePendingTeacher(raw: unknown): PendingTeacher | null {
+  if (!isRecord(raw) || typeof raw.id !== 'string' || typeof raw.email !== 'string' || typeof raw.name !== 'string') return null
+  const firstName = optionalText(raw.first_name)
+  const invitedAt = optionalText(raw.invited_at)
+  if (firstName === undefined || invitedAt === undefined) return null
+  return { id: raw.id, email: raw.email, name: raw.name, firstName, invitedAt }
+}
+
+function parseList<T>(raw: unknown, parse: (item: unknown) => T | null): T[] | null {
+  if (raw === undefined) return []
+  if (!Array.isArray(raw)) return null
+  const items: T[] = []
+  for (const item of raw) {
+    const parsed = parse(item)
+    if (!parsed) return null
+    items.push(parsed)
+  }
+  return items
+}
+
 export function parseClassroomSummary(raw: unknown): ClassroomSummary | null {
   if (
     !isRecord(raw) ||
@@ -94,6 +183,9 @@ export function parseClassroomSummary(raw: unknown): ClassroomSummary | null {
     teacher = parsePublicProfile(raw.teacher)
     if (!teacher) return null
   }
+  const coTeachers = parseList(raw.co_teachers, parseCoTeacher)
+  const myRights = parseMyRights(raw.my_rights, raw.my_role)
+  if (!coTeachers || !myRights) return null
   return {
     id: raw.id,
     name: raw.name,
@@ -101,6 +193,8 @@ export function parseClassroomSummary(raw: unknown): ClassroomSummary | null {
     joinCode,
     membersCount: typeof raw.members_count === 'number' ? raw.members_count : null,
     teacher,
+    coTeachers,
+    myRights,
     createdAt,
   }
 }
@@ -119,7 +213,9 @@ export function parseClassroomDetail(raw: unknown): ClassroomDetail | null {
     }
     members.push({ ...profile, joinedAt })
   }
-  return { ...summary, members }
+  const pendingTeachers = parseList(raw.pending_teachers, parsePendingTeacher)
+  if (!pendingTeachers) return null
+  return { ...summary, members, pendingTeachers }
 }
 
 /* ------------------------------------------------------------------ */
@@ -147,7 +243,7 @@ async function detailRequest(
   client: ApiClient,
   method: 'GET' | 'POST' | 'PATCH',
   path: string,
-  body?: Record<string, string>,
+  body?: Record<string, string | boolean>,
 ): Promise<Outcome<ClassroomDetail>> {
   const result = await client.request(method, path, body)
   if (!result.ok) return result
@@ -208,4 +304,53 @@ export function deleteClassroom(client: ApiClient, id: string): Promise<Outcome<
 
 export function removeMember(client: ApiClient, id: string, memberId: number): Promise<Outcome<void>> {
   return emptyRequest(client, `${classroomPath(id)}/members/${memberId}`)
+}
+
+/* ------------------------------------------------------------------ */
+/* Équipe enseignante                                                  */
+
+/** Inviter un co-prof par l'adresse de son compte prof (responsable). */
+export function inviteTeacher(client: ApiClient, id: string, email: string): Promise<Outcome<ClassroomDetail>> {
+  return detailRequest(client, 'POST', `${classroomPath(id)}/teachers`, { email: email.trim() })
+}
+
+export function updateTeacherRights(client: ApiClient, id: string, seatId: string, rights: Partial<TeachingRights>): Promise<Outcome<ClassroomDetail>> {
+  return detailRequest(client, 'PATCH', `${classroomPath(id)}/teachers/${encodeURIComponent(seatId)}`, rights)
+}
+
+/** Retirer un co-prof, annuler une invitation, ou quitter l'équipe soi-même. */
+export function removeTeacher(client: ApiClient, id: string, seatId: string): Promise<Outcome<void>> {
+  return emptyRequest(client, `${classroomPath(id)}/teachers/${encodeURIComponent(seatId)}`)
+}
+
+/** Invitation reçue, à accepter ou refuser. */
+export interface ClassroomInvitation {
+  id: string
+  classroom: { id: string; name: string }
+  teacher: PublicProfile
+  invitedAt: string | null
+}
+
+export function parseClassroomInvitation(raw: unknown): ClassroomInvitation | null {
+  if (!isRecord(raw) || typeof raw.id !== 'string' || !isRecord(raw.classroom)) return null
+  const { id: classroomId, name } = raw.classroom
+  const teacher = parsePublicProfile(raw.teacher)
+  const invitedAt = optionalText(raw.invited_at)
+  if (typeof classroomId !== 'string' || typeof name !== 'string' || !teacher || invitedAt === undefined) return null
+  return { id: raw.id, classroom: { id: classroomId, name }, teacher, invitedAt }
+}
+
+export async function listClassroomInvitations(client: ApiClient): Promise<Outcome<ClassroomInvitation[]>> {
+  const result = await client.request('GET', '/me/classroom-invitations')
+  if (!result.ok) return result
+  const invitations = parseList(result.data, parseClassroomInvitation)
+  return invitations && Array.isArray(result.data) ? { ok: true, value: invitations } : { ok: false, error: unexpectedResponse(result.status) }
+}
+
+export function acceptInvitation(client: ApiClient, invitationId: string): Promise<Outcome<ClassroomDetail>> {
+  return detailRequest(client, 'POST', `/classroom-invitations/${encodeURIComponent(invitationId)}/accept`)
+}
+
+export function declineInvitation(client: ApiClient, invitationId: string): Promise<Outcome<void>> {
+  return emptyRequest(client, `/classroom-invitations/${encodeURIComponent(invitationId)}`)
 }

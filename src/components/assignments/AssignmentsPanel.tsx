@@ -10,6 +10,7 @@ import { Notice } from '../ui/Notice'
 import { AssignmentWorkspace } from './AssignmentWorkspace'
 import type { AssignmentTab } from './AssignmentWorkspace'
 import type { EditAssignmentModel, OpenLiveCoedition, OpenReadOnlyModel } from './types'
+import { useTeachingRights } from '../teachingRights'
 
 interface AssignmentsPanelProps {
   client: ApiClient
@@ -69,6 +70,7 @@ export function AssignmentsPanel({
   onStartLiveCoedition,
 }: AssignmentsPanelProps) {
   useLanguage()
+  const rights = useTeachingRights()
   const [assignments, setAssignments] = useState<AssignmentSummary[] | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [view, setView] = useState<View>({ kind: 'list' })
@@ -156,9 +158,11 @@ export function AssignmentsPanel({
             <span className="font-normal text-ink-soft"> ({assignments.length})</span>
           )}
         </h3>
-        <Button variant="primary" onClick={() => setView({ kind: 'create' })}>
-          <span aria-hidden="true">+</span>
-          {t("Créer un devoir")}</Button>
+        {rights.assign && (
+          <Button variant="primary" onClick={() => setView({ kind: 'create' })}>
+            <span aria-hidden="true">+</span>
+            {t("Créer un devoir")}</Button>
+        )}
       </div>
 
       <p role="status" aria-live="polite" className="mt-2 min-h-5 text-sm text-ink-soft">

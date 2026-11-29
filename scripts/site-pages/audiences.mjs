@@ -200,7 +200,8 @@ export function teachersPage(lang) {
   const main = fr
     ? intro('Pour les professeurs', 'Enseigner Merise avec Meriz', 'Une classe, des devoirs, un suivi pendant la séance et une correction sur le schéma lui-même. Gratuit, dans le navigateur, sans rien installer dans la salle.')
       + section('demarrer', 'Ouvrir votre espace', `
-    <p class="mz-ex-text">Créez un compte, choisissez Professeur et confirmez une adresse scolaire ou universitaire : l’espace professeur s’active. Vous créez ensuite une classe, et vos élèves la rejoignent avec son code.</p>`, true)
+    <p class="mz-ex-text">Créez un compte, choisissez Professeur et confirmez une adresse scolaire ou universitaire : l’espace professeur s’active. Vous créez ensuite une classe, et vos élèves la rejoignent avec son code.</p>
+    <p class="mz-ex-text">Pour une SAE ou un module partagé, invitez vos collègues comme co-profs par leur adresse email. Vous cochez ce que chacun peut faire : corriger, créer les devoirs, gérer les élèves, gérer les cours. Chaque note indique qui l’a donnée.</p>`, true)
       + section('seance', 'Une séance, de bout en bout', list([
         `<strong>Préparer.</strong> Un devoir porte un énoncé, une image facultative, une base de départ et un corrigé. Partez d’un des <a href="${L.fr.index}">douze exercices corrigés</a> ou de votre propre sujet. Vous réglez l’interface de l’élève, Débutant ou Complet, et vous la prévisualisez.`,
         '<strong>Expliquer.</strong> Les cours se composent de blocs, texte, images, vidéos, audios et exemples, publiés à la classe quand ils sont prêts.',
@@ -221,7 +222,8 @@ export function teachersPage(lang) {
     <div style="margin-top:28px"><a class="mz-btn mz-btn-p" href="${APP}?lang=fr">Ouvrir Meriz</a></div>`)
     : intro('For teachers', 'Teaching Merise with Meriz', 'A class, assignments, live follow-up during the lesson, and feedback on the diagram itself. Free, in the browser, nothing to install in the room.')
       + section('demarrer', 'Opening your space', `
-    <p class="mz-ex-text">Create an account, choose Teacher and confirm a school or university address: the teacher space switches on. You then create a class, and your students join it with its code.</p>`, true)
+    <p class="mz-ex-text">Create an account, choose Teacher and confirm a school or university address: the teacher space switches on. You then create a class, and your students join it with its code.</p>
+    <p class="mz-ex-text">For a shared project or module, invite your colleagues as co-teachers by their email address. You tick what each one may do: mark, create assignments, manage students, manage lessons. Every mark shows who gave it.</p>`, true)
       + section('seance', 'A lesson, start to finish', list([
         `<strong>Prepare.</strong> An assignment holds a brief, an optional image, a starting model and a solution. Start from one of the <a href="${L.en.index}">twelve solved exercises</a> or your own case. You set the student’s interface, Beginner or Complete, and preview it.`,
         '<strong>Explain.</strong> Lessons are made of blocks, text, images, videos, audio and examples, published to the class when ready.',

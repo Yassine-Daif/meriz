@@ -2,6 +2,7 @@ import { t } from "../../i18n/runtime"
 import { useLanguage } from "../../lib/useLanguage"
 import { useCallback, useEffect, useState } from 'react'
 import type { ApiClient, ApiError } from '../../lib/apiClient'
+import { displayName } from '../../lib/authApi'
 import { assignmentTypeLabel, formatDueDate, startAssignmentWork } from '../../lib/assignmentsApi'
 import type { Assignment, StartedWork } from '../../lib/assignmentsApi'
 import { getCloudDocument, updateCloudDocument } from '../../lib/documentsApi'
@@ -270,6 +271,9 @@ export function StudentAssignmentView({
             <span className="whitespace-pre-wrap">{submission.feedback}</span>
           ) : (
             t("Votre prof n’a pas laissé de commentaire.")
+          )}
+          {submission.gradedBy && (
+            <span className="mt-1 block text-ink-soft">{t("Corrigé par {0}", [displayName(submission.gradedBy)])}</span>
           )}
           <span className="mt-1 block text-ink-soft">
             {t("Votre rendu est verrouillé tant que la note reste en place.")}</span>

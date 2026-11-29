@@ -20,7 +20,8 @@ import { ConfirmDialog } from './ConfirmDialog'
 import { Button } from './ui/Button'
 import { ClassroomManagePanel } from './ClassroomManagePanel'
 import { MemberCard } from './MemberCard'
-import { PersonCard } from './PersonCard'
+import { TeachingTeamSection } from './TeachingTeamSection'
+import { TeachingRightsContext } from './teachingRights'
 import { AssignmentsPanel } from './assignments/AssignmentsPanel'
 import type { AssignmentTab } from './assignments/AssignmentWorkspace'
 import { StudentAssignmentsPanel } from './assignments/StudentAssignmentsPanel'
@@ -73,10 +74,11 @@ type PendingAction =
 
 
 /**
- * Une classe. Pour tous : nom, prof et camarades, sans email. Pour le
- * prof de la classe : code à partager, dates d'arrivée, et la gestion
- * (renommer, nouveau code, retirer, supprimer), chaque action
- * destructive étant confirmée.
+ * Une classe. Pour tous : nom, équipe enseignante et camarades, sans
+ * email. Pour les profs de la classe : code à partager, dates d'arrivée,
+ * et la gestion selon leurs droits. Renommer, supprimer et régler
+ * l'équipe restent au prof responsable. Chaque action destructive est
+ * confirmée.
  */
 export function ClassroomView({
   client,
@@ -225,6 +227,8 @@ export function ClassroomView({
   }
 
   const isTeacher = classroom.myRole === 'teacher'
+  const rights = classroom.myRights
+  const canManage = rights.owner || rights.students
   const dialogText: Record<PendingAction['kind'], { title: string; message: string; confirm: string }> = {
     leave: {
       title: t("Quitter la classe"),
@@ -255,7 +259,7 @@ export function ClassroomView({
    * Un onglet de réglages reçu par un élève retombe sur les membres :
    * l'onglet n'existe pas pour lui, et un panneau vide ne vaut rien.
    */
-  const shown: ClassroomTab = tab === 'reglages' && !isTeacher ? 'eleves' : tab
+  const shown: ClassroomTab = tab === 'reglages' && !canManage ? 'eleves' : tab
 
   const tabs = [
     { value: 'eleves' as const, label: isTeacher ? t("Membres") : t("Élèves"), count: classroom.members.length },
@@ -263,7 +267,7 @@ export function ClassroomView({
     { value: 'cours' as const, label: t("Cours") },
     // La gestion n'a de sens que pour le prof : l'onglet n'existe pas
     // pour les autres, plutôt que de mener à un panneau vide.
-    ...(isTeacher ? [{ value: 'reglages' as const, label: t("Réglages") }] : []),
+    ...(canManage ? [{ value: 'reglages' as const, label: t("Réglages") }] : []),
   ]
 
   return (
@@ -291,11 +295,15 @@ export function ClassroomView({
           <div className="min-w-0">
             <h2 className="text-2xl font-semibold tracking-tight text-ink">{classroom.name}</h2>
             <p className="text-sm text-ink-soft">
-              {isTeacher ? t("Vous êtes le prof de cette classe.") : t("Vous êtes élève dans cette classe.")}
+              {rights.owner
+                ? t("Vous êtes le prof de cette classe.")
+                : isTeacher
+                  ? t("Vous êtes co-prof dans cette classe.")
+                  : t("Vous êtes élève dans cette classe.")}
             </p>
           </div>
         )}
-        {isTeacher && !renaming && (
+        {rights.owner && !renaming && (
           <Button size="sm" onClick={startRenaming}>
             {t("Renommer")}</Button>
         )}
@@ -316,22 +324,19 @@ export function ClassroomView({
         )}
       </p>
 
+      <TeachingRightsContext value={rights}>
       <div>
         <Tabs label={t("Sections de la classe")} items={tabs} value={shown} onChange={setTab} idBase={idBase} />
 
         {shown === 'eleves' && (
           <TabPanel idBase={idBase} value="eleves">
-            <section aria-labelledby="prof-titre" className="rounded-card border border-line bg-surface p-5 shadow-soft">
-              <h3 id="prof-titre" className="text-base font-semibold text-ink">
-                {t("Prof")}</h3>
-              <div className="mt-3">
-                {classroom.teacher ? (
-                  <PersonCard person={classroom.teacher} />
-                ) : (
-                  <p className="text-sm text-ink-soft">{t("Inconnu")}</p>
-                )}
-              </div>
-            </section>
+            <TeachingTeamSection
+              client={client}
+              classroom={classroom}
+              onChange={setClassroom}
+              onReport={report}
+              onLeft={onGone}
+            />
 
             <section aria-labelledby="membres-titre" className="mt-4">
               <h3 id="membres-titre" className="text-base font-semibold text-ink">
@@ -351,7 +356,7 @@ export function ClassroomView({
                 person={member}
                 joined={isTeacher ? formatDay(member.joinedAt) : null}
                 action={
-                  isTeacher ? (
+                  rights.students ? (
                     <Button
                       size="sm"
                       variant="danger"
@@ -408,10 +413,11 @@ export function ClassroomView({
           </TabPanel>
         )}
 
-        {shown === 'reglages' && isTeacher && (
+        {shown === 'reglages' && canManage && (
           <TabPanel idBase={idBase} value="reglages">
             <ClassroomManagePanel
               classroom={classroom}
+              isOwner={rights.owner}
               busy={busy}
               onCopyCode={() => void copyCode(classroom.joinCode ?? '')}
               onRegenerate={() => setPendingAction({ kind: 'regenerate' })}
@@ -431,6 +437,7 @@ export function ClassroomView({
           </TabPanel>
         )}
       </div>
+      </TeachingRightsContext>
       <ConfirmDialog
         open={pendingAction !== null}
         title={pendingAction ? dialogText[pendingAction.kind].title : ''}

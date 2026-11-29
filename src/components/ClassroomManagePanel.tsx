@@ -7,6 +7,8 @@ import { Button } from './ui/Button'
 
 interface ClassroomManagePanelProps {
   classroom: ClassroomDetail
+  /** Prof responsable : lui seul renomme et supprime. Un co-prof gère le code. */
+  isOwner: boolean
   /** Une action est en cours : les boutons attendent. */
   busy: boolean
   onCopyCode: () => void
@@ -27,6 +29,7 @@ interface ClassroomManagePanelProps {
  */
 export function ClassroomManagePanel({
   classroom,
+  isOwner,
   busy,
   onCopyCode,
   onRegenerate,
@@ -62,17 +65,21 @@ export function ClassroomManagePanel({
             {t("Copier le code")}</Button>
           <Button onClick={onRegenerate} disabled={busy}>
             {t("Nouveau code")}</Button>
-          <Button onClick={onRename} disabled={busy}>
-            {t("Renommer la classe")}</Button>
+          {isOwner && (
+            <Button onClick={onRename} disabled={busy}>
+              {t("Renommer la classe")}</Button>
+          )}
         </div>
       )}
 
-      <div className="mt-5 border-t border-line pt-4">
-        <Button size="sm" variant="danger" onClick={onDelete} disabled={busy}>
-          {t("Supprimer la classe")}</Button>
-        <p className="mt-1.5 text-xs text-ink">
-          {t("Tous les membres en seront retirés. Cette action est définitive.")}</p>
-      </div>
+      {isOwner && (
+        <div className="mt-5 border-t border-line pt-4">
+          <Button size="sm" variant="danger" onClick={onDelete} disabled={busy}>
+            {t("Supprimer la classe")}</Button>
+          <p className="mt-1.5 text-xs text-ink">
+            {t("Tous les membres en seront retirés. Cette action est définitive.")}</p>
+        </div>
+      )}
     </section>
   )
 }
