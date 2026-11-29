@@ -1,5 +1,7 @@
 # État du projet Meriz
 
+> **Archive.** Ce rapport date de septembre 2026, avant la version 2.0. Il n'est plus tenu à jour. L'état actuel du projet est décrit dans `CLAUDE.md`, et les versions publiées sur la [page des versions](https://github.com/Yassine-Daif/meriz/releases).
+
 Audit initial en lecture seule du code réel, effectué le 9 septembre 2026 sur le commit `c72ea2b`.
 Mis à jour le 15 septembre 2026 après la stabilisation, commit `7e7b345`.
 
