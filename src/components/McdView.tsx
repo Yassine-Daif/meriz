@@ -1,12 +1,15 @@
 import { Icon } from './ui/Icon'
 import { t } from "../i18n/runtime"
 import { useLanguage } from "../lib/useLanguage"
-import { useCallback, useEffect, useId, useMemo, useState } from 'react'
+import { useCallback, useEffect, useId, useRef, useState } from 'react'
 import type { Dispatch, KeyboardEvent, PointerEvent, ReactNode, SetStateAction } from 'react'
 import type { McdAction, McdEditorState } from '../model/mcdReducer'
 import type { RemotePresence, CollabSelectionBox } from '../model/collabProvider'
 import type { ValidationProblem } from '../model/validate'
 import { McdCanvas } from '../canvas/McdCanvas'
+import { CommentLayer } from '../canvas/CommentLayer'
+import type { CommentDraftSpot } from '../canvas/CommentLayer'
+import { anchorAt, movedPins } from '../canvas/commentPlacement'
 import type { PresenceFocus } from '../canvas/deadZone'
 import type { CanvasSelection } from '../canvas/selection'
 import { McdToolbar } from './McdToolbar'
@@ -15,7 +18,6 @@ import { CommentsPanel } from './CommentsPanel'
 import { ProblemsPanel } from './ProblemsPanel'
 import { useComments } from './useComments'
 import type { CommentsAccess } from './useComments'
-import { pinLabel } from '../lib/commentsApi'
 import type { CommentPosition } from '../lib/commentsApi'
 import { displayName } from '../lib/authApi'
 import { isEditableTarget } from '../lib/keyboard'
@@ -113,7 +115,9 @@ export function McdView({
   const [commentDraft, setCommentDraft] = useState(false)
   const [threadOpen, setThreadOpen] = useState(false)
   const [placing, setPlacing] = useState(false)
-  const [pendingPosition, setPendingPosition] = useState<CommentPosition | null>(null)
+  const [draftSpot, setDraftSpot] = useState<CommentDraftSpot | null>(null)
+  const [openPinId, setOpenPinId] = useState<string | null>(null)
+  const [layerDirty, setLayerDirty] = useState(false)
   const [revealed, setRevealed] = useState<{ id: string; nonce: number } | null>(null)
   const [showInk, setShowInk] = useState(true)
   const [pencil, setPencil] = useState(false)
@@ -129,24 +133,43 @@ export function McdView({
     return result?.message ?? null
   }, [comments, addComment])
   const annotation = useAnnotationInk({ enabled: !!onInkStroke && isActive, onPublish: onInkStroke, onSave: saveInk })
-  useEffect(() => { onPendingAnnotationsChange?.(annotation.pendingCount > 0 || commentDraft) }, [annotation.pendingCount, commentDraft, onPendingAnnotationsChange])
-  const pins = useMemo(
-    () =>
-      (thread.comments ?? []).filter((comment) => !comment.parentId).flatMap((comment, index) =>
-        comment.position === null || !!comment.parentId
-          ? []
-          : [
-              {
-                id: comment.id,
-                index,
-                position: comment.position,
-                label: pinLabel(comment, index),
-                resolved: comment.resolved,
-              },
-            ],
-      ),
-    [thread.comments],
-  )
+  useEffect(() => { onPendingAnnotationsChange?.(annotation.pendingCount > 0 || commentDraft || layerDirty) }, [annotation.pendingCount, commentDraft, layerDirty, onPendingAnnotationsChange])
+
+  /*
+   * Une bulle accrochée suit son objet chez les clients récents. Pour les
+   * anciens, qui ne lisent que la position absolue, l'onglet qui a bougé
+   * l'objet la renvoie, une seconde après la fin du geste. Limite : un
+   * déplacement annulé par Ctrl+Z ne la renvoie pas.
+   */
+  const pendingMoves = useRef(new Map<string, CommentPosition>())
+  const movesTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const moveComments = thread.move
+  const commentsRef = useRef(thread.comments)
+  useEffect(() => { commentsRef.current = thread.comments }, [thread.comments])
+  const flushMoves = useCallback(() => {
+    movesTimer.current = null
+    const batch = [...pendingMoves.current].map(([id, position]) => ({ id, position }))
+    pendingMoves.current.clear()
+    if (batch.length > 0) void moveComments(batch)
+  }, [moveComments])
+  const flushRef = useRef(flushMoves)
+  useEffect(() => { flushRef.current = flushMoves }, [flushMoves])
+  // On quitte la vue avant la fin du délai : les positions partent quand même.
+  useEffect(() => () => {
+    if (movesTimer.current === null) return
+    clearTimeout(movesTimer.current)
+    flushRef.current()
+  }, [])
+  const canvasDispatch = useCallback((action: McdAction) => {
+    dispatch(action)
+    if (!comments || readOnly || (action.type !== 'MOVE_NODES' && action.type !== 'MOVE_NODE')) return
+    const moves = action.type === 'MOVE_NODES' ? action.moves : [{ id: action.id, position: action.position }]
+    const pins = movedPins(commentsRef.current ?? [], moves)
+    if (pins.length === 0) return
+    for (const pin of pins) pendingMoves.current.set(pin.id, pin.position)
+    if (movesTimer.current !== null) clearTimeout(movesTimer.current)
+    movesTimer.current = setTimeout(flushMoves, 1000)
+  }, [dispatch, comments, readOnly, flushMoves])
 
   useEffect(() => {
     if (!comments || !isActive) return
@@ -270,7 +293,7 @@ export function McdView({
       <div className="relative flex min-h-0 flex-1">
         <McdCanvas
           state={state}
-          dispatch={dispatch}
+          dispatch={canvasDispatch}
           selection={selection}
           onSelectionChange={onSelectionChange}
           isActive={isActive}
@@ -282,19 +305,25 @@ export function McdView({
           presenceFocus={presenceFocus}
           onPresenceFocusEnd={onPresenceFocusEnd}
           readOnly={readOnly}
-          pins={pins}
-          onOpenPin={(commentId) => {
-            setPanelOpen(true)
-            setThreadOpen(true)
-            setRevealed({ id: commentId, nonce: Date.now() })
-          }}
-          revealedPin={revealed}
+          commentLayer={comments ? (
+            <CommentLayer
+              thread={thread}
+              me={comments.me}
+              layout={state.layout}
+              muted={placing || pencil}
+              openId={openPinId}
+              onOpen={setOpenPinId}
+              draft={draftSpot}
+              onDraftDone={() => setDraftSpot(null)}
+              revealed={revealed}
+              onDirtyChange={setLayerDirty}
+            />
+          ) : undefined}
           placing={placing}
-          onPlacePin={(position) => {
-            setPanelOpen(true)
-            setPendingPosition(position)
+          onPlacePin={(position, nodeId) => {
+            setOpenPinId(null)
+            setDraftSpot({ position, anchor: anchorAt(position, nodeId, state.layout) })
             setPlacing(false)
-            setThreadOpen(true)
           }}
           savedInk={thread.drawings}
           hideInk={!showInk}
@@ -338,8 +367,6 @@ export function McdView({
                   return !value
                 })
               }}
-              pendingPosition={pendingPosition}
-              onClearPosition={() => setPendingPosition(null)}
               onReveal={(commentId) => setRevealed({ id: commentId, nonce: Date.now() })}
             />
           )}

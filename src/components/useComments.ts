@@ -4,12 +4,13 @@ import {
   createComment,
   deleteComment,
   listComments,
+  moveComment,
   reopenComment,
   resolveComment,
   sortedThread,
   unresolvedCount,
 } from '../lib/commentsApi'
-import type { Comment, CommentDraft } from '../lib/commentsApi'
+import type { Comment, CommentDraft, CommentPosition } from '../lib/commentsApi'
 import { createPoller } from '../lib/poller'
 import type { CollabUser } from '../model/collabProvider'
 
@@ -36,9 +37,13 @@ export interface CommentsThread {
   unresolved: number
   refresh: () => void
   add: (draft: CommentDraft) => Promise<ApiError | null>
+  /** Comme `add`, mais rend aussi l'identifiant créé, pour ouvrir sa bulle. */
+  create: (draft: CommentDraft) => Promise<{ error: ApiError | null; id: string | null }>
   resolve: (id: string) => Promise<ApiError | null>
   reopen: (id: string) => Promise<ApiError | null>
   remove: (id: string) => Promise<ApiError | null>
+  /** Recale plusieurs bulles d'un coup : une seule relecture ensuite. */
+  move: (pins: { id: string; position: CommentPosition }[]) => Promise<ApiError | null>
 }
 
 /**
@@ -135,6 +140,18 @@ export function useComments({
     [write, client, documentId],
   )
 
+  const create = useCallback(
+    async (draft: CommentDraft) => {
+      if (client === null || documentId === null) return { error: null, id: null }
+      const result = await createComment(client, documentId, draft)
+      await read()
+      if (!result.ok) return { error: result.error, id: null }
+      onChanged?.()
+      return { error: null, id: result.value.id }
+    },
+    [client, documentId, read, onChanged],
+  )
+
   const resolve = useCallback(
     (id: string) =>
       write(() => (client === null ? Promise.resolve({ ok: true as const }) : resolveComment(client, id))),
@@ -153,6 +170,16 @@ export function useComments({
     [write, client],
   )
 
+  const move = useCallback(
+    (pins: { id: string; position: CommentPosition }[]) =>
+      write(async () => {
+        if (client === null || pins.length === 0) return { ok: true as const }
+        const results = await Promise.all(pins.map((pin) => moveComment(client, pin.id, pin.position)))
+        return results.find((result) => !result.ok) ?? { ok: true as const }
+      }),
+    [write, client],
+  )
+
   return {
     comments: comments === null ? null : comments.filter((comment) => !comment.drawing),
     drawings: comments?.filter((comment) => !!comment.drawing) ?? [],
@@ -161,8 +188,10 @@ export function useComments({
     unresolved: comments === null ? 0 : unresolvedCount(comments.filter((comment) => !comment.drawing && !comment.parentId)),
     refresh,
     add,
+    create,
     resolve,
     reopen,
     remove,
+    move,
   }
 }

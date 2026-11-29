@@ -179,6 +179,8 @@ export const englishExtras: Readonly<Record<string, string>> = {
   "documents": "documents",
   "commentaire": "comment",
   "commentaires": "comments",
+  "réponse": "reply",
+  "réponses": "replies",
   "fichier": "file",
   "fichiers": "files",
   "rendu": "submission",

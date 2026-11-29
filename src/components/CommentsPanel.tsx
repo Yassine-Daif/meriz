@@ -1,13 +1,12 @@
 import { t } from "../i18n/runtime"
 import { useLanguage } from "../lib/useLanguage"
-import { registerUpdateGuard } from '../lib/updateSafety'
 import { useEffect, useId, useRef, useState } from 'react'
 import {
   canDeleteComment,
   commentCountLabel,
   formatCommentDate,
 } from '../lib/commentsApi'
-import type { Comment, CommentPosition } from '../lib/commentsApi'
+import type { Comment } from '../lib/commentsApi'
 import { displayName } from '../lib/authApi'
 import type { CollabUser } from '../model/collabProvider'
 import { ConfirmDialog } from './ConfirmDialog'
@@ -19,6 +18,7 @@ import { buttonClass } from './ui/buttonClass'
 import { MoreInfo } from './ui/MoreInfo'
 import { Notice } from './ui/Notice'
 import type { CommentsThread } from './useComments'
+import { useDraftGuard } from './useDraftGuard'
 
 interface CommentsPanelProps {
   onDraftChange?: (dirty: boolean) => void
@@ -27,13 +27,13 @@ interface CommentsPanelProps {
   me: CollabUser
   open: boolean
   onToggleOpen: () => void
-  /** Mode « poser une bulle » : le clic suivant sur le schéma la place. */
+  /**
+   * Mode « poser une bulle » : le clic suivant sur le schéma la place, et
+   * la saisie se fait là, sur le schéma.
+   */
   placing: boolean
   onTogglePlacing: () => void
-  /** Position choisie par le clic, en attente d'un corps. */
-  pendingPosition: CommentPosition | null
-  onClearPosition: () => void
-  /** Recentre la vue sur une bulle et lui donne le focus. */
+  /** Recentre la vue sur une bulle et l'ouvre. */
   onReveal: (commentId: string) => void
 }
 
@@ -56,8 +56,6 @@ export function CommentsPanel({
   onToggleOpen,
   placing,
   onTogglePlacing,
-  pendingPosition,
-  onClearPosition,
   onReveal,
 }: CommentsPanelProps) {
   useLanguage()
@@ -78,13 +76,7 @@ export function CommentsPanel({
   const [body, setBody] = useState('')
   const dirty = body.trim() !== ''
   useEffect(() => { onDraftChange?.(dirty) }, [dirty, onDraftChange])
-  useEffect(() => registerUpdateGuard(async () => !dirty), [dirty])
-  useEffect(() => {
-    if (!dirty) return
-    const warn = (event: BeforeUnloadEvent) => event.preventDefault()
-    window.addEventListener('beforeunload', warn)
-    return () => window.removeEventListener('beforeunload', warn)
-  }, [dirty])
+  useDraftGuard(dirty)
   const [busy, setBusy] = useState(false)
   const [status, setStatus] = useState('')
   const [formError, setFormError] = useState('')
@@ -123,14 +115,13 @@ export function CommentsPanel({
     }
     setFormError('')
     await run(async () => {
-      const failure = await thread.add({ body: trimmed, position: replyTo ? null : pendingPosition, parentId: replyTo?.id })
+      const failure = await thread.add({ body: trimmed, position: null, parentId: replyTo?.id })
       if (failure === null) {
         setBody('')
         setReplyTo(null)
-        onClearPosition()
       }
       return failure?.message ?? null
-    }, pendingPosition === null ? t("Commentaire ajouté.") : t("Commentaire ajouté, avec sa bulle."))
+    }, t("Commentaire ajouté."))
   }
 
   const confirmDelete = () => {
@@ -223,7 +214,6 @@ export function CommentsPanel({
                     <div className="mt-2 flex flex-wrap gap-1.5">
                       <Button variant="ghost" size="sm" onClick={() => {
                         setReplyTo(comment.parentId ? roots.find((root) => root.id === comment.parentId) ?? comment : comment)
-                        onClearPosition()
                         bodyRef.current?.focus()
                       }}>{t("Répondre")}</Button>
                       <button
@@ -286,14 +276,8 @@ export function CommentsPanel({
             maxLength={2000}
             className="w-full rounded-control border border-line-strong bg-surface px-3 py-2 text-sm text-ink"
           />
-          {pendingPosition !== null && (
-            <p className="flex flex-wrap items-center gap-2 text-xs text-ink-soft">
-              {t("Bulle posée sur le schéma.")}<button type="button" className={actionClass} onClick={onClearPosition}>
-                {t("Retirer la bulle")}</button>
-            </p>
-          )}
           {placing && (
-            <p className="text-xs text-ink-soft">{t("Cliquez sur le schéma pour poser la bulle. Échap pour annuler.")}</p>
+            <p className="text-xs text-ink-soft">{t("Cliquez sur le schéma, puis écrivez dans la bulle qui s’ouvre. Échap pour annuler.")}</p>
           )}
           <div className="flex flex-wrap gap-2">
             <Button type="submit" variant="primary" size="sm" loading={busy} loadingLabel={t("Envoi…")}>
@@ -303,14 +287,13 @@ export function CommentsPanel({
               className={actionClass}
               aria-pressed={placing}
               onClick={() => { setReplyTo(null); onTogglePlacing() }}
-              disabled={pendingPosition !== null}
             >
               {placing ? t("Annuler la bulle") : t("Poser une bulle")}
             </button>
           </div>
           <MoreInfo summary={t("À quoi sert une bulle ?")}>
             <p>
-              {t("Une bulle marque un endroit précis du schéma. Elle reste à sa place quand vous zoomez ou déplacez la vue. Un commentaire sans bulle parle du travail en général.")}</p>
+              {t("Une bulle marque un endroit précis du schéma. Posée sur une entité ou une association, elle la suit quand on la déplace. Survolez une bulle pour lire son début, cliquez pour ouvrir la discussion. Un commentaire écrit ici, sans bulle, parle du travail en général.")}</p>
           </MoreInfo>
         </form>
       </div>

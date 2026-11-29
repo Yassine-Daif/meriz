@@ -2,7 +2,7 @@ import { t } from "../i18n/runtime"
 import { useLanguage } from "../lib/useLanguage"
 import { selectionBoxInFlow } from './selectionBox'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { Dispatch, SetStateAction } from 'react'
+import type { Dispatch, ReactNode, SetStateAction } from 'react'
 import { ConfirmDialog } from '../components/ConfirmDialog'
 import {
   applyEdgeChanges,
@@ -36,8 +36,6 @@ import { canCreateLeg } from '../model/queries'
 import type { CanvasSelection } from './selection'
 import { McdDispatchContext } from './dispatchContext'
 import { useGestureStream } from './gestureStream'
-import { CommentPins } from './CommentPins'
-import type { CommentPin } from './CommentPins'
 import { RemoteSelectionContext } from './remoteSelectionContext'
 import { RemoteSelections } from './RemoteSelections'
 import { RemotePresenceLayer } from './RemotePresenceLayer'
@@ -77,14 +75,12 @@ interface McdCanvasProps {
   /** Aller vers un autre, ou suivre sa vue. */
   presenceFocus?: PresenceFocus | null
   onPresenceFocusEnd?: () => void
-  /** Bulles de commentaires posées sur le schéma. */
-  pins?: CommentPin[]
-  onOpenPin?: (commentId: string) => void
-  /** Bulle à montrer et à focaliser, rejouable par son jeton. */
-  revealedPin?: { id: string; nonce: number } | null
+  /** Calque des bulles de commentaires, dessiné au-dessus du schéma. */
+  commentLayer?: ReactNode
   /** Mode « poser une bulle » : le prochain clic donne une position. */
   placing?: boolean
-  onPlacePin?: (position: { x: number; y: number }) => void
+  /** Clic en mode bulle : le point, et l'objet touché s'il y en a un. */
+  onPlacePin?: (position: { x: number; y: number }, nodeId: string | null) => void
   /**
    * Crayon rouge : le trait part dans la présence et n'entre jamais dans
    * le modèle. Absent : aucun geste de dessin n'est possible.
@@ -120,9 +116,7 @@ export function McdCanvas({
   teacherTag = true,
   presenceFocus = null,
   onPresenceFocusEnd,
-  pins,
-  onOpenPin,
-  revealedPin = null,
+  commentLayer,
   placing = false,
   onPlacePin,
   ink,
@@ -224,13 +218,27 @@ export function McdCanvas({
       return { x: Math.max(-1_000_000, Math.min(1_000_000, point.x)), y: Math.max(-1_000_000, Math.min(1_000_000, point.y)) }
     }
 
+    // Le calque d'outil couvre la zone, et les objets n'y prennent plus le
+    // pointeur : on cherche par géométrie l'objet sous le point, le dernier
+    // dessiné l'emportant.
+    const nodeAt = (point: { x: number; y: number }): string | null => {
+      let hit: string | null = null
+      for (const node of store.getState().nodeLookup.values()) {
+        const { x, y } = node.internals.positionAbsolute
+        const { width = 0, height = 0 } = node.measured
+        if (point.x >= x && point.x <= x + width && point.y >= y && point.y <= y + height) hit = node.id
+      }
+      return hit
+    }
+
     const onDown = (event: PointerEvent) => {
       if ((event.target as HTMLElement).closest?.('button,input,select,textarea,a')) return
       const { placing: placingNow, onPlacePin: place, ink: inkNow } = gestureRef.current
       if (placingNow && place) {
         event.stopPropagation()
         event.preventDefault()
-        place(flowAt(event))
+        const point = flowAt(event)
+        place(point, nodeAt(point))
         return
       }
       if (inkNow?.active === true && event.button === 0 && event.isPrimary) {
@@ -295,7 +303,7 @@ export function McdCanvas({
       pane.removeEventListener('click', onClickCapture, true)
       endStroke()
     }
-  }, [screenToFlowPosition])
+  }, [screenToFlowPosition, store])
   const [nodes, setNodes] = useState<McdFlowNode[]>([])
   const [edges, setEdges] = useState<McdFlowEdge[]>([])
 
@@ -605,14 +613,7 @@ export function McdCanvas({
         <RemoteInk others={canvasOthers} localInk={ink?.preview} saved={savedInk} hidden={hideInk} />
         {others && others.length > 0 && <RemotePresenceLayer others={canvasOthers} teacherTag={teacherTag} />}
         {onPresenceFocusEnd && <PresenceCamera focus={presenceFocus} others={canvasOthers} onEnd={onPresenceFocusEnd} />}
-        {pins && pins.length > 0 && onOpenPin && (
-          <CommentPins
-            pins={pins}
-            onOpen={onOpenPin}
-            revealed={revealedPin}
-            muted={placing || ink?.active === true}
-          />
-        )}
+        {commentLayer}
       </ReactFlow>
       {annotationTool && <div className="absolute inset-0 z-20 touch-none cursor-crosshair" data-annotation-surface="true" aria-hidden="true" />}
       </RemoteSelectionContext.Provider>
