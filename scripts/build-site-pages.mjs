@@ -1,7 +1,8 @@
 /**
  * Pages du site tirées de l'application, en français et en anglais :
  * exercices corrigés, « script SQL en schéma », « du MCD au SQL »,
- * « du MCD à l'UML », et les comparaisons avec d'autres outils.
+ * « du MCD à l'UML », les comparaisons avec d'autres outils, les guides
+ * cardinalités, normalisation et glossaire, et les pages par public.
  *
  * Le code de l'application est chargé par Vite : énoncés, corrigés, MLD,
  * SQL, UML et import viennent des mêmes fonctions que dans Meriz. Le site
@@ -17,6 +18,8 @@ import { createServer } from 'vite'
 import { PITFALLS, SEE_ALSO, SQL_EXAMPLE } from './site-pages/content.mjs'
 import { CONVERSION_PATHS, erdToSqlPage, erdToUmlPage } from './site-pages/conversions.mjs'
 import { ALTERNATIVES_ROOT, TOOLS, alternativePage, alternativesIndex, toolPath } from './site-pages/alternatives.mjs'
+import { GUIDE_PATHS, cardinalitiesPage, glossaryPage, normalizationPage } from './site-pages/guides.mjs'
+import { AUDIENCE_PATHS, btsPage, butPage, teachersPage } from './site-pages/audiences.mjs'
 import { APP, L, ORIGIN, UPDATED, breadcrumbLd, document, esc, root, shareLink, site, slugify, solutionBlock, techArticleLd } from './site-pages/layout.mjs'
 
 const check = process.argv.includes('--check')
@@ -296,6 +299,7 @@ try {
     uml: await load('/src/model/uml.ts'),
     sqlImport: await load('/src/model/sqlImport.ts'),
     sqlToMcd: await load('/src/model/sqlToMcd.ts'),
+    validate: await load('/src/model/validate.ts'),
   }
   exercisesByLang = await exerciseData(app)
   for (const lang of ['fr', 'en']) {
@@ -308,6 +312,12 @@ try {
     outputs.set(CONVERSION_PATHS.uml[lang], erdToUmlPage(app, lang, list))
     outputs.set(ALTERNATIVES_ROOT[lang], alternativesIndex(lang))
     TOOLS.forEach((tool, i) => outputs.set(toolPath(tool, lang), alternativePage(lang, i)))
+    outputs.set(GUIDE_PATHS.cardinalities[lang], cardinalitiesPage(app, lang, list))
+    outputs.set(GUIDE_PATHS.normalization[lang], normalizationPage(app, lang, list))
+    outputs.set(GUIDE_PATHS.glossary[lang], glossaryPage(lang))
+    outputs.set(AUDIENCE_PATHS.bts[lang], btsPage(lang, list))
+    outputs.set(AUDIENCE_PATHS.but[lang], butPage(lang, list))
+    outputs.set(AUDIENCE_PATHS.teachers[lang], teachersPage(lang))
   }
   app.runtime.setLanguage('fr')
 } finally {

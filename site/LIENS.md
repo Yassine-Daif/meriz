@@ -72,17 +72,36 @@ Ces pages ne s'écrivent pas à la main :
 - « script SQL en schéma » (`sql-vers-mcd.html`, `en/sql-to-diagram.html`) ;
 - « du MCD au SQL » et « du MCD à l'UML » (`mcd-vers-sql.html`,
   `mcd-vers-uml.html`, `en/erd-to-sql.html`, `en/erd-to-uml.html`) ;
-- les comparaisons (`alternatives/`, `en/alternatives/`).
+- les comparaisons (`alternatives/`, `en/alternatives/`) ;
+- les guides cardinalités, normalisation et glossaire
+  (`cardinalites-merise.html`, `normalisation-base-de-donnees.html`,
+  `glossaire-merise.html`, `en/merise-cardinalities.html`,
+  `en/database-normalization.html`, `en/merise-glossary.html`) ;
+- les pages par public (`meriz-bts-sio.html`,
+  `meriz-but-informatique.html`, `professeurs.html`, et en anglais
+  `en/meriz-bts-sio.html`, `en/meriz-but-informatique.html`,
+  `en/teachers.html`).
 
 Elles sortent du code de l'application : énoncés, corrigés, MLD, SQL et
 UML viennent des mêmes fonctions que dans Meriz. Le texte écrit à la
 main est dans `scripts/site-pages/` : `content.mjs` (pièges, script
-d'exemple), `conversions.mjs` (règles de passage) et `alternatives.mjs`
-(comparaisons). `layout.mjs` porte le gabarit commun.
+d'exemple), `conversions.mjs` (règles de passage), `alternatives.mjs`
+(comparaisons), `guides.mjs` (guides et glossaire) et `audiences.mjs`
+(pages par public). `layout.mjs` porte le gabarit commun.
 
 Les comparaisons citent d'autres outils. Chaque fait vient de leur page
 officielle, lue à la date `VERIFIED` d'`alternatives.mjs`. À relire au
 moins une fois par an : version, licence, prix changent.
+
+Les pages BTS SIO et BUT citent les textes officiels du diplôme : la
+fiche RNCP40792 de France compétences et le programme national du BUT
+Informatique (2022, mis à jour en 2023). Faits lus à la date `VERIFIED`
+d'`audiences.mjs`. À relire chaque année, à la rentrée : un référentiel
+rénové change les blocs, les ressources et leurs numéros.
+
+Le guide des cardinalités montre les messages de la vérification tels
+que l'appli les affiche (`src/model/validate.ts`). Un message reformulé
+dans l'appli change la page : `--check` le signale.
 
 ```
 node scripts/build-site-pages.mjs          # réécrit les pages

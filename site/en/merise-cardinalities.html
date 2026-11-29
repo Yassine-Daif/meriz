@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Merise cardinalities: how to read them, choose them, avoid mistakes</title>
+    <meta name="description" content="Cardinalities in a Merise conceptual model: reading direction, choosing the minimum and maximum, what each pair does to the tables, and what Meriz flags." />
+    <link rel="canonical" href="https://meriz.fr/en/merise-cardinalities.html" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="preload" href="/polices/outfit-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/style.css?v=65d8d685fd93" />
+    <script>
+      document.documentElement.classList.add('js')
+      try {
+        if (localStorage.getItem('meriz-theme') === 'dark') {
+          document.documentElement.setAttribute('data-theme', 'dark')
+        }
+      } catch (e) {}
+    </script>
+    <meta name="theme-color" content="#f7f3ec" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#171428" media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content="article" />
+    <meta property="og:locale" content="en_GB" />
+    <meta property="og:site_name" content="Meriz" />
+    <meta property="og:title" content="Merise cardinalities: how to read them, choose them, avoid mistakes" />
+    <meta property="og:description" content="Cardinalities in a Merise conceptual model: reading direction, choosing the minimum and maximum, what each pair does to the tables, and what Meriz flags." />
+    <meta property="og:url" content="https://meriz.fr/en/merise-cardinalities.html" />
+    <meta property="og:image" content="https://meriz.fr/partage.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://meriz.fr/en/"},{"@type":"ListItem","position":2,"name":"Merise cardinalities","item":"https://meriz.fr/en/merise-cardinalities.html"}]}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Merise cardinalities: how to read them, choose them, avoid mistakes","description":"Cardinalities in a Merise conceptual model: reading direction, choosing the minimum and maximum, what each pair does to the tables, and what Meriz flags.","inLanguage":"en","dateModified":"2026-11-28","author":{"@type":"Person","name":"Yassine Daif"},"publisher":{"@type":"Organization","name":"Meriz","url":"https://meriz.fr/"},"mainEntityOfPage":"https://meriz.fr/en/merise-cardinalities.html"}</script>
+    <link rel="alternate" hreflang="fr" href="https://meriz.fr/cardinalites-merise.html" />
+    <link rel="alternate" hreflang="en" href="https://meriz.fr/en/merise-cardinalities.html" />
+    <link rel="alternate" hreflang="x-default" href="https://meriz.fr/cardinalites-merise.html" />
+  </head>
+  <body class="mz p-telecharger">
+    <a class="lien-evitement" href="#contenu">Skip to content</a>
+
+<header class="mz-nav">
+  <div class="mz-wrap mz-nav-row">
+    <a href="/en/" class="mz-logo" aria-label="Meriz home"><svg viewBox="0 0 191 64" height="28" width="83.6" aria-hidden="true"><rect width="64" height="64" rx="15" fill="var(--logo)" /><path d="M24.3 32 32 15.2 39.7 32" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" /><circle cx="24.3" cy="40.4" r="10.5" fill="#fff" /><circle cx="39.7" cy="40.4" r="10.5" fill="#fff" stroke="var(--logo)" stroke-width="3.36" /><path fill="currentColor" d="M86.19 48L80 48L80 16L84.37 16L96.07 34.75L107.77 16L112.14 16L112.14 48L105.99 48L105.99 28.88L98.16 41.45L93.97 41.45L86.19 28.93L86.19 48M128.57 48.46Q125.11 48.46 122.42 46.98Q119.74 45.50 118.17 42.90Q116.60 40.31 116.60 36.98Q116.60 33.71 118.12 31.14Q119.65 28.56 122.29 27.04Q124.93 25.51 128.16 25.51Q131.35 25.51 133.78 26.95Q136.22 28.38 137.60 30.86Q138.99 33.34 138.99 36.48Q138.99 37.08 138.92 37.69Q138.86 38.30 138.67 39.08L122.61 39.12Q122.79 39.81 123.11 40.35Q123.83 41.85 125.25 42.65Q126.66 43.45 128.52 43.45Q130.21 43.45 131.57 42.88Q132.94 42.31 133.94 41.17L137.45 44.68Q135.85 46.54 133.55 47.50Q131.25 48.46 128.57 48.46M122.61 34.66L133.26 34.62Q133.08 33.84 132.80 33.21Q132.17 31.89 131 31.18Q129.84 30.48 128.16 30.48Q126.38 30.48 125.06 31.27Q123.74 32.07 123.06 33.48Q122.79 34.03 122.61 34.66M148.64 48L142.68 48L142.68 26.01L148.64 26.01L148.64 27.97Q148.64 27.93 148.69 27.88Q150.65 25.56 154.33 25.56Q155.93 25.56 157.20 26.08Q158.48 26.61 159.52 27.79L155.79 32.07Q155.29 31.52 154.58 31.25Q153.88 30.98 152.97 30.98Q151.06 30.98 149.85 32.18Q148.64 33.39 148.64 35.85L148.64 48M167.62 48L161.62 48L161.62 26.01L167.62 26.01L167.62 48M164.62 22.46Q163.16 22.46 162.21 21.49Q161.25 20.51 161.25 19.05Q161.25 17.64 162.21 16.64Q163.16 15.64 164.62 15.64Q166.12 15.64 167.06 16.64Q167.99 17.64 167.99 19.05Q167.99 20.51 167.06 21.49Q166.12 22.46 164.62 22.46M189.93 48L171.36 48L171.36 44.59L181.64 31.20L172.18 31.20L172.18 26.01L190.20 26.01L190.20 29.43L179.91 42.81L189.93 42.81" /></svg></a>
+    <span class="mz-ver mz-hide-sm" data-version-courte>v1.0.1</span>
+    <nav class="mz-navlinks" aria-label="Main navigation" style="display: flex; gap: 2px; margin-left: 12px">
+      <a class="mz-nl" href="/en/">Home</a>
+      <a class="mz-nl" href="/en/features.html">Features</a>
+      <a class="mz-nl" href="/en/merise.html">The Merise method</a>
+      <a class="mz-nl" href="/en/download.html">Download</a>
+    </nav>
+    <div style="flex: 1"></div>
+    <div class="mz-language" role="group" aria-label="Language"><a href="/cardinalites-merise.html" lang="fr" hreflang="fr" data-language="fr" aria-label="Français">FR</a><a href="/en/merise-cardinalities.html" lang="en" hreflang="en" data-language="en" aria-label="English" aria-current="true">EN</a></div>
+    <div class="mz-tg" role="group" aria-label="Website theme">
+        <button type="button" data-theme-choix="light" aria-pressed="true" class="is-on"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>Light</button>
+        <button type="button" data-theme-choix="dark" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg>Dark</button>
+      </div>
+    <a class="mz-iconbtn mz-hide-sm" href="https://github.com/Yassine-Daif/meriz" rel="noopener" aria-label="Source code on GitHub"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6l-6 6 6 6M16 6l6 6-6 6"></path></svg></a>
+    <a class="mz-btn mz-btn-p mz-btn-sm mz-hide-sm" href="https://app.meriz.fr/?lang=en">Try it online</a>
+    <button type="button" class="mz-burger" data-menu-bouton aria-expanded="false" aria-controls="menu-mobile" aria-label="Open menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"></path></svg></button>
+  </div>
+  <div class="mz-menu" id="menu-mobile" data-menu hidden>
+    <div class="mz-wrap">
+        <a class="mz-nl" href="/en/">Home</a>
+        <a class="mz-nl" href="/en/features.html">Features</a>
+        <a class="mz-nl" href="/en/merise.html">The Merise method</a>
+        <a class="mz-nl" href="/en/download.html">Download</a>
+      <div class="mz-menu-bas">
+        <div class="mz-tg" role="group" aria-label="Website theme">
+        <button type="button" data-theme-choix="light" aria-pressed="true" class="is-on"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path></svg>Light</button>
+        <button type="button" data-theme-choix="dark" aria-pressed="false"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"></path></svg>Dark</button>
+      </div>
+        <a class="mz-btn mz-btn-p mz-btn-sm" href="https://app.meriz.fr/?lang=en">Try it online</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="contenu" class="mz-wrap mz-ex">
+  <nav class="mz-ex-crumbs mz-small" aria-label="Breadcrumb"><a href="/en/">Home</a> <span aria-hidden="true">›</span> <span aria-current="page">Merise cardinalities</span></nav>
+
+  <div class="mz-eb" style="margin-top:24px"><span class="mz-eb-d"></span><span class="mz-eb-l"></span><span class="mz-eb-t">Guide</span></div>
+  <h1 class="mz-h1" style="margin-top:18px">Cardinalities in Merise</h1>
+  <p class="mz-lead" style="margin-top:20px">A cardinality says how many times an entity occurrence takes part in a relationship, at least and at most. It is read from the entity. When the model becomes tables, it decides where the foreign key goes and whether it may stay empty.</p>
+
+  <section style="margin-top:44px" aria-labelledby="lire"><h2 class="mz-h2" id="lire">Reading a leg</h2>
+    <p class="mz-ex-text">Stand on the entity, take <em>one</em> of its occurrences, and answer two questions: must it take part in the relationship? Can it take part more than once? The pair of answers is the cardinality. The four values and how to read them are on <a href="/en/merise.html#etape-5">the Merise page</a>.</p>
+  </section>
+
+  <section style="margin-top:48px" aria-labelledby="minimum"><h2 class="mz-h2" id="minimum">Choosing the minimum</h2>
+    <ul class="mz-ex-pitfalls">
+      <li><strong>0</strong> if an occurrence can exist without taking part. A customer has just signed up and has not ordered anything yet: 0.</li>
+      <li><strong>1</strong> if it cannot exist without it. An order without a customer makes no sense: 1.</li>
+      <li>Think of the moment of creation. If the occurrence is entered before the link exists, the minimum is 0, even if the link nearly always follows.</li>
+    </ul>
+  </section>
+
+  <section style="margin-top:48px" aria-labelledby="maximum"><h2 class="mz-h2" id="maximum">Choosing the maximum</h2>
+    <ul class="mz-ex-pitfalls">
+      <li><strong>1</strong> if the occurrence never takes part twice. Watch out for time: a copy of a book is borrowed by one member <em>at a time</em>, but by many over the years. If the model must keep the history, the maximum is n.</li>
+      <li><strong>n</strong> as soon as two participations are possible over the lifetime the database must cover.</li>
+    </ul>
+  </section>
+
+  <section style="margin-top:48px" aria-labelledby="effet"><h2 class="mz-h2" id="effet">What each pair produces in the relational model</h2>
+    <p class="mz-ex-text">Five small models, turned into a logical model by Meriz. The table shows the resulting tables and the status of each foreign key: mandatory (NOT NULL) or optional.</p>
+    <div class="mz-ex-scroll" tabindex="0"><table class="mz-ex-table">
+      <thead><tr><th scope="col">Legs</th><th scope="col">Reading</th><th scope="col">Tables</th><th scope="col">Foreign keys</th></tr></thead>
+      <tbody>
+        <tr><th scope="row" class="mz-mono">(0,n) · (1,1)</th><td>A customer places zero or more orders. An order is placed by exactly one customer.</td><td class="mz-mono"><span class="mz-kw">Customer</span> (<span class="mz-id">customerNumber</span>, customerName)<br><span class="mz-kw">Order</span> (<span class="mz-id">orderNumber</span>, orderDate, #customerNumber)</td><td><span class="mz-mono">Order.customerNumber</span> : mandatory</td></tr>
+        <tr><th scope="row" class="mz-mono">(0,n) · (0,1)</th><td>An office hosts zero or more employees. An employee occupies at most one office: some work remotely and have none.</td><td class="mz-mono"><span class="mz-kw">Office</span> (<span class="mz-id">officeNumber</span>, floor)<br><span class="mz-kw">Employee</span> (<span class="mz-id">staffNumber</span>, employeeName, #officeNumber)</td><td><span class="mz-mono">Employee.officeNumber</span> : optional</td></tr>
+        <tr><th scope="row" class="mz-mono">(1,n) · (0,n)</th><td>An order contains at least one product. A product appears in zero or more orders, with a quantity each time.</td><td class="mz-mono"><span class="mz-kw">Order</span> (<span class="mz-id">orderNumber</span>, orderDate)<br><span class="mz-kw">Product</span> (<span class="mz-id">productCode</span>, productLabel)<br><span class="mz-kw">contain</span> (<span class="mz-id">#orderNumber</span>, <span class="mz-id">#productCode</span>, quantity)</td><td><span class="mz-mono">contain.orderNumber</span> : part of the primary key<br><span class="mz-mono">contain.productCode</span> : part of the primary key</td></tr>
+        <tr><th scope="row" class="mz-mono">(0,1) · (1,1)</th><td>An employee wears at most one badge. A badge is worn by exactly one employee.</td><td class="mz-mono"><span class="mz-kw">Employee</span> (<span class="mz-id">staffNumber</span>, employeeName)<br><span class="mz-kw">Badge</span> (<span class="mz-id">badgeNumber</span>, issueDate, #staffNumber)</td><td><span class="mz-mono">Badge.staffNumber</span> : mandatory</td></tr>
+        <tr><th scope="row" class="mz-mono">(0,n) · (0,1), on the same entity</th><td>An employee manages zero or more employees. An employee has at most one manager: the director has none.</td><td class="mz-mono"><span class="mz-kw">Employee</span> (<span class="mz-id">staffNumber</span>, employeeName, #manager_staffNumber)</td><td><span class="mz-mono">Employee.manager_staffNumber</span> : optional</td></tr>
+      </tbody>
+    </table></div>
+    <p class="mz-small" style="margin-top:12px">Underlined: primary key. #: foreign key.</p>
+  </section>
+
+  <section style="margin-top:48px" aria-labelledby="signale"><h2 class="mz-h2" id="signale">What Meriz flags</h2>
+    <p class="mz-ex-text">The model check runs all the time. On these examples, here are its messages as the app shows them:</p>
+    <h3 class="mz-h3" style="margin-top:20px">On the one-to-one employee and badge link:</h3>
+    <ul class="mz-ex-pitfalls">
+      <li>Relationship wear is one-to-one (both connections have a maximum of 1). The foreign key goes on the (1,1) side, or the first side if both minimum values are equal.</li>
+    </ul>
+    <h3 class="mz-h3" style="margin-top:20px">On the recursive relationship, if the legs have no role:</h3>
+    <ul class="mz-ex-pitfalls">
+      <li>Connections from relationship manage to entity Employee must each have a distinct, non-empty role.</li>
+    </ul>
+  </section>
+
+  <section style="margin-top:48px" aria-labelledby="erreurs"><h2 class="mz-h2" id="erreurs">The most common mistakes</h2>
+    <ul class="mz-ex-pitfalls">
+      <li>Reading from the relationship instead of the entity. The maximum ends up on the wrong side, and the foreign key goes into the wrong table.</li>
+      <li>Putting 1,1 by reflex. Each minimum of 1 becomes a NOT NULL constraint: check that no occurrence ever needs to exist on its own, even briefly.</li>
+      <li>Mixing up “at a time” and “in total”. A maximum of 1 rules out any history.</li>
+      <li>Writing cardinalities the UML way. In UML the multiplicity sits at the other end of the line. See <a href="/en/erd-to-uml.html#multiplicites">from ERD to UML</a>.</li>
+      <li>Adding cardinalities such as 2,2 or 0,5. Meriz keeps to the four Merise values: a numeric limit belongs in a business rule, then in code.</li>
+    </ul>
+  </section>
+
+  <section style="margin-top:48px" aria-labelledby="relative"><h2 class="mz-h2" id="relative">What about the (R) leg?</h2>
+    <p class="mz-ex-text">A (1,1) leg can carry the (R) mark: the entity is then partly identified by the entity on the other side, like an order line by its order. The concept has <a href="/en/merise.html#entite-faible">its own section on the Merise page</a>.</p>
+    <div style="margin-top:28px"><a class="mz-btn mz-btn-p" href="https://app.meriz.fr/?lang=en#partage=v1.N4IgZg9gTgtghgFxALhDAplAlgLwLQwDGAJiADQgBumAzlhAHYoBMFDcGKIAwnFMVnYAbLAizoaZAAToAHhwAOQieTQkUoBVAgLMYlcgDaoLKVQK8ARlXtOqQgFcaCCBigA5BzABGmVQgBPXS50Bn0oEABfMhMzEAtmGw50LkdnV0x3ZP8glNQEOQKomJBTLgsAZiS7EGhiTK9fCIpA4NRQ8OLY8rwAFmq82v5MABFEFJbcrmJxrtK4iwBWAa4IMDAsQnRPHz9JtpAO8Qjo7vM8ADYV1DAhCGgcg6O-U-megHZrkGc4dZ2mx6DZ4nEplc4ADi+6BgSggAXQ22y+0GBVkRVeYPieAAnF8tBBiA5CAhuASJiBWijCikMQsrAAGPHaQnEgAycF8QkBXFR6NBdMs1jY2VQ3jgxAA5ttGnsKVN2mFjnNMRZLIlhTUsDQaA50GMisjprNaT1LFUNYMAI4OOCKwLchWdSIAXQoR30NBQxje7TwhBEHS+3CcLjcqkQCGw3gcBU9RlAdT8yHpFHxuiggQAkgLVFrs0cNknI7rXomIshLKntOms3T1aUaPnFYXy2A4EIaOgXSbfYRXPAGPUvgB5YbNEARqMxgzessoFPxat6ALZnrmhtNsQtlDFrslOcVqs6Zer879Ch5+rNpXINsdrvOnuHPDRqDoOAOEfrTbkydYaOxl6CZjvOR41iudLLBejZXluN67qWIGHoux4ZhBPRXNBm5YNut7tp23b8iEeA0O2fDiF8ACiMJ3PCv4IJG-7TnGs5IQuaYnnSnxYbBOHwVAJb7khlYoeBp5YpCPEFjed4EY+RG+vihKiF8AAKzJEkgFB-gBM7AfU5bsUuaHiRYuJSdeRYCXu+lJiJHEmQKjIWXBSayQ+T7oC+4pSl8ABCPn0YxuksbZhlgZxppChuvG4QhQkGSg9nGbWpr1pe0lufhHmuhO2oQIQWCIPQDChT6E5WHiQhwFs4YMVOgFGLlygSmVmJCFYlVuna6G9gGYSqIQfACMIogBBoaCCKBaBwLIXBMJET4dZYeD1u6vXPn2MADkOFBDfwgjtmNE0wFNyHwHNFaLfJZwVfWtiDAVjgKON2n1UxjWGM16CtUB5UdcwXWHD14lea+76fntw2HSI9rIKAp1MMmFAXfNURLatq2qOtoMkWR2DkvtI1HXDCNnQuqNXYRt1wHg64PakjAIHAU1vcFzF-QeRmoal5xmrmMGZa22UuhQLVtXEHUVEDONxF5W07YT0OjaTk1IyJlMgAtGPS2tINy3gSkOCpUMHSr43w2r02a9rN3lbT55ayKIAAO7vuOOkc01Ys-RLXAdb0Mv68RpHVQTg3KyTFtk0jFOzUli0KSAAdY91Yi88+YqSkrZtRydZ0a-HVN25itNQU7NQDnAvlsw1M7fb98b-XgixB+nG1eaH5E58TsPR1byMzZdWvFCA2jKFwVdSiCt0da3evt7jXfh6bvfHZbiPW0XljRGPEAT6gb4KNASDdvJydwAEEAxhN8v9UgluXQuFv0rv8v9raQ6PygvTMM-85vxfA4N8H4JpPwoBbCo9JX5ujxmHCi39kC-3-sgKBMDnxGxUog8EvQUHoLBoFMBKAcEoLQbvWm1hEHMCgRAlAUDyFYyoTQkAkD6HaTpkQ5AFwLikPQQ7Th3DSFsIqssRBvRFgoMWLg3ec9KqIIqOCFB4j0GyMSIgxYijaFIIkYnNACgzCgAEO2dAxJJ4BBoJaLkFAIDUCgNgeocZgCLUiEAA">Open these examples in Meriz</a></div>
+    <p class="mz-small" style="margin-top:14px;max-width:720px">The five models in one document, to open without an account. Change a cardinality and watch the logical model change.</p>
+    <p style="margin-top:24px">To practise on a full case: <a href="/en/exercises/sports-club.html">Sports club</a>. The terms used here are defined in the <a href="/en/merise-glossary.html">Merise glossary</a>.</p>
+  </section>
+  <p class="mz-small" style="margin-top:40px">Updated on 28 November 2026, by Yassine Daif.</p>
+</main>
+
+<footer style="padding: 56px 0 40px; background: var(--surface); border-top: 1px solid var(--line)">
+  <div class="mz-wrap" style="display: flex; flex-direction: column; gap: 36px">
+    <div style="display: flex; flex-wrap: wrap; gap: 32px 56px">
+      <div style="flex: 2 1 280px; display: flex; flex-direction: column; gap: 12px">
+        <a href="/en/" class="mz-logo" aria-label="Meriz home" style="font-size: 19px"><svg viewBox="0 0 191 64" height="26" width="77.6" aria-hidden="true"><rect width="64" height="64" rx="15" fill="var(--logo)" /><path d="M24.3 32 32 15.2 39.7 32" fill="none" stroke="#fff" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round" /><circle cx="24.3" cy="40.4" r="10.5" fill="#fff" /><circle cx="39.7" cy="40.4" r="10.5" fill="#fff" stroke="var(--logo)" stroke-width="3.36" /><path fill="currentColor" d="M86.19 48L80 48L80 16L84.37 16L96.07 34.75L107.77 16L112.14 16L112.14 48L105.99 48L105.99 28.88L98.16 41.45L93.97 41.45L86.19 28.93L86.19 48M128.57 48.46Q125.11 48.46 122.42 46.98Q119.74 45.50 118.17 42.90Q116.60 40.31 116.60 36.98Q116.60 33.71 118.12 31.14Q119.65 28.56 122.29 27.04Q124.93 25.51 128.16 25.51Q131.35 25.51 133.78 26.95Q136.22 28.38 137.60 30.86Q138.99 33.34 138.99 36.48Q138.99 37.08 138.92 37.69Q138.86 38.30 138.67 39.08L122.61 39.12Q122.79 39.81 123.11 40.35Q123.83 41.85 125.25 42.65Q126.66 43.45 128.52 43.45Q130.21 43.45 131.57 42.88Q132.94 42.31 133.94 41.17L137.45 44.68Q135.85 46.54 133.55 47.50Q131.25 48.46 128.57 48.46M122.61 34.66L133.26 34.62Q133.08 33.84 132.80 33.21Q132.17 31.89 131 31.18Q129.84 30.48 128.16 30.48Q126.38 30.48 125.06 31.27Q123.74 32.07 123.06 33.48Q122.79 34.03 122.61 34.66M148.64 48L142.68 48L142.68 26.01L148.64 26.01L148.64 27.97Q148.64 27.93 148.69 27.88Q150.65 25.56 154.33 25.56Q155.93 25.56 157.20 26.08Q158.48 26.61 159.52 27.79L155.79 32.07Q155.29 31.52 154.58 31.25Q153.88 30.98 152.97 30.98Q151.06 30.98 149.85 32.18Q148.64 33.39 148.64 35.85L148.64 48M167.62 48L161.62 48L161.62 26.01L167.62 26.01L167.62 48M164.62 22.46Q163.16 22.46 162.21 21.49Q161.25 20.51 161.25 19.05Q161.25 17.64 162.21 16.64Q163.16 15.64 164.62 15.64Q166.12 15.64 167.06 16.64Q167.99 17.64 167.99 19.05Q167.99 20.51 167.06 21.49Q166.12 22.46 164.62 22.46M189.93 48L171.36 48L171.36 44.59L181.64 31.20L172.18 31.20L172.18 26.01L190.20 26.01L190.20 29.43L179.91 42.81L189.93 42.81" /></svg></a>
+        <p class="mz-small" style="max-width: 320px">Meriz is free software under the AGPL 3.0 licence. Developed by Yassine Daif.</p>
+      </div>
+      <nav class="mz-fl" aria-label="Product" style="flex: 1 1 140px"><p class="mz-fh">Product</p><a href="https://app.meriz.fr/?lang=en">Try it online</a><a href="/en/features.html">Features</a><a href="/en/download.html">Download</a><a href="/en/whats-new-2-0.html">What's new in 2.0</a><a href="/en/alternatives/">Compare tools</a><a href="/en/teachers.html">For teachers</a></nav>
+      <nav class="mz-fl" aria-label="Learn" style="flex: 1 1 140px"><p class="mz-fh">Learn</p><a href="/en/merise.html">The Merise method</a><a href="/en/exercises/">Solved exercises</a><a href="/en/erd-to-sql.html">From ERD to SQL</a><a href="/en/sql-to-diagram.html">SQL script to diagram</a><a href="/en/merise-glossary.html">Merise glossary</a></nav>
+      <nav class="mz-fl" aria-label="Project" style="flex: 1 1 140px"><p class="mz-fh">Project</p><a href="/en/contact.html">Contact</a><a href="/en/legal.html">Legal notice</a><a href="https://github.com/Yassine-Daif/meriz" rel="noopener">Source code</a><a href="https://github.com/Yassine-Daif/meriz/releases" rel="noopener">Releases</a></nav>
+    </div>
+    <p class="mz-small" style="padding-top: 20px; border-top: 1px solid var(--line); font-size: 13px" data-version hidden>Latest release: v1.0.1, published on 18 October 2026.</p>
+  </div>
+</footer>
+
+    <script src="/site.js?v=947c10b98913" defer></script>
+  </body>
+</html>
