@@ -119,6 +119,13 @@ Les boutons « Ouvrir dans Meriz » portent des liens de partage
 dans le fragment, après le `#` : il n'est jamais envoyé au serveur.
 L'appli l'ouvre en lecture et propose d'en garder une copie.
 
+Le badge de version de l'en-tête et les lignes « Dernière version » des
+pieds de page sont remplis par `site.js` (et `telechargement.js`) depuis
+la dernière publication GitHub. Le texte écrit dans le HTML n'est qu'un
+repli, lu sans JavaScript ou si GitHub ne répond pas : le mettre à jour
+à chaque version mineure ou majeure, dans les pages écrites à la main,
+puis régénérer.
+
 L'en-tête et le pied de page sont copiés de `merise.html` et
 `en/merise.html` à chaque génération : après une retouche de ces deux
 blocs, régénérer.
