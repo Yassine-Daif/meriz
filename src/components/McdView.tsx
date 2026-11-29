@@ -7,6 +7,7 @@ import type { McdAction, McdEditorState } from '../model/mcdReducer'
 import type { RemotePresence, CollabSelectionBox } from '../model/collabProvider'
 import type { ValidationProblem } from '../model/validate'
 import { McdCanvas } from '../canvas/McdCanvas'
+import type { PresenceFocus } from '../canvas/deadZone'
 import type { CanvasSelection } from '../canvas/selection'
 import { McdToolbar } from './McdToolbar'
 import { Inspector } from './Inspector'
@@ -57,6 +58,8 @@ interface McdViewProps {
   onDraftLink?: (from: { x: number; y: number } | null) => void
   /** Faux entre pairs d'un groupe : aucune étiquette prof sur les curseurs. */
   teacherTag?: boolean
+  presenceFocus?: PresenceFocus | null
+  onPresenceFocusEnd?: () => void
   /** Bande de co-édition, posée sous la barre d'outils. */
   banner?: ReactNode
   /** Consultation seule : le modèle se parcourt, il ne se modifie pas. */
@@ -92,6 +95,8 @@ export function McdView({
   onSelectionBox,
   onDraftLink,
   teacherTag,
+  presenceFocus,
+  onPresenceFocusEnd,
   banner,
   readOnly = false,
   comments,
@@ -274,6 +279,8 @@ export function McdView({
           onSelectionBox={onSelectionBox}
           onDraftLink={onDraftLink}
           teacherTag={teacherTag}
+          presenceFocus={presenceFocus}
+          onPresenceFocusEnd={onPresenceFocusEnd}
           readOnly={readOnly}
           pins={pins}
           onOpenPin={(commentId) => {

@@ -41,6 +41,8 @@ import type { CommentPin } from './CommentPins'
 import { RemoteSelectionContext } from './remoteSelectionContext'
 import { RemoteSelections } from './RemoteSelections'
 import { RemotePresenceLayer } from './RemotePresenceLayer'
+import { PresenceCamera } from './PresenceCamera'
+import type { PresenceFocus } from './deadZone'
 import { RemoteInk } from './RemoteInk'
 import type { RemotePresence, CollabSelectionBox } from '../model/collabProvider'
 import { useTheme } from '../lib/useTheme'
@@ -72,6 +74,9 @@ interface McdCanvasProps {
   onDraftLink?: (from: { x: number; y: number } | null) => void
   /** Faux entre pairs d'un groupe : aucune étiquette prof sur les curseurs. */
   teacherTag?: boolean
+  /** Aller vers un autre, ou suivre sa vue. */
+  presenceFocus?: PresenceFocus | null
+  onPresenceFocusEnd?: () => void
   /** Bulles de commentaires posées sur le schéma. */
   pins?: CommentPin[]
   onOpenPin?: (commentId: string) => void
@@ -113,6 +118,8 @@ export function McdCanvas({
   onSelectionBox,
   onDraftLink,
   teacherTag = true,
+  presenceFocus = null,
+  onPresenceFocusEnd,
   pins,
   onOpenPin,
   revealedPin = null,
@@ -597,6 +604,7 @@ export function McdCanvas({
         <RemoteSelections others={canvasOthers} nodes={nodes} />
         <RemoteInk others={canvasOthers} localInk={ink?.preview} saved={savedInk} hidden={hideInk} />
         {others && others.length > 0 && <RemotePresenceLayer others={canvasOthers} teacherTag={teacherTag} />}
+        {onPresenceFocusEnd && <PresenceCamera focus={presenceFocus} others={canvasOthers} onEnd={onPresenceFocusEnd} />}
         {pins && pins.length > 0 && onOpenPin && (
           <CommentPins
             pins={pins}

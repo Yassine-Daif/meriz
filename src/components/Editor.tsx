@@ -32,6 +32,9 @@ import { InheritanceStrategyControl } from './InheritanceStrategyControl'
 import { inheritanceNotices } from '../model/inheritance'
 import { SharedCopyNotice } from './SharedCopyNotice'
 import { CollaborationBanner } from './CollaborationBanner'
+import { rosterOf } from './presenceList'
+import type { RosterEntry } from './presenceList'
+import type { PresenceFocus } from '../canvas/deadZone'
 import type { CommentsAccess } from './useComments'
 import { TopBar } from './TopBar'
 import { NavRail } from './NavRail'
@@ -202,6 +205,35 @@ export function Editor({
   const ownerPresent = collab.participants.some((person) => collaboration?.ownerId === undefined
     ? person.role !== 'teacher' : person.id === collaboration.ownerId)
   const linkLost = guest && (collab.state !== 'live' || !collab.synced || !ownerPresent)
+
+  /*
+   * Aller vers un autre présent, ou suivre sa vue. Suivre change aussi
+   * de vue avec lui. Je reprends la main dès que je choisis moi-même une
+   * vue, ou quand il s'en va.
+   */
+  const [presenceFocus, setPresenceFocus] = useState<PresenceFocus | null>(null)
+  const following = presenceFocus?.mode === 'follow' ? presenceFocus.userId : null
+  const followedView = following === null ? null : rosterOf(collab.participants, collab.others, false).find((entry) => entry.person.id === following)?.view ?? null
+  const followedHere = following !== null && collab.participants.some((person) => person.id === following)
+  useEffect(() => {
+    if (following === null) return
+    if (!followedHere) setPresenceFocus(null)
+    else if (followedView !== null) setActiveView(followedView)
+  }, [following, followedHere, followedView, setActiveView])
+  const presence = useMemo(() => ({
+    teacherFirst: role !== 'member',
+    following,
+    onGoTo: (entry: RosterEntry) => {
+      if (entry.view !== null) setActiveView(entry.view)
+      setPresenceFocus(entry.cursor === null ? null : { userId: entry.person.id, mode: 'go', nonce: Date.now() })
+    },
+    onFollow: (userId: number | null) => setPresenceFocus(userId === null ? null : { userId, mode: 'follow', nonce: Date.now() }),
+  }), [role, following, setActiveView])
+  const endPresenceFocus = useCallback(() => setPresenceFocus(null), [])
+  const chooseView = useCallback((view: ViewId) => {
+    setPresenceFocus(null)
+    setActiveView(view)
+  }, [setActiveView])
   const locked = readOnly || linkLost
   /*
    * Le crayon est partagé entre éditeurs autorisés. L’observation ne publie
@@ -406,6 +438,7 @@ export function Editor({
           readOnly={locked}
           participants={collaboration ? collab.participants : undefined}
           others={collab.others}
+          presence={presence}
           mcdVisible={activeView === 'mcd'}
           canUndo={canUndo}
           canRedo={canRedo}
@@ -414,7 +447,7 @@ export function Editor({
         />
 
         <div className="flex min-h-0 flex-1">
-          <NavRail allowedViews={allowedViews} activeView={activeView} onSelectView={setActiveView} />
+          <NavRail allowedViews={allowedViews} activeView={activeView} onSelectView={chooseView} />
 
           <main ref={viewRef} id="contenu" className="flex min-h-0 min-w-0 flex-1 flex-col">
             {onKeepCopy && <SharedCopyNotice onKeepCopy={onKeepCopy} />}
@@ -445,6 +478,8 @@ export function Editor({
               onInkStroke={canInk ? collab.reportInk : undefined}
               // Entre pairs d'un groupe, personne n'est prof de personne.
               teacherTag={role !== 'member'}
+              presenceFocus={presenceFocus}
+              onPresenceFocusEnd={collaboration ? endPresenceFocus : undefined}
               banner={
                 collaboration || onStartCollaboration ? (
                   <CollaborationBanner

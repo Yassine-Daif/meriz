@@ -191,8 +191,6 @@ export const englishExtras: Readonly<Record<string, string>> = {
   "propriétés au dictionnaire": "dictionary properties",
   "table dérivée du MCD": "table generated from the MCD",
   "tables dérivées du MCD": "tables generated from the MCD",
-  " travaillent": " are working",
-  " travaille": " is working",
   " et ": " and ",
   "1 document en attente d’envoi": "1 document waiting to sync",
   "{0} documents en attente d’envoi": "{0} documents waiting to sync",

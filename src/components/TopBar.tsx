@@ -9,7 +9,8 @@ import { FileActions } from './FileActions'
 import { DocumentNameField } from './DocumentNameField'
 import { SyncStatus } from './SyncStatus'
 
-import { ParticipantList } from './ParticipantList'
+import { PresenceRoster } from './PresenceRoster'
+import type { PresenceControls } from './PresenceRoster'
 import type { CollabUser, RemotePresence } from '../model/collabProvider'
 import { BackButton } from './ui/BackButton'
 import { Badge } from './ui/Badge'
@@ -44,6 +45,8 @@ interface TopBarProps {
   /** Co-édition : qui d'autre est là, en pastilles. */
   participants?: CollabUser[]
   others?: RemotePresence[]
+  /** Prof en tête, aller à une personne, la suivre. */
+  presence?: PresenceControls
   mcdVisible: boolean
   canUndo: boolean
   canRedo: boolean
@@ -90,6 +93,7 @@ export function TopBar({
   readOnly = false,
   participants,
   others = [],
+  presence,
   mcdVisible,
   canUndo,
   canRedo,
@@ -172,7 +176,7 @@ export function TopBar({
 
       </div>
       <div className="editor-personal-row">
-        {participants && participants.length > 0 && <div className="editor-participants"><ParticipantList participants={participants} others={others} /></div>}
+        {participants && <div className="editor-participants" data-empty={participants.length === 0}><PresenceRoster participants={participants} others={others} teacherFirst={presence?.teacherFirst ?? true} following={presence?.following ?? null} onGoTo={presence?.onGoTo} onFollow={presence?.onFollow} /></div>}
         <div className="editor-personal-actions"><AccountStatus compact /><PreferencesControl /></div>
       </div>
     </header>
