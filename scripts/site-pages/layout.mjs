@@ -14,7 +14,7 @@ export const site = path.join(root, 'site')
 export const ORIGIN = 'https://meriz.fr'
 export const APP = 'https://app.meriz.fr/'
 /** Date affichée et inscrite au sitemap : celle du dernier changement de contenu. */
-export const UPDATED = '2026-11-28'
+export const UPDATED = '2026-11-30'
 const updatedOn = (locale) => new Date(`${UPDATED}T12:00:00Z`).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 
 export const L = {
@@ -119,8 +119,9 @@ export function document(lang, page, main) {
 
 <main id="contenu" class="mz-wrap mz-ex">
   <nav class="mz-ex-crumbs mz-small" aria-label="${L[lang].breadcrumb}">${crumbs}</nav>
-${main}
-  <p class="mz-small" style="margin-top:40px">${L[lang].updated}</p>
+${main}${page.sources ? `
+  ${page.sources}` : ''}
+  <p class="mz-small" style="margin-top:${page.sources ? 12 : 40}px">${L[lang].updated}</p>
 </main>
 
 ${footer}

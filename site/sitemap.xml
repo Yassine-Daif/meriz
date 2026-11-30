@@ -4,8 +4,8 @@
   <url><loc>https://meriz.fr/en/</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://meriz.fr/fonctionnalites.html</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://meriz.fr/en/features.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/merise.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/en/merise.html</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://meriz.fr/merise.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/en/merise.html</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://meriz.fr/nouveautes-2-0.html</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://meriz.fr/en/whats-new-2-0.html</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://meriz.fr/telecharger.html</loc><lastmod>2026-11-28</lastmod></url>
@@ -15,63 +15,65 @@
   <url><loc>https://meriz.fr/mentions-legales.html</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://meriz.fr/en/legal.html</loc><lastmod>2026-11-30</lastmod></url>
   <!-- pages générées par scripts/build-site-pages.mjs -->
-  <url><loc>https://meriz.fr/exercices/club-de-sport.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/exercices/bibliotheque.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/exercices/bulletin-de-notes.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/exercices/boutique-en-ligne.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/exercices/college.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/exercices/location-de-voitures.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/exercices/entreprise.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/exercices/agence-de-voyages.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/exercices/hotel.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/exercices/emploi-du-temps.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/exercices/hopital.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/exercices/universite.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/exercices/</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/sql-vers-mcd.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/mcd-vers-sql.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/mcd-vers-uml.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/alternatives/</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/alternatives/analysesi.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/alternatives/looping.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/alternatives/jmerise.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/alternatives/mocodo.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/alternatives/windesign.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/alternatives/outils-de-dessin.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/cardinalites-merise.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/normalisation-base-de-donnees.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/glossaire-merise.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/meriz-bts-sio.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/meriz-but-informatique.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/professeurs.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/en/exercises/sports-club.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/en/exercises/library.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/en/exercises/report-card.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/en/exercises/online-shop.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/en/exercises/middle-school.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/en/exercises/car-rental.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/en/exercises/company.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/en/exercises/travel-agency.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/en/exercises/hotel.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/en/exercises/timetable.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/en/exercises/hospital.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/en/exercises/university.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/en/exercises/</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/en/sql-to-diagram.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/en/erd-to-sql.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/en/erd-to-uml.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/en/alternatives/</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/en/alternatives/analysesi.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/en/alternatives/looping.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/en/alternatives/jmerise.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/en/alternatives/mocodo.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/en/alternatives/windesign.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/en/alternatives/diagram-tools.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/en/merise-cardinalities.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/en/database-normalization.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/en/merise-glossary.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/en/meriz-bts-sio.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/en/meriz-but-informatique.html</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/en/teachers.html</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://meriz.fr/exercices/club-de-sport.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/exercices/bibliotheque.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/exercices/bulletin-de-notes.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/exercices/boutique-en-ligne.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/exercices/college.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/exercices/location-de-voitures.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/exercices/entreprise.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/exercices/agence-de-voyages.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/exercices/hotel.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/exercices/emploi-du-temps.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/exercices/hopital.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/exercices/universite.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/exercices/</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/sql-vers-mcd.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/mcd-vers-sql.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/mcd-vers-uml.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/alternatives/</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/alternatives/analysesi.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/alternatives/looping.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/alternatives/jmerise.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/alternatives/mocodo.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/alternatives/windesign.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/alternatives/outils-de-dessin.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/cardinalites-merise.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/normalisation-base-de-donnees.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/glossaire-merise.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/meriz-bts-sio.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/meriz-but-informatique.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/professeurs.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/sources.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/en/exercises/sports-club.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/en/exercises/library.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/en/exercises/report-card.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/en/exercises/online-shop.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/en/exercises/middle-school.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/en/exercises/car-rental.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/en/exercises/company.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/en/exercises/travel-agency.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/en/exercises/hotel.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/en/exercises/timetable.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/en/exercises/hospital.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/en/exercises/university.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/en/exercises/</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/en/sql-to-diagram.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/en/erd-to-sql.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/en/erd-to-uml.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/en/alternatives/</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/en/alternatives/analysesi.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/en/alternatives/looping.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/en/alternatives/jmerise.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/en/alternatives/mocodo.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/en/alternatives/windesign.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/en/alternatives/diagram-tools.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/en/merise-cardinalities.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/en/database-normalization.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/en/merise-glossary.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/en/meriz-bts-sio.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/en/meriz-but-informatique.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/en/teachers.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/en/sources.html</loc><lastmod>2026-11-30</lastmod></url>
   <!-- fin des pages générées -->
 </urlset>

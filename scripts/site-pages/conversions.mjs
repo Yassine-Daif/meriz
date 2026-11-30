@@ -4,6 +4,7 @@
  * montré est celui que Meriz fait, pas une version recopiée à la main.
  */
 import { APP, L, associationTable, breadcrumbLd, document, esc, mldTableLines, modelView, shareLink, techArticleLd } from './layout.mjs'
+import { sourcesNote } from './sources.mjs'
 
 export const CONVERSION_PATHS = {
   sql: { fr: '/mcd-vers-sql.html', en: '/en/erd-to-sql.html' },
@@ -103,6 +104,7 @@ export function erdToSqlPage(app, lang, list) {
     crumbs: [{ name: L[lang].home, path: fr ? '/' : '/en/' }, { name: fr ? 'Du MCD au SQL' : 'From ERD to SQL', path }],
   }
   page.jsonLd = [breadcrumbLd(page), techArticleLd(page, lang)]
+  page.sources = sourcesNote(lang, ['pgConstraints', 'mysqlForeignKeys', 'pgTypes'])
 
   const t = fr
     ? { eyebrow: 'Passage au relationnel', h1: 'Du MCD au script SQL', lead: "Le MCD décrit les données et leurs liens, sans penser aux tables. Le passage au MLD applique quelques règles fixes, toujours les mêmes, puis le MPD donne à chaque colonne un type SQL. Voici ces règles, chacune sur un exercice corrigé, avec le résultat que Meriz produit.", rules: 'Les règles, une par une', inMcd: 'Dans le MCD', inMld: 'Au MLD', inSql: 'En SQL (MySQL)', from: 'Exemple tiré de l’exercice', inheritance: "L'héritage : trois façons de faire", inheritanceText: "Une spécialisation n'a pas de traduction unique. Meriz propose trois stratégies, choisies pour tout le document. Les voici sur l'exercice", types: 'Les types, de Merise à la base', typesText: "Le MCD ne connaît que sept types. Le MPD les traduit selon la base visée, et chaque colonne peut ensuite recevoir un autre type à la main. Un texte prend la taille de sa propriété, 255 caractères sans taille.", type: 'Type du MCD', full: 'Un script complet, dans les deux bases', fullText: "L'exercice Bibliothèque en entier. Les tables sont créées dans l'ordre de leurs dépendances, puis les clés étrangères sont ajoutées par ALTER TABLE.", open: 'Ouvrir cet exemple dans Meriz', limits: 'Ce que Meriz ne fait pas', limitsList: ['Deux bases seulement : MySQL et PostgreSQL. Pas d’Oracle, de SQL Server ni de SQLite.', 'Les index, les vues, les déclencheurs et les contraintes CHECK ne sont pas générés.', "La génération de code Laravel et Symfony crée les tables et les clés de l'héritage, mais pas de méthode de relation pour le lien « est un »."], other: 'Le chemin inverse, d’un script existant vers un MCD, est décrit dans', otherLink: 'voir un script SQL en schéma', practise: 'Pour vous entraîner, chaque', practiseLink: 'exercice corrigé', practiseEnd: 'donne son MLD et son SQL.' }
@@ -232,6 +234,7 @@ export function erdToUmlPage(app, lang, list) {
     crumbs: [{ name: L[lang].home, path: fr ? '/' : '/en/' }, { name: fr ? 'Du MCD à l’UML' : 'From ERD to UML', path }],
   }
   page.jsonLd = [breadcrumbLd(page), techArticleLd(page, lang)]
+  page.sources = sourcesNote(lang, ['omgUml'])
 
   const cardinalities = [{ min: 0, max: 1 }, { min: 1, max: 1 }, { min: 0, max: 'n' }, { min: 1, max: 'n' }]
   const t = fr

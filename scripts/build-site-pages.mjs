@@ -2,7 +2,8 @@
  * Pages du site tirées de l'application, en français et en anglais :
  * exercices corrigés, « script SQL en schéma », « du MCD au SQL »,
  * « du MCD à l'UML », les comparaisons avec d'autres outils, les guides
- * cardinalités, normalisation et glossaire, et les pages par public.
+ * cardinalités, normalisation et glossaire, les pages par public et la
+ * page des sources.
  *
  * Le code de l'application est chargé par Vite : énoncés, corrigés, MLD,
  * SQL, UML et import viennent des mêmes fonctions que dans Meriz. Le site
@@ -20,6 +21,7 @@ import { CONVERSION_PATHS, erdToSqlPage, erdToUmlPage } from './site-pages/conve
 import { ALTERNATIVES_ROOT, TOOLS, alternativePage, alternativesIndex, toolPath } from './site-pages/alternatives.mjs'
 import { GUIDE_PATHS, cardinalitiesPage, glossaryPage, normalizationPage } from './site-pages/guides.mjs'
 import { AUDIENCE_PATHS, btsPage, butPage, teachersPage } from './site-pages/audiences.mjs'
+import { SOURCES_PATH, sourcesPage } from './site-pages/sources.mjs'
 import { APP, L, ORIGIN, UPDATED, breadcrumbLd, document, esc, root, shareLink, site, slugify, solutionBlock, techArticleLd } from './site-pages/layout.mjs'
 
 const check = process.argv.includes('--check')
@@ -320,6 +322,7 @@ try {
     outputs.set(AUDIENCE_PATHS.bts[lang], btsPage(lang, list))
     outputs.set(AUDIENCE_PATHS.but[lang], butPage(lang, list))
     outputs.set(AUDIENCE_PATHS.teachers[lang], teachersPage(lang))
+    outputs.set(SOURCES_PATH[lang], sourcesPage(lang))
   }
   app.runtime.setLanguage('fr')
 } finally {

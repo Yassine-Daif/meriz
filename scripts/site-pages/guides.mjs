@@ -5,6 +5,7 @@
  */
 import { APP, L, ORIGIN, UPDATED, breadcrumbLd, document, esc, mldTableLines, shareLink, techArticleLd } from './layout.mjs'
 import { CONVERSION_PATHS } from './conversions.mjs'
+import { sourceUrl, sourcesNote } from './sources.mjs'
 
 export const GUIDE_PATHS = {
   cardinalities: { fr: '/cardinalites-merise.html', en: '/en/merise-cardinalities.html' },
@@ -144,6 +145,7 @@ export function cardinalitiesPage(app, lang, exerciseList) {
     crumbs: [home(lang), { name: fr ? 'Cardinalités Merise' : 'Merise cardinalities', path }],
   }
   page.jsonLd = [breadcrumbLd(page), techArticleLd(page, lang)]
+  page.sources = sourcesNote(lang, ['chen1976', 'wikiEr'])
 
   app.runtime.setLanguage(lang)
   const cases = cardinalityCases(lang).map((c) => {
@@ -301,6 +303,7 @@ export function normalizationPage(app, lang, exerciseList) {
     crumbs: [home(lang), { name: fr ? 'Normalisation' : 'Normalization', path }],
   }
   page.jsonLd = [breadcrumbLd(page), techArticleLd(page, lang)]
+  page.sources = sourcesNote(lang, ['codd1970', 'kent1983', 'wikiNormal'])
   const meriz = app.mld.mcdToMld(shop.parsed.state.mcd)
   const link = shareLink(lang, app.persistence.serializeModel(shop.parsed.state, shop.parsed.mpdSettings ?? app.mpd.DEFAULT_MPD_SETTINGS, fr ? `${shop.title} (corrigé)` : `${shop.title} (solution)`))
 
@@ -326,7 +329,7 @@ export function normalizationPage(app, lang, exerciseList) {
     ? {
         eyebrow: 'Guide', h1: 'La normalisation d’une base de données',
         lead: 'Normaliser, c’est découper les tables pour qu’une information ne soit écrite qu’à un seul endroit. Sinon, la changer oblige à la changer partout, et un oubli laisse la base se contredire. Les formes normales sont des paliers : chacun retire une sorte de répétition.',
-        df: 'Une seule notion à connaître', dfText: 'Une <strong>dépendance fonctionnelle</strong> A → B dit qu’une valeur de A détermine une seule valeur de B. Le numéro d’un client détermine son nom : numeroClient → nomClient. Toutes les formes normales se formulent avec elle. Edgar F. Codd, l’auteur du modèle relationnel, les a définies au début des années 1970, entre autres dans <a href="https://research.ibm.com/publications/normalized-data-base-structure-a-brief-tutorial">son tutoriel de 1971 sur la structure normalisée des bases</a>.',
+        df: 'Une seule notion à connaître', dfText: 'Une <strong>dépendance fonctionnelle</strong> A → B dit qu’une valeur de A détermine une seule valeur de B. Le numéro d’un client détermine son nom : numeroClient → nomClient. Toutes les formes normales se formulent avec elle. Edgar F. Codd, l’auteur du modèle relationnel, les a définies au début des années 1970, entre autres dans <a href="' + sourceUrl('codd1971', lang) + '">son tutoriel de 1971 sur la structure normalisée des bases</a>.',
         start: 'Le point de départ', startText: 'Une boutique range tout dans une seule table :',
         nf1Title: 'Première forme normale (1FN)', nf1Rule: 'Chaque colonne contient une valeur simple, pas une liste ni un groupe répété.',
         nf1Text: 'La liste de produits casse la règle : impossible de chercher les commandes qui contiennent un stylo sans découper le texte. On fait une ligne par produit commandé. La clé devient le couple numéro de commande et référence du produit :',
@@ -348,7 +351,7 @@ export function normalizationPage(app, lang, exerciseList) {
     : {
         eyebrow: 'Guide', h1: 'Database normalization',
         lead: 'Normalizing means splitting tables so that each fact is stored in one place only. Otherwise, changing it means changing it everywhere, and one miss leaves the database contradicting itself. Normal forms are steps: each one removes one kind of repetition.',
-        df: 'The one concept you need', dfText: 'A <strong>functional dependency</strong> A → B says that a value of A determines a single value of B. A customer’s number determines their name: customerNumber → customerName. Every normal form is stated with it. Edgar F. Codd, who created the relational model, defined them in the early 1970s, among others in <a href="https://research.ibm.com/publications/normalized-data-base-structure-a-brief-tutorial">his 1971 tutorial on normalized database structure</a>.',
+        df: 'The one concept you need', dfText: 'A <strong>functional dependency</strong> A → B says that a value of A determines a single value of B. A customer’s number determines their name: customerNumber → customerName. Every normal form is stated with it. Edgar F. Codd, who created the relational model, defined them in the early 1970s, among others in <a href="' + sourceUrl('codd1971', lang) + '">his 1971 tutorial on normalized database structure</a>.',
         start: 'The starting point', startText: 'A shop keeps everything in a single table:',
         nf1Title: 'First normal form (1NF)', nf1Rule: 'Each column holds a single value, not a list or a repeating group.',
         nf1Text: 'The product list breaks the rule: you cannot find the orders containing a pen without parsing text. We write one row per ordered product. The key becomes the pair order number and product code:',
@@ -442,7 +445,7 @@ function glossaryTerms(lang) {
       ['forme-normale', 'Forme normale', 'Palier de qualité d’une table (1FN, 2FN, 3FN, Boyce-Codd). Chaque palier retire une sorte de répétition.', g.normalization.fr],
       ['identifiant', 'Identifiant', 'Attribut, ou groupe d’attributs, qui distingue chaque occurrence d’une entité. Il devient la clé primaire.', m('etape-3')],
       ['identification-relative', 'Identification relative (R)', 'Marque d’une patte (1,1) : l’entité au bout est identifiée en partie par l’entité en face.', m('entite-faible')],
-      ['merise', 'Merise', 'Méthode française d’analyse et de conception des systèmes d’information, née à la fin des années 1970.', m('etape-1')],
+      ['merise', 'Merise', 'Méthode française d’analyse et de conception des systèmes d’information, née dans les années 1970.', m('etape-1')],
       ['mcd', 'MCD', 'Modèle conceptuel des données : entités, associations et cardinalités, sans aucun choix technique.', m('etape-1')],
       ['mld', 'MLD', 'Modèle logique des données : les tables, leurs clés primaires et étrangères, tirées du MCD par des règles fixes.', m('etape-6')],
       ['mpd', 'MPD', 'Modèle physique des données : le MLD adapté à un SGBD, avec les types SQL réels comme VARCHAR ou INT.', m('etape-7')],
@@ -477,7 +480,7 @@ function glossaryTerms(lang) {
     ['forme-normale', 'Normal form', 'A quality level of a table (1NF, 2NF, 3NF, Boyce-Codd). Each level removes one kind of repetition.', g.normalization.en],
     ['identifiant', 'Identifier', 'The attribute or attributes that tell each occurrence of an entity apart. It becomes the primary key.', m('etape-3')],
     ['identification-relative', 'Relative identification (R)', 'A mark on a (1,1) leg: the entity at that end is partly identified by the entity on the other side.', m('entite-faible')],
-    ['merise', 'Merise', 'A French method for analysing and designing information systems, created in the late 1970s.', m('etape-1')],
+    ['merise', 'Merise', 'A French method for analysing and designing information systems, created in the 1970s.', m('etape-1')],
     ['mcd', 'MCD (conceptual data model)', 'Entities, relationships and cardinalities, with no technical choice yet.', m('etape-1')],
     ['mld', 'MLD (logical data model)', 'The tables, their primary and foreign keys, derived from the conceptual model by fixed rules.', m('etape-6')],
     ['mpd', 'MPD (physical data model)', 'The logical model fitted to a database engine, with real SQL types such as VARCHAR or INT.', m('etape-7')],
@@ -515,6 +518,7 @@ export function glossaryPage(lang) {
     dateModified: UPDATED,
     hasDefinedTerm: terms.map(([anchor, term, definition]) => ({ '@type': 'DefinedTerm', name: term, description: definition, url: `${ORIGIN}${path}#${anchor}` })),
   }]
+  page.sources = sourcesNote(lang, ['wikiMerise', 'chen1976', 'codd1970'])
   const letters = [...new Set(terms.map(([, term]) => term.charAt(0).toUpperCase().normalize('NFD').charAt(0)))]
   const main = `
   <div class="mz-eb" style="margin-top:24px"><span class="mz-eb-d"></span><span class="mz-eb-l"></span><span class="mz-eb-t">${fr ? 'Référence' : 'Reference'}</span></div>

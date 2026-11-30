@@ -449,6 +449,9 @@ body.p-telecharger .mz-os{flex:1 0 auto;max-width:100%;padding-top:8px;padding-b
 .mz .mz-ex-term dd{margin:6px 0 0;line-height:1.65;overflow-wrap:anywhere}
 .mz-ex-letters .mz-card{min-width:40px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;font-size:15px;text-decoration:none}
 .mz-ex-letters .mz-card:hover{border-color:var(--accent);color:var(--accent)}
+.mz-ex-toc{margin:24px 0 0;padding-left:24px;columns:2 260px;column-gap:40px;max-width:760px}
+.mz-ex-toc li{padding:3px 0;line-height:1.5;break-inside:avoid}
+.mz-ex .mz-h2[id]{scroll-margin-top:96px}
 .mz-ex-pager a:nth-child(2){text-align:center}
 .mz-ex-pager a:last-child{text-align:right}
 @media (max-width:760px){.mz-ex-pager{grid-template-columns:1fr}.mz-ex-pager a:nth-child(n){text-align:left}}

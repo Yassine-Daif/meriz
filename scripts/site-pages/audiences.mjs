@@ -7,6 +7,7 @@
 import { APP, L, breadcrumbLd, document, esc, techArticleLd } from './layout.mjs'
 import { CONVERSION_PATHS } from './conversions.mjs'
 import { GUIDE_PATHS } from './guides.mjs'
+import { sourceUrl, sourcesNote } from './sources.mjs'
 
 export const AUDIENCE_PATHS = {
   bts: { fr: '/meriz-bts-sio.html', en: '/en/meriz-bts-sio.html' },
@@ -15,10 +16,7 @@ export const AUDIENCE_PATHS = {
 }
 
 const VERIFIED = { fr: '28 novembre 2026', en: '28 November 2026' }
-const SOURCES = {
-  rncp: 'https://www.francecompetences.fr/recherche/rncp/40792/',
-  but: 'https://www.enseignementsup-recherche.gouv.fr/sites/default/files/2023-12/informatique-30855.pdf',
-}
+const SOURCES = { rncp: sourceUrl('rncp', 'fr'), but: sourceUrl('butProgramme', 'fr') }
 const PAGES = {
   features: { fr: '/fonctionnalites.html', en: '/en/features.html' },
   download: { fr: '/telecharger.html', en: '/en/download.html' },
@@ -54,6 +52,7 @@ export function btsPage(lang, exercises) {
     crumbs: [home(lang), { name: fr ? 'Meriz pour le BTS SIO' : 'Meriz for the BTS SIO', path }],
   }
   page.jsonLd = [breadcrumbLd(page), techArticleLd(page, lang)]
+  page.sources = sourcesNote(lang, ['rncp'])
   const main = fr
     ? intro('Pour les étudiants', 'Meriz pour le BTS SIO', 'En option SLAM, vous concevez des bases de données et les applications qui s’en servent. Meriz couvre la partie conception : du dictionnaire des données au script SQL, puis au code d’un framework. Gratuit, sans compte obligatoire.')
       + section('referentiel', 'Ce que dit le référentiel', `
@@ -127,6 +126,7 @@ export function butPage(lang, exercises) {
     crumbs: [home(lang), { name: fr ? 'Meriz pour le BUT Informatique' : 'Meriz for the BUT', path }],
   }
   page.jsonLd = [breadcrumbLd(page), techArticleLd(page, lang)]
+  page.sources = sourcesNote(lang, ['butProgramme', 'butBo2022'])
   const source = fr
     ? `<a href="${SOURCES.but}">programme national du BUT Informatique</a> (2022, mis à jour en 2023)`
     : `<a href="${SOURCES.but}">national programme of the BUT in computer science</a> (2022, updated 2023, in French)`
@@ -197,6 +197,7 @@ export function teachersPage(lang) {
     crumbs: [home(lang), { name: fr ? 'Pour les professeurs' : 'For teachers', path }],
   }
   page.jsonLd = [breadcrumbLd(page), techArticleLd(page, lang)]
+  page.sources = sourcesNote(lang, ['rncp', 'butProgramme'])
   const main = fr
     ? intro('Pour les professeurs', 'Enseigner Merise avec Meriz', 'Une classe, des devoirs, un suivi pendant la séance et une correction sur le schéma lui-même. Gratuit, dans le navigateur, sans rien installer dans la salle.')
       + section('demarrer', 'Ouvrir votre espace', `

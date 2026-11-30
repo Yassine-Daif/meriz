@@ -87,7 +87,7 @@ UML viennent des mêmes fonctions que dans Meriz. Le texte écrit à la
 main est dans `scripts/site-pages/` : `content.mjs` (pièges, script
 d'exemple), `conversions.mjs` (règles de passage), `alternatives.mjs`
 (comparaisons), `guides.mjs` (guides et glossaire) et `audiences.mjs`
-(pages par public). `layout.mjs` porte le gabarit commun.
+(pages par public), `sources.mjs` (sources et bibliographie). `layout.mjs` porte le gabarit commun.
 
 Les comparaisons citent d'autres outils. Chaque fait vient de leur page
 officielle, lue à la date `VERIFIED` d'`alternatives.mjs`. À relire au
@@ -98,6 +98,20 @@ fiche RNCP40792 de France compétences et le programme national du BUT
 Informatique (2022, mis à jour en 2023). Faits lus à la date `VERIFIED`
 d'`audiences.mjs`. À relire chaque année, à la rentrée : un référentiel
 rénové change les blocs, les ressources et leurs numéros.
+
+La page « Sources et bibliographie » (`sources.html`, `en/sources.html`)
+sort de `sources.mjs`. Ce fichier est le seul endroit où vivent les
+adresses des sources : articles (par leur DOI), normes, documentations,
+programmes, livres (ISBN et notice Sudoc, jamais de lien marchand). Les
+autres modules les citent par leur clé (`sourceUrl`, et `sourcesNote`
+pour la ligne « Sources » en bas de page). Pour changer une adresse, on
+la change là, puis on régénère. `merise.html` et `en/merise.html`, écrits
+à la main, citent Wikipédia et la notice Sudoc dans « D'où vient
+Merise » : à reprendre à la main si ces adresses changent. Les liens
+ont été ouverts à la date `CHECKED` de `sources.mjs`. Les relire une fois
+par an, hors CI (les sites tiers ne doivent pas faire échouer le build).
+Les pages de l’ACM (doi.org) et de dev.mysql.com refusent les robots : un 403 venant d'elles
+n'est pas un lien mort.
 
 Le guide des cardinalités montre les messages de la vérification tels
 que l'appli les affiche (`src/model/validate.ts`). Un message reformulé
