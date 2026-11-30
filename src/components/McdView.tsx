@@ -120,6 +120,7 @@ export function McdView({
   const [layerDirty, setLayerDirty] = useState(false)
   const [revealed, setRevealed] = useState<{ id: string; nonce: number } | null>(null)
   const [showInk, setShowInk] = useState(true)
+  const [inkNotice, setInkNotice] = useState<string | null>(null)
   const [pencil, setPencil] = useState(false)
   const [annotating, setAnnotating] = useState<string | null>(null)
 
@@ -263,12 +264,18 @@ export function McdView({
         onGenerate={onGenerate}
         readOnly={readOnly}
         panel={{ open: panelOpen, onToggle: () => setPanelOpen(open => !open), controls: panelId, buttonId: panelButtonId }}
+        comment={comments ? { active: placing, onToggle: () => { setPencil(false); setPlacing((value) => !value); setThreadOpen(true) } } : undefined}
         pencil={
           onInkStroke
             ? {
                 active: pencil,
                 onSelect: () => { setPencil(false); setPlacing(false); annotation.onStroke(null) },
                 onToggle: () => {
+                  // Dessiner sans voir ses traits n'a pas de sens : le crayon les réaffiche.
+                  if (!pencil && !showInk) {
+                    setShowInk(true)
+                    setInkNotice(t("Traits de crayon réaffichés."))
+                  }
                   setPencil((active) => {
                     if (active) annotation.onStroke(null)
                     else setPlacing(false)
@@ -283,12 +290,12 @@ export function McdView({
         canDraw={!!onInkStroke}
         drawingActive={pencil}
         duration={annotation.duration} onDuration={annotation.setDuration}
-        visible={showInk} onToggleVisible={() => setShowInk((value) => !value)} onClear={annotation.clear}
+        visible={showInk} onToggleVisible={() => { setInkNotice(null); setShowInk((value) => !value) }} onClear={annotation.clear}
         saved={thread.drawings} onDelete={thread.remove}
-        onComment={() => { setPencil(false); setPlacing((value) => !value); setThreadOpen(true) }}
       />}
       {annotation.error && <Notice tone="error" action={<Button size="sm" onClick={() => void annotation.retry()}>{t("Réessayer (")}{annotation.pendingCount})</Button>}>{annotation.error}</Notice>}
       <LiveAnnouncement message={annotating} />
+      <LiveAnnouncement message={inkNotice} />
       {banner}
       <div className="relative flex min-h-0 flex-1">
         <McdCanvas

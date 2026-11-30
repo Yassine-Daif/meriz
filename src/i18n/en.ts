@@ -78,9 +78,11 @@ export const english: Readonly<Record<string, string>> = {
   "Conserver dans le document": "Keep in this document",
   "Effacer mes traits temporaires": "Clear my temporary drawings",
   "Effacer mes traits": "Clear my drawings",
-  "Masquer les annotations": "Hide annotations",
-  "Afficher les annotations": "Show annotations",
-  "Masquées sur cet écran seulement.": "Hidden on this screen only.",
+  "Masquer les traits de crayon": "Hide pen strokes",
+  "Afficher les traits de crayon": "Show pen strokes",
+  "Traits masqués sur votre écran seulement. Les autres les voient.": "Strokes hidden on your screen only. Others still see them.",
+  "Traits masqués sur votre écran : vous dessinez sans voir vos traits. Les autres les voient.": "Strokes hidden on your screen: you are drawing without seeing your strokes. Others see them.",
+  "Cache ou montre les traits de crayon sur votre écran. Les commentaires restent affichés, et les autres voient toujours les traits.": "Hides or shows pen strokes on your screen. Comments stay visible, and others still see the strokes.",
   "Traits conservés (": "Saved drawings (",
   " · annotation conservée": " · saved drawing",
   "Effacer pour tous": "Delete for everyone",
@@ -1482,5 +1484,8 @@ export const english: Readonly<Record<string, string>> = {
   "Corriger et noter": "Grade and give feedback",
   "Créer et modifier les devoirs": "Create and edit assignments",
   "Gérer les élèves et le code": "Manage students and the code",
-  "Gérer les cours et la bibliothèque": "Manage lessons and the library"
+  "Gérer les cours et la bibliothèque": "Manage lessons and the library",
+  "Traits de crayon réaffichés.": "Pen strokes shown again.",
+  "Zones de sélection des participants": "Participants’ selection areas",
+  "Avec vous": "With you"
 }

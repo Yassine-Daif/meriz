@@ -39,6 +39,8 @@ import { useGestureStream } from './gestureStream'
 import { RemoteSelectionContext } from './remoteSelectionContext'
 import { RemoteSelections } from './RemoteSelections'
 import { RemotePresenceLayer } from './RemotePresenceLayer'
+import { usePresenceClock } from './presenceClock'
+import { useMotion } from '../lib/useMotion'
 import { PresenceCamera } from './PresenceCamera'
 import type { PresenceFocus } from './deadZone'
 import { RemoteInk } from './RemoteInk'
@@ -126,6 +128,9 @@ export function McdCanvas({
 }: McdCanvasProps) {
   const locale = useLanguage()
   const canvasOthers = useMemo(() => (others ?? []).filter((other) => !other.view || other.view === 'mcd'), [others])
+  // Curseur, sélection et cadre des autres suivent une seule horloge (voir presenceClock).
+  const { enabled: smoothPresence } = useMotion()
+  const presence = usePresenceClock(canvasOthers, state.layout, smoothPresence)
   const selectionBoxReporter = useRef(onSelectionBox)
   selectionBoxReporter.current = onSelectionBox
   const store = useStoreApi<McdFlowNode, McdFlowEdge>()
@@ -566,7 +571,7 @@ export function McdCanvas({
   return (
     <section ref={paneRef} aria-label={t("Zone de dessin du MCD")} className="relative min-h-0 min-w-0 flex-1 bg-canvas">
       <McdDispatchContext.Provider value={dispatch}>
-      <RemoteSelectionContext.Provider value={canvasOthers}>
+      <RemoteSelectionContext.Provider value={presence.selections}>
       <InheritanceArrowDefs />
       <ReactFlow<McdFlowNode, McdFlowEdge>
         nodes={nodes}
@@ -609,9 +614,9 @@ export function McdCanvas({
         proOptions={{ hideAttribution: true }}
       >
         <Background gap={16} />
-        <RemoteSelections others={canvasOthers} nodes={nodes} />
+        <RemoteSelections others={presence.selections} nodes={nodes} />
         <RemoteInk others={canvasOthers} localInk={ink?.preview} saved={savedInk} hidden={hideInk} />
-        {others && others.length > 0 && <RemotePresenceLayer others={canvasOthers} teacherTag={teacherTag} />}
+        {others && others.length > 0 && <RemotePresenceLayer others={canvasOthers} clock={presence.clock} smooth={smoothPresence} teacherTag={teacherTag} />}
         {onPresenceFocusEnd && <PresenceCamera focus={presenceFocus} others={canvasOthers} onEnd={onPresenceFocusEnd} />}
         {commentLayer}
       </ReactFlow>

@@ -121,7 +121,7 @@ export function TopBar({
           // Base ou corrigé d'un devoir : le titre vient du devoir, il ne
           // se renomme pas depuis l'outil de dessin.
           <p className="flex min-w-0 items-center gap-2">
-            {contentLabel && <Badge tone="accent">{contentLabel}</Badge>}
+            {contentLabel && <Badge tone="accent" title={contentLabel}>{contentLabel}</Badge>}
             <span className="truncate text-sm font-semibold text-ink">{documentName}</span>
           </p>
         )}
@@ -176,7 +176,11 @@ export function TopBar({
 
       </div>
       <div className="editor-personal-row">
-        {participants && <div className="editor-participants" data-empty={participants.length === 0}><PresenceRoster participants={participants} others={others} teacherFirst={presence?.teacherFirst ?? true} following={presence?.following ?? null} onGoTo={presence?.onGoTo} onFollow={presence?.onFollow} /></div>}
+        {participants && <div className="editor-participants flex items-center gap-2" data-empty={participants.length === 0}>
+          {/* Distingue les autres de son propre compte, posé juste à côté. */}
+          <span className="hidden shrink-0 text-xs text-ink-soft lg:inline">{t("Avec vous")}</span>
+          <PresenceRoster participants={participants} others={others} teacherFirst={presence?.teacherFirst ?? true} following={presence?.following ?? null} onGoTo={presence?.onGoTo} onFollow={presence?.onFollow} />
+        </div>}
         <div className="editor-personal-actions"><AccountStatus compact /><PreferencesControl /></div>
       </div>
     </header>

@@ -1,4 +1,4 @@
-import type { CollabCursor } from '../model/collabProvider'
+import type { CollabCursor, CollabSelectionBox } from '../model/collabProvider'
 
 /**
  * Lissage des curseurs distants, à la manière des jeux en réseau.
@@ -99,3 +99,57 @@ export function settled(track: PresenceTrack, now: number, delay: number): boole
   const last = track.samples[track.samples.length - 1]
   return last === undefined || now - delay >= last.at
 }
+
+/*
+ * La sélection et le cadre de sélection suivent la même horloge que le
+ * curseur. Sans cela, le cadre s'allume à la réception, et le curseur
+ * arrive sur l'objet un temps de retard plus tard.
+ */
+
+/** Valeur reçue à un instant donné (sélection, cadre de sélection). */
+export interface TimedValue<T> {
+  value: T
+  at: number
+}
+
+/** Ajoute une valeur reçue. Une valeur égale à la dernière ne change rien. */
+export function pushValue<T>(queue: TimedValue<T>[], value: T, at: number, same: (a: T, b: T) => boolean): TimedValue<T>[] {
+  const last = queue[queue.length - 1]
+  if (last !== undefined && same(last.value, value)) return queue
+  return [...queue.slice(-(KEPT_SAMPLES - 1)), { value, at }]
+}
+
+/** Valeur affichée à l'instant `time` (déjà retardé) : la dernière arrivée avant. */
+export function valueAt<T>(queue: TimedValue<T>[], time: number): T | undefined {
+  let shown = queue[0]
+  for (const item of queue) {
+    if (item.at <= time) shown = item
+  }
+  return shown?.value
+}
+
+/** Cadre de sélection affiché : il glisse entre deux cadres reçus, comme le curseur. */
+export function boxAt(queue: TimedValue<CollabSelectionBox | null>[], time: number): CollabSelectionBox | null {
+  for (let index = 0; index < queue.length - 1; index += 1) {
+    const from = queue[index]!
+    const to = queue[index + 1]!
+    if (time >= from.at && time < to.at) {
+      if (from.value === null || to.value === null) return from.value
+      const ratio = (time - from.at) / (to.at - from.at)
+      const mix = (a: number, b: number) => a + (b - a) * ratio
+      return { x: mix(from.value.x, to.value.x), y: mix(from.value.y, to.value.y), width: mix(from.value.width, to.value.width), height: mix(from.value.height, to.value.height) }
+    }
+  }
+  return valueAt(queue, time) ?? null
+}
+
+/** La dernière valeur reçue est affichée. */
+export function valueSettled<T>(queue: TimedValue<T>[], now: number, delay: number): boolean {
+  const last = queue[queue.length - 1]
+  return last === undefined || now - delay >= last.at
+}
+
+export const sameSelection = (a: string[], b: string[]) => a.length === b.length && a.every((id, index) => id === b[index])
+
+export const sameBox = (a: CollabSelectionBox | null, b: CollabSelectionBox | null) =>
+  a === b || (a !== null && b !== null && a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height)

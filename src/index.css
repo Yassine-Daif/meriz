@@ -457,17 +457,23 @@ html[data-motion='off'] *::after {
 html[data-motion='off'] [class*='motion-safe:'] { translate: none !important; }
 
 
-/* Le document, les actions et les réglages restent trois groupes stables. */
-.editor-header { display:grid; grid-template-columns:minmax(16rem,1fr) auto auto; align-items:center; gap:.5rem 1rem; padding:.6rem 1rem; }
+/*
+ * Le document, les actions, les présents et le compte restent des groupes
+ * stables. Grand écran : une seule ligne, dans cet ordre.
+ */
+.editor-header { display:grid; grid-template-columns:minmax(16rem,1fr) auto auto auto; align-items:center; gap:.5rem 1rem; padding:.6rem 1rem; }
+.editor-header[data-local='true'] { grid-template-columns:minmax(16rem,1fr) auto auto; }
 .editor-document-row { display:flex; min-width:0; align-items:center; gap:1rem; grid-column:1; grid-row:1; }
 .editor-document-identity { display:flex; min-width:0; align-items:center; gap:.5rem; }
 .editor-document-identity > button { flex-shrink:0; }
 .editor-document-identity > p { min-width:0; }
-.editor-document-identity > p > span:first-child { max-width:12rem; overflow:hidden; text-overflow:ellipsis; }
+/* Le groupe ou le devoir : coupé avec « … », le texte entier en infobulle. */
+.editor-document-identity > p > span:first-child { display:inline-block; flex-shrink:1; min-width:3rem; max-width:12rem; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
 .editor-actions-row { display:flex; min-width:0; align-items:center; gap:.5rem; flex-wrap:wrap; justify-content:flex-end; grid-column:2; grid-row:1; }
 .editor-personal-row { display:contents; }
-.editor-personal-actions { display:flex; min-width:0; align-items:center; gap:.4rem; justify-content:flex-end; grid-column:3; grid-row:1; }
-.editor-participants { min-width:0; max-width:100%; grid-column:1/-1; grid-row:2; }
+.editor-personal-actions { display:flex; min-width:0; align-items:center; gap:.4rem; justify-content:flex-end; grid-column:4; grid-row:1; }
+.editor-header[data-local='true'] .editor-personal-actions { grid-column:3; }
+.editor-participants { min-width:0; max-width:24rem; grid-column:3; grid-row:1; }
 /* Seul : rien à montrer, mais l'annonce des départs reste lue. */
 .editor-participants[data-empty='true'] { position:absolute; width:1px; height:1px; overflow:hidden; }
 .editor-file-actions > p:empty { display:none; }
@@ -480,11 +486,12 @@ html[data-motion='off'] [class*='motion-safe:'] { translate: none !important; }
  .editor-header:not([data-local='true']) .editor-participants { grid-column:2; grid-row:2; max-width:34rem; }
 }
 @media (max-width:900px) {
- .editor-header { grid-template-columns:minmax(0,1fr) auto; padding:.5rem .75rem; gap:.5rem; }
+ .editor-header, .editor-header[data-local='true'] { grid-template-columns:minmax(0,1fr) auto; padding:.5rem .75rem; gap:.5rem; }
  .editor-document-row { grid-column:1; grid-row:1; }
- .editor-personal-actions { grid-column:2; grid-row:1; }
- .editor-actions-row { grid-column:1/-1; grid-row:2; justify-content:flex-start; }
- .editor-participants { grid-column:1/-1; grid-row:3; }
+ .editor-personal-actions, .editor-header[data-local='true'] .editor-personal-actions { grid-column:2; grid-row:1; }
+ .editor-actions-row { grid-column:1; grid-row:2; justify-content:flex-start; }
+ .editor-header[data-local='true'] .editor-actions-row { grid-column:1/-1; }
+ .editor-participants { grid-column:2; grid-row:2; max-width:16rem; }
  .editor-personal-actions [data-account-status] > span { display:none; }
  .editor-personal-actions [data-account-status] > span:first-of-type { display:inline-flex; }
 }
@@ -492,7 +499,8 @@ html[data-motion='off'] [class*='motion-safe:'] { translate: none !important; }
  .editor-document-identity { flex-wrap:wrap; }
  .editor-document-identity > p { flex-basis:100%; }
  .editor-personal-actions { align-self:start; }
-
+ .editor-actions-row { grid-column:1/-1; }
+ .editor-participants { grid-column:1/-1; grid-row:3; max-width:100%; }
 }
 .editor-inspector { display:flex; flex-shrink:0; flex-direction:column; overflow-y:auto; background:var(--c-surface); }
 @media (max-width:767px) {
@@ -500,8 +508,9 @@ html[data-motion='off'] [class*='motion-safe:'] { translate: none !important; }
  .editor-inspector.mobile-panel-closed { display:none; }
  .editor-panel-resize { display:none; }
 }
+/* Petit écran : la barre passe à la ligne plutôt que de cacher Générer derrière un défilement. */
 @media (max-width:639px) {
- .mcd-toolbar { flex-wrap:nowrap; overflow-x:auto; flex-shrink:0; }
+ .mcd-toolbar { flex-shrink:0; }
  .mcd-toolbar > [role='group'] { flex-wrap:nowrap; flex-shrink:0; }
 }
 

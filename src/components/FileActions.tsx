@@ -4,6 +4,7 @@ import type { ImportModel } from './ModelImportDialog'
 import { t } from "../i18n/runtime"
 import { useLanguage } from "../lib/useLanguage"
 import { Icon } from './ui/Icon'
+import { buttonClass as uiButtonClass } from './ui/buttonClass'
 import { useEffect, useRef, useState } from 'react'
 import { useReactFlow } from '@xyflow/react'
 import type { McdEditorState } from '../model/mcdReducer'
@@ -49,8 +50,9 @@ const EXPORTS: Record<ExportFormat, {
   pdf: { capture: exportToPdf, extension: '.pdf', mime: 'application/pdf', label: () => t("Exporter le MCD en PDF (impression)"), description: () => t("Document PDF"), done: () => t("PDF exporté.") },
 }
 
-const buttonClass =
-  'inline-flex min-h-9 shrink-0 items-center justify-center gap-2 rounded-control border border-line-strong bg-surface px-2.5 py-1.5 text-sm hover:bg-shell'
+// Même gabarit que les autres boutons de l'en-tête et de la barre d'outils.
+const buttonClass = uiButtonClass({ size: 'sm' }) + ' min-h-9 shrink-0'
+const iconButtonClass = buttonClass + ' !px-2.5'
 
 /**
  * Actions fichier du document courant : Nouveau et Ouvrir créent un
@@ -179,9 +181,9 @@ export function FileActions({
           {exportImage && (['png', 'svg', 'pdf'] as const).map(format => <button key={format} type="button" className={buttonClass + ' !justify-start'} disabled={!mcdVisible} onClick={() => { closeMenu(); void handleExport(format) }}><Icon name="image" />{EXPORTS[format].label()}</button>)}
         </div>
       </details>
-      {exportModel && <button type="button" className={buttonClass} title={t("Enregistrer une copie en fichier")} aria-label={t("Enregistrer une copie en fichier")} onClick={() => void handleSave()}><Icon name="save" /><span className="hidden md:inline">{t("Enregistrer")}</span></button>}
-      {exportModel && base !== null && <button type="button" className={buttonClass} title={t("Partager par lien")} aria-label={t("Partager par lien")} onClick={() => void handleShare()}><Icon name="link" /><span className="hidden xl:inline">{t("Partager")}</span></button>}
-      {exportImage && <button type="button" className={buttonClass} disabled={!mcdVisible} title={t("Exporter le MCD en image PNG")} aria-label={t("Exporter le MCD en image PNG")} onClick={() => void handleExport('png')}><Icon name="image" /><span className="hidden lg:inline">{t("Image")}</span></button>}
+      {exportModel && <button type="button" className={iconButtonClass} title={t("Enregistrer une copie en fichier")} aria-label={t("Enregistrer une copie en fichier")} onClick={() => void handleSave()}><Icon name="save" /></button>}
+      {exportModel && base !== null && <button type="button" className={iconButtonClass} title={t("Partager par lien")} aria-label={t("Partager par lien")} onClick={() => void handleShare()}><Icon name="link" /></button>}
+      {exportImage && <button type="button" className={iconButtonClass} disabled={!mcdVisible} title={t("Exporter le MCD en image PNG")} aria-label={t("Exporter le MCD en image PNG")} onClick={() => void handleExport('png')}><Icon name="image" /></button>}
       <ShareLinkDialog url={manualLink} onClose={() => setManualLink(null)} />
       {onImportModel && <ModelImportDialog open={importOpen} onClose={() => setImportOpen(false)} onCreate={onImportModel} />}
     </div>
