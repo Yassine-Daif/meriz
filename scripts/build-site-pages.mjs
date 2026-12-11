@@ -22,6 +22,7 @@ import { ALTERNATIVES_ROOT, TOOLS, alternativePage, alternativesIndex, toolPath 
 import { GUIDE_PATHS, cardinalitiesPage, glossaryPage, normalizationPage } from './site-pages/guides.mjs'
 import { AUDIENCE_PATHS, btsPage, butPage, teachersPage } from './site-pages/audiences.mjs'
 import { SOURCES_PATH, sourcesPage } from './site-pages/sources.mjs'
+import { SUPPORT_PATH, SUPPORT_UPDATED, supportPage } from './site-pages/support.mjs'
 import { APP, L, ORIGIN, UPDATED, breadcrumbLd, document, esc, root, shareLink, site, slugify, solutionBlock, techArticleLd } from './site-pages/layout.mjs'
 
 const check = process.argv.includes('--check')
@@ -323,6 +324,7 @@ try {
     outputs.set(AUDIENCE_PATHS.but[lang], butPage(lang, list))
     outputs.set(AUDIENCE_PATHS.teachers[lang], teachersPage(lang))
     outputs.set(SOURCES_PATH[lang], sourcesPage(lang))
+    outputs.set(SUPPORT_PATH[lang], supportPage(lang))
   }
   app.runtime.setLanguage('fr')
 } finally {
@@ -339,7 +341,9 @@ const readLf = (file) => fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n')
 const sitemap = readLf(sitemapFile)
 const [before, rest] = sitemap.split(SITEMAP_START)
 if (rest === undefined || !rest.includes(SITEMAP_END)) throw new Error('sitemap.xml : marqueurs des pages générées introuvables')
-const generatedUrls = [...outputs.keys()].map((url) => `  <url><loc>${ORIGIN}${url}</loc><lastmod>${UPDATED}</lastmod></url>\n`).join('')
+// Une page qui a sa propre date (page.updated) la garde dans le sitemap.
+const lastmodOf = (url) => (Object.values(SUPPORT_PATH).includes(url) ? SUPPORT_UPDATED : UPDATED)
+const generatedUrls = [...outputs.keys()].map((url) => `  <url><loc>${ORIGIN}${url}</loc><lastmod>${lastmodOf(url)}</lastmod></url>\n`).join('')
 outputs.set('/sitemap.xml', before + SITEMAP_START + generatedUrls + SITEMAP_END + rest.split(SITEMAP_END)[1])
 
 const fileOf = (url) => path.join(site, url.endsWith('/') ? `${url}index.html` : url)

@@ -1,5 +1,11 @@
 # Meriz
 
+[![Licence AGPL 3.0](https://img.shields.io/badge/licence-AGPL--3.0-blue)](LICENSE)
+[![Dernière version](https://img.shields.io/github/v/release/Yassine-Daif/meriz?label=version)](https://github.com/Yassine-Daif/meriz/releases/latest)
+[![Étoiles GitHub](https://img.shields.io/github/stars/Yassine-Daif/meriz?style=flat&label=%C3%A9toiles)](https://github.com/Yassine-Daif/meriz/stargazers)
+
+**[Essayer Meriz en ligne](https://app.meriz.fr/)**, sans installation ni compte.
+
 Meriz est un outil libre de modélisation de bases de données par la méthode Merise. C'est une alternative moderne à AnalyseSI, pour apprendre, enseigner et concevoir une base de données.
 
 Vous dessinez le modèle conceptuel (MCD). Meriz le vérifie, puis en tire le modèle logique (MLD), le modèle physique (MPD), le SQL et du code Laravel ou Symfony. L'outil fonctionne dans le navigateur ou en logiciel installé, sous Windows, macOS et Linux. Un compte permet aussi de travailler en groupe et d'utiliser les classes, les cours et les devoirs.
@@ -173,6 +179,18 @@ scripts/         gestion et vérification des numéros de version
 ```
 
 Une règle guide le code : le modèle MCD est la source de vérité pour la modélisation. C'est une structure de données pure, sans dépendance à React Flow. Les positions du dessin vivent à part. Les tests couvrent notamment les règles Merise, la génération de code, la comparaison des modèles, la synchronisation et les échanges avec l'API.
+
+## Soutenir Meriz
+
+Meriz est gratuit et libre. L'hébergement coûte environ 70 € par an : le serveur qui fait tourner l'application, les comptes et les classes, plus le nom de domaine meriz.fr. Un don ponctuel sur [Ko-fi](https://ko-fi.com/meriz_app) aide à le couvrir. Ko-fi ne prend pas de commission sur les dons ponctuels, seuls les frais du prestataire de paiement s'appliquent.
+
+Sans dépenser d'argent, vous aidez aussi :
+
+- en mettant une étoile au dépôt, ce qui aide d'autres profs et étudiants à trouver Meriz ;
+- en parlant de Meriz à vos collègues ou à votre promotion ;
+- en signalant un problème dans les [issues](https://github.com/Yassine-Daif/meriz/issues) ou par le [formulaire de contact](https://meriz.fr/contact.html).
+
+Plus de détails sur [la page Soutenir](https://meriz.fr/soutenir.html).
 
 ## Licence
 

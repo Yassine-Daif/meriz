@@ -1,6 +1,8 @@
 import { physicalSchemaIssues } from '../model/physicalSchema'
 import { Notice } from './ui/Notice'
 import { useToast } from './ui/toastContext'
+import { SupportNudge } from './SupportNudge'
+import { useSupportNudge } from './useSupportNudge'
 import { t } from "../i18n/runtime"
 import { useLanguage } from "../lib/useLanguage"
 import { useId, useMemo, useState } from 'react'
@@ -19,6 +21,8 @@ interface SqlViewProps {
   /** Mode examen : le prof peut retirer la copie et l'export. Présents par défaut. */
   canCopy?: boolean
   canExport?: boolean
+  /** Invitation à soutenir Meriz après un export réussi. Faux en examen et pendant un devoir. */
+  supportNudge?: boolean
 }
 
 // Coloration légère : les mots-clés connus en accent, rien d'autre.
@@ -41,10 +45,11 @@ function highlightSql(sql: string): ReactNode[] {
  * Vue SQL : le script dérivé du MPD (donc du MCD + mappage + dialecte),
  * en lecture seule. On modifie le modèle, jamais le texte.
  */
-export function SqlView({ tables, dialect, hasErrors, canCopy = true, canExport = true }: SqlViewProps) {
+export function SqlView({ tables, dialect, hasErrors, canCopy = true, canExport = true, supportNudge = false }: SqlViewProps) {
   useLanguage()
   const [includeDrops, setIncludeDrops] = useState(false)
   const setCopyStatus = useToast()
+  const nudge = useSupportNudge(supportNudge)
   const dropsId = useId()
 
   const typeIssues = physicalSchemaIssues(tables, dialect)
@@ -62,6 +67,7 @@ export function SqlView({ tables, dialect, hasErrors, canCopy = true, canExport 
   const handleCopy = async () => {
     const copied = await copyText(sql)
     setCopyStatus({ kind: copied ? 'info' : 'error', text: copied ? t("Script copié dans le presse-papiers.") : t("Erreur : copie impossible dans ce navigateur.") })
+    if (copied) nudge.afterSuccess()
   }
 
   const handleExport = async () => {
@@ -72,6 +78,7 @@ export function SqlView({ tables, dialect, hasErrors, canCopy = true, canExport 
       setCopyStatus(t("Export annulé."))
     } else {
       setCopyStatus(t("Fichier .sql exporté."))
+      nudge.afterSuccess()
     }
   }
 
@@ -105,6 +112,7 @@ export function SqlView({ tables, dialect, hasErrors, canCopy = true, canExport 
         <p className="text-xs text-ink-soft">
           {t("Dialecte : ")}<span className="font-mono">{dialectLabel}</span> {t(" (choisi dans la vue MPD)")}</p>
       </div>
+      {nudge.visible && <SupportNudge onDismiss={nudge.dismiss} />}
       <div className="min-h-0 flex-1 overflow-auto p-4">
         {hasErrors && <ErrorsBanner />}
         {typeIssues.length > 0 && <Notice tone="error"><ul>{typeIssues.map(issue => <li key={issue}>{issue}</li>)}</ul></Notice>}

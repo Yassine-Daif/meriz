@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://meriz.fr/</loc><lastmod>2026-11-28</lastmod></url>
-  <url><loc>https://meriz.fr/en/</loc><lastmod>2026-11-28</lastmod></url>
+  <url><loc>https://meriz.fr/</loc><lastmod>2026-12-11</lastmod></url>
+  <url><loc>https://meriz.fr/en/</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://meriz.fr/fonctionnalites.html</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://meriz.fr/en/features.html</loc><lastmod>2026-11-28</lastmod></url>
   <url><loc>https://meriz.fr/merise.html</loc><lastmod>2026-11-30</lastmod></url>
@@ -45,6 +45,7 @@
   <url><loc>https://meriz.fr/meriz-but-informatique.html</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://meriz.fr/professeurs.html</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://meriz.fr/sources.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/soutenir.html</loc><lastmod>2026-12-11</lastmod></url>
   <url><loc>https://meriz.fr/en/exercises/sports-club.html</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://meriz.fr/en/exercises/library.html</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://meriz.fr/en/exercises/report-card.html</loc><lastmod>2026-11-30</lastmod></url>
@@ -75,5 +76,6 @@
   <url><loc>https://meriz.fr/en/meriz-but-informatique.html</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://meriz.fr/en/teachers.html</loc><lastmod>2026-11-30</lastmod></url>
   <url><loc>https://meriz.fr/en/sources.html</loc><lastmod>2026-11-30</lastmod></url>
+  <url><loc>https://meriz.fr/en/support.html</loc><lastmod>2026-12-11</lastmod></url>
   <!-- fin des pages générées -->
 </urlset>

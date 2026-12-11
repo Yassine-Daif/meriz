@@ -16,6 +16,8 @@ import type { MldTable } from '../model/mld'
 import type { MpdSettings } from '../model/mpd'
 import { EmptyGeneration, ErrorsBanner } from './GenerationNotices'
 import { Button } from './ui/Button'
+import { SupportNudge } from './SupportNudge'
+import { useSupportNudge } from './useSupportNudge'
 import { MoreInfo } from './ui/MoreInfo'
 import { Notice } from './ui/Notice'
 import { Segmented } from './ui/Segmented'
@@ -28,6 +30,8 @@ interface CodeViewProps {
   /** Mode examen : le prof peut retirer la copie et l'export. Présents par défaut. */
   canCopy?: boolean
   canExport?: boolean
+  /** Invitation à soutenir Meriz après un export réussi. Faux en examen et pendant un devoir. */
+  supportNudge?: boolean
 }
 
 /**
@@ -35,10 +39,11 @@ interface CodeViewProps {
  * MCD et du MPD. Chaque fichier porte son chemin de destination et se
  * copie seul ; rien ne s'écrit sur disque sans le dire.
  */
-export function CodeView({ mcd, tables, settings, hasErrors, canCopy = true, canExport = true }: CodeViewProps) {
+export function CodeView({ mcd, tables, settings, hasErrors, canCopy = true, canExport = true, supportNudge = false }: CodeViewProps) {
   const locale = useLanguage()
   const [framework, setFramework] = useState<FrameworkId>('laravel')
   const setStatus = useToast()
+  const nudge = useSupportNudge(supportNudge)
   const [workflow, setWorkflow] = useState<SymfonyWorkflow>('entities')
   const [migrationLocation, setMigrationLocation] = useState<SymfonyMigrationLocation>('modern')
 
@@ -61,6 +66,7 @@ export function CodeView({ mcd, tables, settings, hasErrors, canCopy = true, can
   const copy = async (text: string, success: string) => {
     const copied = await copyText(text)
     setStatus({ kind: copied ? 'info' : 'error', text: copied ? success : t("Erreur : copie impossible dans ce navigateur.") })
+    if (copied) nudge.afterSuccess()
   }
 
   const handleExport = async () => {
@@ -71,6 +77,7 @@ export function CodeView({ mcd, tables, settings, hasErrors, canCopy = true, can
       { 'text/markdown': ['.md'] },
     )
     setStatus(result === 'cancelled' ? t("Export annulé.") : t("Fichiers exportés en .md."))
+    if (result !== 'cancelled') nudge.afterSuccess()
   }
 
   return (
@@ -97,6 +104,7 @@ export function CodeView({ mcd, tables, settings, hasErrors, canCopy = true, can
           <span className="font-mono">{label}</span>
         </p>
       </div>
+      {nudge.visible && <SupportNudge onDismiss={nudge.dismiss} />}
 
       <div className="min-h-0 flex-1 overflow-auto p-4">
         <section className="mb-4 min-w-0 rounded-card border border-line bg-surface p-4" aria-label={t('Commandes du framework')}>

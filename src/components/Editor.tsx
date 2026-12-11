@@ -60,6 +60,8 @@ interface EditorProps {
   interfaceSettings?: AssignmentInterface | null
   /** Mode examen en cours : les outils que le prof a rendus. Absent hors examen. */
   exam?: ExamTools | null
+  /** Invitation à soutenir Meriz après un export. L'appelant la coupe pendant un devoir ou un examen. */
+  supportNudge?: boolean
   interfaceMode?: InterfaceMode
   /**
    * Document ouvert. Son contenu initialise l'éditeur au montage :
@@ -120,6 +122,7 @@ const IGNORE_ACTION = () => {}
 export function Editor({
   interfaceSettings,
   exam = null,
+  supportNudge = false,
   interfaceMode = 'complete',
   openedDocument,
   saver,
@@ -525,7 +528,7 @@ export function Editor({
             />
 
             {activeView === 'sql' && (
-              <Suspense fallback={<PageLoading />}><SqlView tables={mpdTables} dialect={mpdSettings.dialect} hasErrors={hasErrors} canCopy={tools.copy} canExport={tools.exportModel} /></Suspense>
+              <Suspense fallback={<PageLoading />}><SqlView tables={mpdTables} dialect={mpdSettings.dialect} hasErrors={hasErrors} canCopy={tools.copy} canExport={tools.exportModel} supportNudge={supportNudge && !exam} /></Suspense>
             )}
 
             {activeView === 'code' && (
@@ -536,6 +539,7 @@ export function Editor({
                 hasErrors={hasErrors}
                 canCopy={tools.copy}
                 canExport={tools.exportModel}
+                supportNudge={supportNudge && !exam}
               /></Suspense>
             )}
 

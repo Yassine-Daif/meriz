@@ -555,6 +555,7 @@ export function App() {
         // à zéro quand on change de document ou de compte.
         key={`${spaceKey}:${current.document.meta.id}`}
         interfaceSettings={interfaceSettings}
+        supportNudge={restrictedAssignmentId === null && activeExam === null}
         exam={onExamWork ? exerciseInterface.exam?.settings ?? activeExam.settings : null}
         interfaceMode={current.target.kind === 'review' && current.target.interfacePreview !== undefined ? current.target.interfacePreviewMode ?? interfaceMode : interfaceMode}
         openedDocument={current.document}

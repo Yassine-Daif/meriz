@@ -1,6 +1,7 @@
 import { t } from "../i18n/runtime"
 import { useLanguage } from "../lib/useLanguage"
 import { LogoMark } from './ui/Lockup'
+import { SupportLink } from './SupportNudge'
 
 /** À propos : le logiciel, son auteur et sa licence. */
 export function AboutView() {
@@ -38,6 +39,14 @@ export function AboutView() {
               {t("github.com/Yassine-Daif/meriz")}</a>
             .
           </p>
+        </div>
+
+        <div className="rounded-card border border-line bg-surface p-5 shadow-soft">
+          <h3 className="text-base font-semibold tracking-tight">{t("Soutenir Meriz")}</h3>
+          <p className="mt-2 text-sm leading-6 text-ink-soft">
+            {t("Meriz est gratuit et le reste. L’hébergement coûte environ 70 € par an, et les dons aident à le couvrir. Une étoile sur GitHub aide aussi d’autres profs à le trouver.")}</p>
+          <p className="mt-2 text-sm leading-6">
+            <SupportLink /></p>
         </div>
 
         <div className="rounded-card border border-line bg-surface p-5 shadow-soft">

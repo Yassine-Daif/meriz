@@ -1,5 +1,10 @@
 /** Phrases contextualisées et accords. */
 export const englishExtras: Readonly<Record<string, string>> = {
+  "Soutenir Meriz": "Support Meriz",
+  "Ne plus afficher": "Don't show again",
+  "Meriz vous est utile ? Il reste gratuit grâce aux dons.": "Is Meriz useful to you? Donations keep it free.",
+  "Meriz est gratuit et le reste. L’hébergement coûte environ 70 € par an, et les dons aident à le couvrir. Une étoile sur GitHub aide aussi d’autres profs à le trouver.": "Meriz is free and will stay free. Hosting costs about €70 a year, and donations help cover it. A star on GitHub also helps other teachers find it.",
+  "Meriz est gratuit et le reste grâce aux dons.": "Meriz is free and stays free thanks to donations.",
   "L’anglais n’a pas pu être chargé. Vérifiez la connexion, puis réessayez.": "English could not be loaded. Check your connection, then try again.",
   "Référent d’établissement": "Institutional representative",
   "Non précisé": "Not specified",

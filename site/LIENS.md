@@ -53,6 +53,23 @@ script. Le serveur doit compter `https://meriz.fr` dans
 `CORS_ALLOWED_ORIGINS`, sinon le navigateur bloque l'envoi. Les messages
 se lisent dans l'admin, Pilotage > Messages de contact.
 
+## 2 ter. Les dons
+
+Valeur en place : `https://ko-fi.com/meriz_app`
+
+Elle vit dans la constante `KOFI` de `scripts/site-pages/support.mjs`,
+qui produit `soutenir.html` et `en/support.html`. Le lien Soutenir de la
+navigation, du menu mobile et du pied de page pointe vers ces pages, pas
+vers Ko-fi : seules elles portent l'adresse du don. L'encart sous
+« Commencer maintenant » de `index.html` et `en/index.html` mène aussi à
+la page Soutenir. Côté dépôt, `.github/FUNDING.yml` et le README
+reprennent la même adresse.
+
+Changer de plateforme : modifier `KOFI`, relancer
+`node scripts/build-site-pages.mjs`, puis `FUNDING.yml` et le README.
+Le montant « environ 70 € par an » est écrit dans `support.mjs` et le
+README, à garder identique.
+
 ## 3. Le numéro de version
 
 Il paraît à trois endroits : le badge de la barre de navigation

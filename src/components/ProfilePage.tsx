@@ -20,6 +20,7 @@ import { TeacherModeSection } from './TeacherModeSection'
 import { Button } from './ui/Button'
 import { UsageCategoryControl } from './UsageCategoryControl'
 import { InterfaceModeControl } from './InterfaceModeControl'
+import { SupportLink } from './SupportNudge'
 
 interface ProfilePageProps {
   user: ApiUser
@@ -256,6 +257,7 @@ export function ProfilePage({ user, client, onShowClasses, onAccountDeleted }: P
       {user.role !== 'teacher' && user.usageCategory === 'student' && <p className="mt-6 text-sm text-ink-soft">{t('Vous pouvez utiliser votre adresse personnelle et rejoindre une classe avec son code. Le rattachement par connexion à votre établissement sera facultatif lorsqu’il sera disponible.')}</p>}
 
       <AccountDataSection user={user} client={client} onDeleted={onAccountDeleted} />
+      <p className="mt-6 text-sm text-ink-soft">{t("Meriz est gratuit et le reste grâce aux dons.")} <SupportLink /></p>
     </PageShell>
   )
 }

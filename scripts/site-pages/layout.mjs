@@ -15,7 +15,12 @@ export const ORIGIN = 'https://meriz.fr'
 export const APP = 'https://app.meriz.fr/'
 /** Date affichée et inscrite au sitemap : celle du dernier changement de contenu. */
 export const UPDATED = '2026-11-30'
-const updatedOn = (locale) => new Date(`${UPDATED}T12:00:00Z`).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+const updatedOn = (locale, day = UPDATED) => new Date(`${day}T12:00:00Z`).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+
+/** Ligne « Mis à jour le » d'une page qui a sa propre date (page.updated). */
+const updatedLine = (lang, day) => lang === 'fr'
+  ? `Mis à jour le ${updatedOn('fr-FR', day)}, par Yassine Daif.`
+  : `Updated on ${updatedOn('en-GB', day)}, by Yassine Daif.`
 
 export const L = {
   fr: {
@@ -121,7 +126,7 @@ export function document(lang, page, main) {
   <nav class="mz-ex-crumbs mz-small" aria-label="${L[lang].breadcrumb}">${crumbs}</nav>
 ${main}${page.sources ? `
   ${page.sources}` : ''}
-  <p class="mz-small" style="margin-top:${page.sources ? 12 : 40}px">${L[lang].updated}</p>
+  <p class="mz-small" style="margin-top:${page.sources ? 12 : 40}px">${page.updated ? updatedLine(lang, page.updated) : L[lang].updated}</p>
 </main>
 
 ${footer}
