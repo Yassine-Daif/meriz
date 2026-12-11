@@ -9,6 +9,7 @@ import { useSession } from './sessionContext'
 import { FormField } from './FormField'
 import { FormAlert } from './FormAlert'
 import { Button } from './ui/Button'
+import { isUnrecognisedTeacherEmail } from '../lib/teacherVerificationApi'
 
 interface SignUpFormProps {
   onSuccess: (user: ApiUser) => void
@@ -49,6 +50,14 @@ export function SignUpForm({ onSuccess, onSwitchToSignIn }: SignUpFormProps) {
   const nameRef = useRef<HTMLInputElement>(null)
   const emailRef = useRef<HTMLInputElement>(null)
   const passwordRef = useRef<HTMLInputElement>(null)
+  const institutionRef = useRef<HTMLInputElement>(null)
+  // Adresse prof non reconnue : on propose une vérification à la main.
+  const [offerVerification, setOfferVerification] = useState(false)
+  const [verifying, setVerifying] = useState(false)
+  const [institution, setInstitution] = useState('')
+  const [teacherMessage, setTeacherMessage] = useState('')
+  const [institutionError, setInstitutionError] = useState<string | undefined>()
+  const withVerification = usageCategory === 'teacher' && verifying
 
   // Après un refus du serveur, le focus va au premier champ en erreur.
   const firstInvalid = FIELDS.find((field) => fieldErrors[field])
@@ -64,6 +73,15 @@ export function SignUpForm({ onSuccess, onSwitchToSignIn }: SignUpFormProps) {
     }[firstInvalid]
     target.current?.focus()
   }, [attempt, firstInvalid, firstNameRef, nameRef, emailRef, passwordRef])
+
+  useEffect(() => {
+    if (verifying) institutionRef.current?.focus()
+  }, [verifying, attempt, institutionError])
+
+  const startVerification = () => {
+    setVerifying(true)
+    setFieldErrors((previous) => ({ ...previous, email: undefined }))
+  }
 
   const setValue = (field: Field) => (value: string) =>
     setValues((previous) => ({ ...previous, [field]: value }))
@@ -82,6 +100,9 @@ export function SignUpForm({ onSuccess, onSwitchToSignIn }: SignUpFormProps) {
       email: values.email.trim(),
       password: values.password,
       usageCategory,
+      ...(withVerification
+        ? { teacherVerification: { institution, message: teacherMessage } }
+        : {}),
     })
     setPending(false)
     if (outcome.ok) {
@@ -97,8 +118,20 @@ export function SignUpForm({ onSuccess, onSwitchToSignIn }: SignUpFormProps) {
       }
     }
     setFieldErrors(nextFieldErrors)
+    setInstitutionError(error.fieldErrors.teacher_institution?.[0])
+    if (
+      usageCategory === 'teacher' &&
+      isUnrecognisedTeacherEmail(nextFieldErrors.email)
+    ) {
+      setOfferVerification(true)
+    }
     // Une erreur sans champ connu (réseau, limite, serveur) va dans l'alerte générale.
-    setFormError(Object.keys(nextFieldErrors).length > 0 ? null : error.message)
+    setFormError(
+      Object.keys(nextFieldErrors).length > 0 ||
+        error.fieldErrors.teacher_institution
+        ? null
+        : error.message,
+    )
     setAttempt((count) => count + 1)
   }
 
@@ -164,6 +197,58 @@ export function SignUpForm({ onSuccess, onSwitchToSignIn }: SignUpFormProps) {
         error={fieldErrors.email}
         inputRef={emailRef}
       />
+      {usageCategory === 'teacher' && offerVerification && !verifying && (
+        <div className="rounded-control border border-line bg-surface-soft px-4 py-3 text-sm">
+          <p>
+            {t(
+              'Votre établissement utilise une autre adresse ? Créez votre compte et demandez une vérification. Nous la traitons à la main.',
+            )}
+          </p>
+          <Button className="mt-3" onClick={startVerification}>
+            {t('Demander une vérification')}
+          </Button>
+        </div>
+      )}
+      {withVerification && (
+        <fieldset className="space-y-3 rounded-control border border-line px-4 py-3">
+          <legend className="px-1 text-sm font-medium">
+            {t('Demande de vérification prof')}
+          </legend>
+          <p className="text-sm text-ink-soft">
+            {t(
+              'Votre compte est créé tout de suite. L’espace professeur s’ouvre quand nous avons validé la demande et que vous avez confirmé votre adresse.',
+            )}
+          </p>
+          <FormField
+            label={t('Établissement')}
+            type="text"
+            value={institution}
+            onChange={setInstitution}
+            autoComplete="organization"
+            maxLength={200}
+            hint={t('Nom et ville, par exemple : Lycée Victor Hugo, Paris.')}
+            error={institutionError}
+            inputRef={institutionRef}
+          />
+          <FormField
+            label={t('Message')}
+            type="text"
+            multiline
+            required={false}
+            value={teacherMessage}
+            onChange={setTeacherMessage}
+            maxLength={1000}
+            hint={t('Matière, classe, lien vers une page de l’établissement : tout ce qui aide à vérifier.')}
+          />
+          <button
+            type="button"
+            onClick={() => setVerifying(false)}
+            className="text-sm font-medium text-accent-ink underline underline-offset-2 hover:text-ink"
+          >
+            {t('Utiliser une autre adresse')}
+          </button>
+        </fieldset>
+      )}
       <FormField
         label={t('Mot de passe')}
         type="password"
@@ -183,7 +268,11 @@ export function SignUpForm({ onSuccess, onSwitchToSignIn }: SignUpFormProps) {
         loading={pending}
         loadingLabel={t('Création du compte…')}
       >
-        {t('Créer mon compte')}
+        {t(
+          withVerification
+            ? 'Créer mon compte et demander la vérification'
+            : 'Créer mon compte',
+        )}
       </Button>
       <p className="text-center text-sm text-ink-soft">
         {t('Déjà un compte ?')}{' '}

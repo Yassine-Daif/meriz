@@ -61,6 +61,8 @@ export interface SignUpData extends Credentials {
   name: string
   firstName: string
   usageCategory?: UsageCategory
+  /** Demande de vérification prof, quand l'adresse n'est pas reconnue. */
+  teacherVerification?: { institution: string; message: string }
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -156,7 +158,7 @@ export function deviceName(): string {
 async function authenticate(
   client: ApiClient,
   path: string,
-  body: Record<string, string>,
+  body: Record<string, string | boolean>,
 ): Promise<Outcome<AuthSuccess>> {
   const result = await client.request('POST', path, { ...body, device_name: deviceName() })
   if (!result.ok) {
@@ -173,6 +175,15 @@ export function register(client: ApiClient, data: SignUpData): Promise<Outcome<A
     ...(data.usageCategory ? { usage_category: data.usageCategory } : {}),
     email: data.email,
     password: data.password,
+    ...(data.teacherVerification
+      ? {
+          request_teacher_verification: true,
+          teacher_institution: data.teacherVerification.institution.trim(),
+          ...(data.teacherVerification.message.trim() !== ''
+            ? { teacher_message: data.teacherVerification.message.trim() }
+            : {}),
+        }
+      : {}),
   })
 }
 

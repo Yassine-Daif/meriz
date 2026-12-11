@@ -6,6 +6,7 @@ import { t } from '../i18n/runtime'
 import { useLanguage } from '../lib/useLanguage'
 import { useSession } from './sessionContext'
 import { ResendVerification } from './ResendVerification'
+import { TeacherVerificationPanel } from './TeacherVerificationPanel'
 import { Button } from './ui/Button'
 import { useToast } from './ui/toastContext'
 
@@ -90,7 +91,10 @@ export function TeacherModeSection({
       setPending(false)
     }
   }
-  if (user.role !== 'teacher' && user.usageCategory !== 'teacher') return null
+  if (user.role !== 'teacher' && user.usageCategory !== 'teacher')
+    return user.isAcademic ? null : (
+      <TeacherVerificationPanel user={user} client={client} framed />
+    )
   return (
     <section
       className="mt-6 space-y-4 rounded-card border border-line bg-surface p-5 sm:p-6"
@@ -139,11 +143,17 @@ export function TeacherModeSection({
               'L’activation automatique du mode professeur demande une adresse scolaire ou universitaire confirmée. L’adresse de ce compte n’est pas reconnue comme une adresse d’établissement.',
             )}
           </p>
-          <p className="text-sm text-ink-soft">
-            {t(
-              'Vous pouvez continuer à utiliser l’éditeur. Si votre adresse d’établissement n’est pas reconnue, signalez son domaine pour que nous puissions l’ajouter.',
-            )}
-          </p>
+          <TeacherVerificationPanel
+            user={user}
+            client={client}
+            fallback={
+              <p className="text-sm text-ink-soft">
+                {t(
+                  'Vous pouvez continuer à utiliser l’éditeur. Si votre adresse d’établissement n’est pas reconnue, signalez son domaine pour que nous puissions l’ajouter.',
+                )}
+              </p>
+            }
+          />
         </>
       )}
     </section>
