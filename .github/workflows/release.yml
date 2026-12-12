@@ -155,6 +155,7 @@ jobs:
           VITE_REVERB_HOST: api.meriz.fr
           VITE_REVERB_PORT: '443'
           VITE_REVERB_SCHEME: https
+          VITE_STATUS_URL: https://status.meriz.fr
         with:
           releaseId: ${{ needs.prepare.outputs.release_id }}
           tagName: ${{ needs.prepare.outputs.tag }}

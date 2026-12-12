@@ -5,6 +5,8 @@ import { Button } from './ui/Button'
 import { Card } from './ui/Card'
 import { SkipLink } from './ui/SkipLink'
 import { Lockup } from './ui/Lockup'
+import { StatusPageLink } from './StatusPageLink'
+import { statusPageUrl } from '../lib/statusPage'
 
 interface AccountLoadingProps {
   kind: 'loading' | 'offline-unknown'
@@ -37,6 +39,10 @@ export function AccountLoading({ kind }: AccountLoadingProps) {
                 {t("Vos documents sont dans votre compte, et ce navigateur n'en garde aucune copie. Ils réapparaîtront dès que le serveur répondra.")}</p>
               <Button className="mt-5" onClick={retry}>
                 {t("Réessayer")}</Button>
+              {statusPageUrl() !== null && (
+                <p className="mt-4 text-sm">
+                  <StatusPageLink label={t("Voir l’état du service")} /></p>
+              )}
             </>
           )}
         </Card>

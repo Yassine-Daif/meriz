@@ -1,5 +1,7 @@
 /** Phrases contextualisées et accords. */
 export const englishExtras: Readonly<Record<string, string>> = {
+  "Voir l’état du service": "See service status",
+  "État du service": "Service status",
   "Soutenir Meriz": "Support Meriz",
   "Ne plus afficher": "Don't show again",
   "Meriz vous est utile ? Il reste gratuit grâce aux dons.": "Is Meriz useful to you? Donations keep it free.",

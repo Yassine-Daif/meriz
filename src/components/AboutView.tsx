@@ -2,6 +2,8 @@ import { t } from "../i18n/runtime"
 import { useLanguage } from "../lib/useLanguage"
 import { LogoMark } from './ui/Lockup'
 import { SupportLink } from './SupportNudge'
+import { StatusPageLink } from './StatusPageLink'
+import { statusPageUrl } from '../lib/statusPage'
 
 /** À propos : le logiciel, son auteur et sa licence. */
 export function AboutView() {
@@ -24,6 +26,10 @@ export function AboutView() {
             {t("Meriz est un outil libre de modélisation de bases de données par la méthode Merise, entièrement dans le navigateur. C'est une alternative moderne à AnalyseSI : dictionnaire central des propriétés, dessin du MCD, vérification, puis génération du MLD, du MPD et du script SQL (MySQL et PostgreSQL). Le nom vient de la merise, la petite cerise sauvage qui a donné son nom à la méthode.")}</p>
           <p className="mt-2 text-sm leading-6 text-ink-soft">
             {t("Construit avec React, TypeScript et React Flow. Votre travail reste chez vous : tout s'exécute localement, la sauvegarde automatique vit dans votre navigateur et les fichiers .meriz.json vous appartiennent.")}</p>
+          {statusPageUrl() !== null && (
+            <p className="mt-2 text-sm leading-6 text-ink-soft">
+              <StatusPageLink label={t("Voir l’état du service")} /></p>
+          )}
         </div>
 
         <div className="rounded-card border border-line bg-surface p-5 shadow-soft">
