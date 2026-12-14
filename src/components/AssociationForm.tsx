@@ -8,6 +8,7 @@ import { resolveAttributes, unplacedProperties } from '../model/queries'
 import { AttributesEditor } from './AttributesEditor'
 import { CifEditor } from './CifEditor'
 import { LegConnector } from './LegConnector'
+import { TableNameField } from './TableNameField'
 
 interface AssociationFormProps {
   mcd: Mcd
@@ -39,6 +40,7 @@ export function AssociationForm({ mcd, association, dispatch }: AssociationFormP
           className="mt-0.5 w-full rounded-lg border border-line-strong px-2 py-1 text-sm"
         />
       </div>
+      <TableNameField mcd={mcd} ownerId={association.id} ownerName={association.name} dispatch={dispatch} />
       {/* key : liste et annonce repartent à zéro d'une association à l'autre. */}
       <LegConnector key={association.id} mcd={mcd} association={association} dispatch={dispatch} />
       <AttributesEditor

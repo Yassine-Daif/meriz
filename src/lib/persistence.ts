@@ -7,10 +7,12 @@ import type {
   FunctionalConstraint,
   Leg,
   Mcd,
+  ModelConventions,
   Property,
   Specialization,
 } from '../model/mcd'
-import { ATTRIBUTE_TYPES, isPropertyStatus } from '../model/mcd'
+import { ATTRIBUTE_TYPES, PLURAL_LANGUAGES, isPropertyStatus } from '../model/mcd'
+import { normalizeConventions } from '../model/conventions'
 import type { McdLayout, Position } from '../model/layout'
 import type { McdEditorState } from '../model/mcdReducer'
 import type { MpdSettings } from '../model/mpd'
@@ -32,6 +34,8 @@ import { INHERITANCE_STRATEGIES } from '../model/mpd'
  * s'en sert : sinon le fichier reste en version 2, lisible par les
  * versions de Meriz d'avant. Une version d'avant refuse alors un fichier
  * en version 3 au lieu d'en perdre le sens sans le dire.
+ * Champ optionnel `mcd.conventions` (même version) : les conventions du
+ * modèle. Une version d'avant l'ignore et affiche l'erreur d'homonymie.
  * Version 1 (attributs définis en ligne) : encore ouvrable, migrée
  * automatiquement à la lecture.
  */
@@ -129,6 +133,26 @@ export function parseMpdSettings(raw: unknown): MpdSettings | null {
   if (isRecord(raw.identity)) for (const [key, value] of Object.entries(raw.identity)) if (typeof value === 'boolean') identity[key] = value
   const inheritance = INHERITANCE_STRATEGIES.find((strategy) => strategy === raw.inheritance)
   return { dialect: raw.dialect, overrides, ...(Object.keys(identity).length ? { identity } : {}), ...(inheritance ? { inheritance } : {}) }
+}
+
+/**
+ * Conventions du modèle : une aide de confort, jamais une raison de
+ * refuser un fichier. Une valeur inconnue (version plus récente) est
+ * ignorée, et rien de valable : Merise classique.
+ */
+export function parseConventions(raw: unknown): ModelConventions | undefined {
+  if (!isRecord(raw)) return undefined
+  const tableNames: Record<string, string> = {}
+  if (isRecord(raw.tableNames)) {
+    for (const [id, name] of Object.entries(raw.tableNames)) if (typeof name === 'string') tableNames[id] = name
+  }
+  const pluralTables = PLURAL_LANGUAGES.find((language) => language === raw.pluralTables)
+  return normalizeConventions({
+    ...(raw.sharedAttributeNames === true ? { sharedAttributeNames: true } : {}),
+    ...(raw.customTableNames === true ? { customTableNames: true } : {}),
+    ...(pluralTables ? { pluralTables } : {}),
+    tableNames,
+  })
 }
 
 function isAttributeType(value: unknown): boolean {
@@ -463,10 +487,13 @@ export function parseModelFile(text: string): ParseResult {
     }
   }
 
+  // Conventions : facultatives, lues quelle que soit la version 2 ou 3.
+  const conventions = parseConventions(rawMcd.conventions)
+
   return {
     ok: true,
     state: {
-      mcd: { properties, entities, associations, ...(specializations.length > 0 ? { specializations } : {}) },
+      mcd: { properties, entities, associations, ...(specializations.length > 0 ? { specializations } : {}), ...(conventions ? { conventions } : {}) },
       layout: raw.layout,
       // Positions UML mal formées : ignorées, le fichier s'ouvre quand même.
       ...(isLayout(raw.umlLayout) && Object.keys(raw.umlLayout).length > 0 ? { umlLayout: raw.umlLayout } : {}),

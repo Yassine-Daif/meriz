@@ -11,6 +11,7 @@ import type {
   FunctionalConstraint,
   Leg,
   Mcd,
+  ModelConventions,
   Property,
   PropertyStatus,
   Specialization,
@@ -20,6 +21,7 @@ import type {
 import type { McdLayout, Position } from './layout'
 import { findEntity, findPlacement, findProperty, findSpecialization, specializationOfChild, specializationsOf } from './queries'
 import { newId } from '../lib/id'
+import { normalizeConventions } from './conventions'
 
 /**
  * État applicatif : le MCD (source de vérité) et le layout (positions).
@@ -95,6 +97,8 @@ export type McdAction =
   | { type: 'DETACH_SPECIALIZATION_CHILD'; id: string; entityId: string }
   | { type: 'SET_SPECIALIZATION_CONSTRAINT'; id: string; coverage: SpecializationCoverage; disjunction: SpecializationDisjunction }
   | { type: 'SET_INHERITANCE_STRATEGY'; strategy: InheritanceStrategy }
+  | { type: 'SET_CONVENTIONS'; conventions: ModelConventions }
+  | { type: 'SET_TABLE_NAME'; ownerId: string; name: string }
   // Vue UML : la disposition seule, jamais le modèle.
   | { type: 'MOVE_UML_NODES'; moves: { id: string; position: Position }[]; gesture?: string }
   | { type: 'RESET_UML_LAYOUT' }
@@ -224,6 +228,14 @@ function reduceModel(state: McdEditorState, action: McdAction): McdEditorState {
     // Disposition UML : traitée par `mcdReducer`, avant le modèle.
     case 'MOVE_UML_NODES': case 'RESET_UML_LAYOUT': return state
     case 'SET_INHERITANCE_STRATEGY': return { ...state, mpd: { ...(state.mpd ?? DEFAULT_MPD_SETTINGS), inheritance: action.strategy } }
+    case 'SET_CONVENTIONS': return { ...state, mcd: withConventions(state.mcd, action.conventions) }
+    case 'SET_TABLE_NAME': {
+      const current = state.mcd.conventions ?? {}
+      return {
+        ...state,
+        mcd: withConventions(state.mcd, { ...current, tableNames: { ...current.tableNames, [action.ownerId]: action.name } }),
+      }
+    }
     case 'ADD_SPECIALIZATION': {
       if (!findEntity(state.mcd, action.parentId) || findSpecialization(state.mcd, action.id)) return state
       // Contrainte par défaut : X, exclusive et partielle, la plus courante.
@@ -619,4 +631,12 @@ function withUmlLayout(next: McdEditorState, umlLayout: McdLayout, modelChanged:
     return rest
   }
   return { ...next, umlLayout: Object.fromEntries(kept) }
+}
+
+/** Conventions vides : le champ disparaît, le document reste en Merise classique. */
+function withConventions(mcd: Mcd, conventions: ModelConventions): Mcd {
+  const normalized = normalizeConventions(conventions)
+  const { conventions: _previous, ...rest } = mcd
+  void _previous
+  return normalized ? { ...rest, conventions: normalized } : rest
 }

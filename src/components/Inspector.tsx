@@ -9,6 +9,7 @@ import { EntityForm } from './EntityForm'
 import { AssociationForm } from './AssociationForm'
 import { LegForm } from './LegForm'
 import { SpecializationForm } from './SpecializationForm'
+import { ModelConventionsForm } from './ModelConventionsForm'
 
 interface InspectorProps {
   mcd: Mcd
@@ -28,10 +29,15 @@ export function Inspector({ mcd, selection, dispatch, readOnly = false, onSelect
   useLanguage()
   const selectedCount = selection.nodeIds.size + selection.edgeIds.size
 
+  // Sans sélection : l'invitation à choisir un élément, puis les
+  // conventions du document.
   let content: ReactNode = (
-    <p className="text-sm text-ink-soft">
-      {t("Sélectionnez une entité, une association, une patte ou une spécialisation pour ")}{readOnly ? t("voir son détail") : t("l'éditer")}.
-    </p>
+    <>
+      <p className="text-sm text-ink-soft">
+        {t("Sélectionnez une entité, une association, une patte ou une spécialisation pour ")}{readOnly ? t("voir son détail") : t("l'éditer")}.
+      </p>
+      <ModelConventionsForm mcd={mcd} dispatch={dispatch} />
+    </>
   )
   if (selectedCount > 1) {
     content = (

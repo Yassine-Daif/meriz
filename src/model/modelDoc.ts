@@ -1,8 +1,8 @@
-import { parseMpdSettings } from '../lib/persistence'
+import { parseConventions, parseMpdSettings } from '../lib/persistence'
 import * as Y from 'yjs'
 import { Awareness } from 'y-protocols/awareness'
 import { isPropertyStatus } from './mcd'
-import type { Association, AttributeType, Cardinality, Entity, FunctionalConstraint, Leg, Mcd, Property, PropertyRef, Specialization, SpecializationCoverage, SpecializationDisjunction } from './mcd'
+import type { Association, AttributeType, Cardinality, Entity, FunctionalConstraint, Leg, Mcd, ModelConventions, Property, PropertyRef, Specialization, SpecializationCoverage, SpecializationDisjunction } from './mcd'
 import type { McdLayout, Position } from './layout'
 import type { McdAction, McdEditorState } from './mcdReducer'
 import { mcdReducer } from './mcdReducer'
@@ -550,6 +550,21 @@ export function createModelDoc(initial: McdEditorState, options: ModelDocOptions
   const umlLayoutMap = doc.getMap<Position>('umlLayout')
   const physicalMap = doc.getMap<string | boolean>('physical')
   const placements = doc.getMap<string | null>('placements')
+  // Conventions du modèle : une racine à part, qu'un pair d'avant ignore
+  // sans l'effacer.
+  const conventionsMap = doc.getMap<string | boolean>('conventions')
+  function readConventions(): ModelConventions | undefined {
+    const tableNames: Record<string, string> = {}
+    for (const [key, value] of conventionsMap) {
+      if (key.startsWith('table:') && typeof value === 'string') tableNames[key.slice(6)] = value
+    }
+    return parseConventions({
+      sharedAttributeNames: conventionsMap.get('sharedAttributeNames'),
+      customTableNames: conventionsMap.get('customTableNames'),
+      pluralTables: conventionsMap.get('pluralTables'),
+      tableNames,
+    })
+  }
   function readPhysical() {
     const dialect = physicalMap.get('dialect')
     if (!dialect) return undefined
@@ -566,6 +581,8 @@ export function createModelDoc(initial: McdEditorState, options: ModelDocOptions
   }
   function normalizedMcd() {
     const mcd = readMcd(roots), used = new Set<string>()
+    const conventions = readConventions()
+    if (conventions) mcd.conventions = conventions
     const owners = [...mcd.entities, ...mcd.associations]
     for (const owner of owners) owner.attributes = owner.attributes.filter(ref => {
       const claim = placements.get(ref.propertyId)
@@ -591,6 +608,14 @@ export function createModelDoc(initial: McdEditorState, options: ModelDocOptions
     reconcileList(roots.specializations, state.mcd.specializations ?? [], SPECIALIZATION_SHAPE)
     reconcileLayout(layoutMap, state.layout)
     reconcileLayout(umlLayoutMap, state.umlLayout ?? {})
+    const conventions = state.mcd.conventions ?? {}
+    const conventionValues = new Map<string, string | boolean>()
+    if (conventions.sharedAttributeNames) conventionValues.set('sharedAttributeNames', true)
+    if (conventions.customTableNames) conventionValues.set('customTableNames', true)
+    if (conventions.pluralTables) conventionValues.set('pluralTables', conventions.pluralTables)
+    for (const [id, name] of Object.entries(conventions.tableNames ?? {})) conventionValues.set('table:' + id, name)
+    for (const key of conventionsMap.keys()) if (!conventionValues.has(key)) conventionsMap.delete(key)
+    for (const [key, value] of conventionValues) if (conventionsMap.get(key) !== value) conventionsMap.set(key, value)
     if (state.mpd) {
       const values = new Map<string, string | boolean>([['dialect', state.mpd.dialect]])
       if (state.mpd.inheritance) values.set('inheritance', state.mpd.inheritance)
@@ -602,7 +627,7 @@ export function createModelDoc(initial: McdEditorState, options: ModelDocOptions
   }
 
   const undoManager = new Y.UndoManager(
-    [roots.properties, roots.entities, roots.associations, roots.specializations, layoutMap, umlLayoutMap, physicalMap, placements],
+    [roots.properties, roots.entities, roots.associations, roots.specializations, layoutMap, umlLayoutMap, physicalMap, placements, conventionsMap],
     {
       trackedOrigins: new Set([LOCAL_ORIGIN]),
       captureTimeout: MERGE_WINDOW_MS,
@@ -638,6 +663,7 @@ export function createModelDoc(initial: McdEditorState, options: ModelDocOptions
   physicalMap.observe(() => { physicalDirty = true; changed = true })
   umlLayoutMap.observe(() => { umlLayoutDirty = true; changed = true })
   placements.observe(() => { mcdDirty = true; changed = true })
+  conventionsMap.observe(() => { mcdDirty = true; changed = true })
   // Une transaction, un avertissement : les observateurs se contentent
   // de marquer ce qui a bougé.
   doc.on('afterTransaction', () => {

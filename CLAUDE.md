@@ -64,6 +64,8 @@ Les types SQL concrets, comme VARCHAR, INT ou TEXT, et leurs tailles, apparaisse
 
 Le dictionnaire est la liste maîtresse des propriétés. Une propriété, un nom et un type conceptuel, est définie une seule fois. Les entités et les associations la référencent au lieu de la redéfinir. Une propriété est placée dans au plus une entité ou une association, c'est la règle d'unicité de Merise. Une propriété peut exister dans le dictionnaire sans être placée. Ne redéfinis jamais une propriété en double.
 
+Exception réglée par document : les conventions du modèle (`src/model/conventions.ts`, `mcd.conventions`, racine Yjs `conventions`). Le style Souple autorise des homonymes dans le dictionnaire (`id` dans chaque entité, chacun sa propriété), un nom de table au choix et les tables au pluriel. Tout est éteint par défaut. Une demande de prof qui casse une règle Merise devient une règle de ce type, jamais un refus.
+
 ## Accessibilité (exigence forte)
 
 Vise le niveau WCAG 2.1 AA.

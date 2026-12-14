@@ -179,4 +179,34 @@ export interface Mcd {
   entities: Entity[]
   associations: Association[]
   specializations?: Specialization[]
+  /**
+   * Conventions du document. Absentes : Merise classique, comme avant.
+   * Voir `conventions.ts`.
+   */
+  conventions?: ModelConventions
+}
+
+/** Langue de la règle de pluriel des noms de table. */
+export const PLURAL_LANGUAGES = ['fr', 'en'] as const
+export type PluralLanguage = (typeof PLURAL_LANGUAGES)[number]
+
+/**
+ * Habitudes de modélisation choisies pour un document. Meriz part de
+ * Merise, mais toutes les écoles n'enseignent pas pareil : chaque règle
+ * assouplit un point précis, et rien n'est actif par défaut. Le code
+ * teste les règles, jamais le nom d'un style.
+ */
+export interface ModelConventions {
+  /**
+   * Deux propriétés du dictionnaire peuvent porter le même nom (`id`,
+   * `createdAt`), chacune placée dans son porteur. Une propriété reste
+   * placée au plus une fois.
+   */
+  sharedAttributeNames?: true
+  /** Un nom de table au choix, par entité et par association. */
+  customTableNames?: true
+  /** Tables d'entité au pluriel, selon la règle de cette langue. */
+  pluralTables?: PluralLanguage
+  /** Noms de table choisis, par id de porteur. Lus si `customTableNames`. */
+  tableNames?: Record<string, string>
 }

@@ -2,6 +2,7 @@ import { t } from "../i18n/runtime"
 import type { Leg, Mcd } from './mcd'
 import { cifLabel, isWellFormedCif, junctionKey, legLabel } from './cif'
 import { findProperty, resolveAttributes, specializationsOf } from './queries'
+import { conventionsOf, tableNameFor } from './conventions'
 
 /**
  * Un problème du modèle, selon les règles d'invariants.md.
@@ -81,7 +82,10 @@ export function validate(mcd: Mcd): ValidationProblem[] {
     seenIds.add(id)
   }
 
-  // Dictionnaire : noms de propriétés non vides et uniques.
+  // Dictionnaire : noms de propriétés non vides, et uniques en Merise
+  // classique. Avec la convention « noms d'attributs partagés », deux
+  // propriétés peuvent porter le même nom (voir plus bas, par porteur).
+  const conventions = conventionsOf(mcd)
   const seenPropertyNames = new Set<string>()
   for (const property of mcd.properties) {
     const name = property.name.trim()
@@ -90,10 +94,45 @@ export function validate(mcd: Mcd): ValidationProblem[] {
       continue
     }
     const key = name.toLowerCase()
-    if (seenPropertyNames.has(key)) {
-      error(t("Deux propriétés du dictionnaire portent le même nom « {0} ».", [name]))
+    if (seenPropertyNames.has(key) && !conventions.sharedAttributeNames) {
+      error(
+        t("Deux propriétés du dictionnaire portent le même nom « {0} ». Pour garder ce nom dans plusieurs entités, activez « Noms d'attributs partagés » dans les conventions du modèle (inspecteur, sans sélection).", [name]),
+        findPlacementOwnerId(mcd, property.id),
+      )
     }
     seenPropertyNames.add(key)
+  }
+
+  // Noms partagés, mais jamais deux fois dans le même porteur : ce
+  // seraient deux colonnes homonymes dans une table.
+  if (conventions.sharedAttributeNames) {
+    for (const owner of [...mcd.entities, ...mcd.associations]) {
+      const seen = new Set<string>()
+      for (const attribute of resolveAttributes(mcd, owner.attributes)) {
+        const key = attribute.name.trim().toLowerCase()
+        if (key === '') continue
+        if (seen.has(key)) {
+          error(t("{0} porte deux attributs nommés « {1} ».", [displayName(owner.name), attribute.name.trim()]), owner.id)
+        }
+        seen.add(key)
+      }
+    }
+  }
+
+  // Noms de table choisis ou mis au pluriel : deux tables ne peuvent pas
+  // finir avec le même nom.
+  if (conventions.customTableNames || conventions.pluralTables) {
+    const seenTables = new Map<string, string>()
+    for (const owner of [...mcd.entities, ...mcd.associations]) {
+      const table = tableNameFor(mcd, owner.id, owner.name).trim()
+      if (table === '') continue
+      const key = table.toLowerCase()
+      const other = seenTables.get(key)
+      if (other !== undefined) {
+        error(t("{0} et {1} donneraient deux tables nommées « {2} ». Choisissez un autre nom de table.", [displayName(other), displayName(owner.name), table]), owner.id)
+      }
+      seenTables.set(key, owner.name)
+    }
   }
 
   // Règle d'unicité Merise : une propriété placée dans au plus un
@@ -241,9 +280,11 @@ export function validate(mcd: Mcd): ValidationProblem[] {
   }
 
   // Noms qui sont des mots réservés SQL.
+  // Pour une entité ou une association, c'est le nom de sa table qui
+  // compte : « Order » mis au pluriel devient « Orders », qui est libre.
   const named: { label: string; name: string; elementId?: string }[] = [
-    ...mcd.entities.map((e) => ({ label: t("l'entité"), name: e.name, elementId: e.id })),
-    ...mcd.associations.map((a) => ({ label: t("l'association"), name: a.name, elementId: a.id })),
+    ...mcd.entities.map((e) => ({ label: t("l'entité"), name: tableNameFor(mcd, e.id, e.name), elementId: e.id })),
+    ...mcd.associations.map((a) => ({ label: t("l'association"), name: tableNameFor(mcd, a.id, a.name), elementId: a.id })),
     ...mcd.properties.map((p) => ({
       label: t("la propriété"),
       name: p.name,
@@ -293,6 +334,9 @@ export function validate(mcd: Mcd): ValidationProblem[] {
       const targetLeg = fkLeg === a ? b : a
       if (fkLeg.role?.trim() || targetLeg.role?.trim()) {
         continue // le rôle préfixera la colonne, pas de collision
+      }
+      if (conventions.sharedAttributeNames) {
+        continue // `id` partout : le renommage est attendu, pas besoin de le signaler
       }
       const holder = mcd.entities.find((e) => e.id === fkLeg.entityId)
       const target = mcd.entities.find((e) => e.id === targetLeg.entityId)

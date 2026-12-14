@@ -152,6 +152,9 @@ export function reviewSuggestions(mcd: Mcd): Map<string, ReviewSuggestion[]> {
   const byId = new Map(mcd.properties.map((property) => [property.id, property]))
   const owners = entityOf(mcd)
   const reviewed = (property: Property) => property.status !== undefined && property.status !== 'a-verifier'
+  // Noms d'attributs partagés : `id` dans chaque entité est voulu, ce
+  // n'est ni un synonyme ni un polysème à épurer.
+  const sharedNames = mcd.conventions?.sharedAttributeNames === true
 
   const add = (property: Property, suggestion: ReviewSuggestion) => {
     if (reviewed(property)) return
@@ -168,6 +171,7 @@ export function reviewSuggestions(mcd: Mcd): Map<string, ReviewSuggestion[]> {
     for (let j = i + 1; j < properties.length; j++) {
       const a = properties[i]!
       const b = properties[j]!
+      if (sharedNames && a.name.trim().toLowerCase() === b.name.trim().toLowerCase()) continue
       const reason = synonymReason(keys.get(a.id)!, keys.get(b.id)!)
       if (reason === null) continue
       add(a, { kind: 'synonyme', reason, relatedId: b.id, relatedName: b.name })
@@ -182,7 +186,7 @@ export function reviewSuggestions(mcd: Mcd): Map<string, ReviewSuggestion[]> {
     const key = keys.get(property.id)!
 
     // Polysème : un nom générique seul, dans un modèle à plusieurs entités.
-    if (key.length === 1 && GENERIC_WORDS.has(key[0]!) && mcd.entities.length >= 2) {
+    if (!sharedNames && key.length === 1 && GENERIC_WORDS.has(key[0]!) && mcd.entities.length >= 2) {
       add(property, { kind: 'polyseme', reason: 'generic', relatedId: null, relatedName: null })
     }
 

@@ -3,6 +3,7 @@ import { junctionKey } from './cif'
 import type { InheritanceStrategy } from './mpd'
 import { resolveAttributes } from './queries'
 import { buildHierarchy, pushDownMcd, singleTableMcd } from './inheritance'
+import { applyTableNames, conventionsOf } from './conventions'
 
 /**
  * MLD : modèle logique de données, dérivé du MCD par les règles de
@@ -91,6 +92,12 @@ export function uniqueName(base: string, used: Set<string>): string {
  * spécialisations incohérentes.
  */
 export function mcdToMld(mcd: Mcd, strategy: InheritanceStrategy = 'subtype-tables'): MldTable[] {
+  // Les noms de table choisis ou mis au pluriel s'appliquent à la fin,
+  // une fois toutes les clés étrangères posées.
+  return applyTableNames(deriveForStrategy(mcd, strategy), mcd)
+}
+
+function deriveForStrategy(mcd: Mcd, strategy: InheritanceStrategy): MldTable[] {
   const hierarchy = buildHierarchy(mcd)
   if (hierarchy.ordered.length === 0) {
     return deriveTables(mcd, [])
@@ -215,7 +222,7 @@ function deriveTables(mcd: Mcd, inheritance: Specialization[]): MldTable[] {
     }
 
     // Règle 3 : table de jonction à clé primaire composée.
-    junctionTables.push(buildJunctionTable(association, legs, attributes, tables, primaryKeys))
+    junctionTables.push(buildJunctionTable(association, legs, attributes, tables, primaryKeys, conventionsOf(mcd).sharedAttributeNames === true))
   }
 
   return [...tables.values(), ...junctionTables]
@@ -311,17 +318,35 @@ function buildJunctionTable(
   attributes: ReturnType<typeof resolveAttributes>,
   tables: Map<string, MldTable>,
   primaryKeys: Map<string, MldColumn[]>,
+  sharedAttributeNames: boolean,
 ): MldTable {
   const usedNames = new Set<string>()
   const columns: MldColumn[] = []
   const { key } = junctionKey(association, legs)
+
+  // Noms d'attributs partagés : deux entités reliées peuvent avoir chacune
+  // une clé `id`. Chaque colonne prend alors le nom de son entité
+  // (`Commande_id`, `Produit_id`) plutôt que `id` et `id2`.
+  const keyNameCount = new Map<string, number>()
+  if (sharedAttributeNames) {
+    for (const leg of legs) {
+      if (leg.role?.trim()) continue
+      for (const pk of primaryKeys.get(leg.entityId) ?? []) {
+        keyNameCount.set(pk.name.toLowerCase(), (keyNameCount.get(pk.name.toLowerCase()) ?? 0) + 1)
+      }
+    }
+  }
 
   for (const leg of legs) {
     const target = tables.get(leg.entityId)!
     const targetPk = primaryKeys.get(leg.entityId) ?? []
     for (const pk of targetPk) {
       // En réflexif, le rôle distingue les colonnes des deux pattes.
-      const base = leg.role?.trim() ? `${leg.role.trim()}_${pk.name}` : pk.name
+      const base = leg.role?.trim()
+        ? `${leg.role.trim()}_${pk.name}`
+        : (keyNameCount.get(pk.name.toLowerCase()) ?? 0) > 1
+          ? `${target.name}_${pk.name}`
+          : pk.name
       columns.push({
         id: `${leg.id}:${pk.id}`,
         name: uniqueName(base, usedNames),

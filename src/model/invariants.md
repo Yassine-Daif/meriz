@@ -77,3 +77,10 @@ Avertissements, sans blocage : une source à cardinalité maximale 1 rend la CIF
 ## Épuration du dictionnaire
 
 Chaque propriété peut porter un statut de relecture : à vérifier, synonyme, polysème, redondance ou propre. Ce n'est pas une règle. Le statut ne change pas la validité du modèle, ne bloque aucune génération et n'apparaît ni au MLD ni au SQL. Les suggestions de `src/model/dictionaryReview.ts` repèrent des cas probables, l'élève tranche. Un fichier sans statut reste valide, un statut inconnu est ignoré à la lecture.
+
+## Conventions du modèle
+
+Meriz part de Merise, mais toutes les écoles n'enseignent pas pareil. Un document peut assouplir certaines règles, chacune à part, toutes éteintes par défaut (`mcd.conventions`, `src/model/conventions.ts`). Sans conventions, rien ne change.
+
+35. Noms d'attributs partagés : deux propriétés du dictionnaire peuvent porter le même nom (`id`, `createdAt`). Chacune reste placée au plus une fois. Deux attributs du même nom dans un même porteur restent interdits. Au MLD, une clé étrangère ou une colonne de jonction homonyme prend le nom de son entité en préfixe (`Customer_id`).
+36. Nom de table au choix, et tables d'entité au pluriel (règle française ou anglaise). Le nom choisi l'emporte sur le pluriel, une association garde son nom. Deux tables ne finissent jamais avec le même nom.

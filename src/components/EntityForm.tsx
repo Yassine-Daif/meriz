@@ -7,6 +7,7 @@ import type { McdAction } from '../model/mcdReducer'
 import { findEntity, resolveAttributes, specializationOfChild, specializationsOf, unplacedProperties } from '../model/queries'
 import { newId } from '../lib/id'
 import { AttributesEditor } from './AttributesEditor'
+import { TableNameField } from './TableNameField'
 
 interface EntityFormProps {
   mcd: Mcd
@@ -43,6 +44,7 @@ export function EntityForm({ mcd, entity, dispatch, onSelectNode }: EntityFormPr
           className="mt-0.5 w-full rounded-lg border border-line-strong px-2 py-1 text-sm"
         />
       </div>
+      <TableNameField mcd={mcd} ownerId={entity.id} ownerName={entity.name} dispatch={dispatch} />
       {parentSpecialization && (
         <p className="text-xs text-ink-soft">
           {t("Fille de {0} : elle hérite de ses attributs et de son identifiant.", [findEntity(mcd, parentSpecialization.parentId)?.name ?? ''])}

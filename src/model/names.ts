@@ -106,6 +106,65 @@ export function pluralize(word: string): string {
   return `${word}s`
 }
 
+/* ------------------------------------------------------------------ */
+/* Pluriel anglais                                                     */
+
+/** Irréguliers courants dans un modèle de données. */
+const ENGLISH_IRREGULAR: Record<string, string> = {
+  person: 'people',
+  child: 'children',
+  man: 'men',
+  woman: 'women',
+  mouse: 'mice',
+  datum: 'data',
+  criterion: 'criteria',
+  analysis: 'analyses',
+}
+
+/**
+ * Met un mot anglais au pluriel. Le mot est en minuscules. Un mot qui
+ * finit par un seul « s » est pris pour un pluriel déjà écrit
+ * (« customers ») ; « ss » et « us » prennent « es » (« addresses »,
+ * « statuses »).
+ */
+export function pluralizeEnglish(word: string): string {
+  if (word === '') return word
+  const irregular = ENGLISH_IRREGULAR[word]
+  if (irregular) return irregular
+  if (/(ss|us|x|z|ch|sh)$/.test(word)) return `${word}es`
+  if (/s$/.test(word)) return word
+  if (/[^aeiou]y$/.test(word)) return `${word.slice(0, -1)}ies`
+  return `${word}s`
+}
+
+/** Pluriel français d'un mot qui peut porter des accents : « société » devient « sociétés ». */
+function pluralizeFrenchWord(word: string): string {
+  const plain = deburr(word)
+  const plural = pluralize(plain)
+  let shared = 0
+  while (shared < plain.length && plain[shared] === plural[shared]) shared += 1
+  return word.slice(0, shared) + plural.slice(shared)
+}
+
+/**
+ * Met au pluriel le dernier mot d'un nom écrit par l'auteur du modèle,
+ * en gardant sa casse : « Customer » devient « Customers », « OrderLine »
+ * devient « OrderLines », « ligne_commande » devient « ligne_commandes ».
+ */
+export function pluralizeName(name: string, language: 'fr' | 'en'): string {
+  const segment = /([A-ZÀ-Þ]?[a-zß-ÿ]+|[A-ZÀ-Þ]+)$/.exec(name)?.[1]
+  if (!segment) return name
+  const lower = segment.toLowerCase()
+  const plural = language === 'en' ? pluralizeEnglish(lower) : pluralizeFrenchWord(lower)
+  const cased =
+    segment.length > 1 && segment === segment.toUpperCase()
+      ? plural.toUpperCase()
+      : segment.charAt(0) !== lower.charAt(0)
+        ? plural.charAt(0).toUpperCase() + plural.slice(1)
+        : plural
+  return name.slice(0, name.length - segment.length) + cased
+}
+
 /** Nom de table d'une entité : au pluriel, en snake_case. */
 export function toPluralSnakeCase(name: string): string {
   const parts = words(name).map((word) => word.toLowerCase())
