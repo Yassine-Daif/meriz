@@ -7,7 +7,7 @@
  * livre sans copie libre est cité avec son ISBN et sa notice de
  * bibliothèque, jamais avec un lien marchand.
  */
-import { L, ORIGIN, UPDATED, breadcrumbLd, document, esc } from './layout.mjs'
+import { L, ORIGIN, breadcrumbLd, document, esc, updatedOf } from './layout.mjs'
 
 export const SOURCES_PATH = { fr: '/sources.html', en: '/en/sources.html' }
 const CHECKED = { fr: '30 novembre 2026', en: '30 November 2026' }
@@ -248,6 +248,15 @@ const S = {
       en: 'The relationship methods (hasMany, belongsTo, belongsToMany) Meriz derives from cardinalities.',
     },
   },
+  laravelEloquent: {
+    theme: 'frameworks',
+    url: 'https://laravel.com/docs/eloquent#table-names',
+    title: { fr: 'Laravel : Eloquent, conventions des modèles', en: 'Laravel: Eloquent model conventions' }, by: 'Laravel', lang: 'en',
+    text: {
+      fr: 'Une table au pluriel du nom de la classe, une clé primaire nommée id : les conventions qu’un cours tourné vers Laravel enseigne, et que le style Souple de Meriz accepte.',
+      en: 'A table named after the plural of the class, a primary key named id: the conventions a Laravel-minded course teaches, which the Flexible style in Meriz accepts.',
+    },
+  },
   symfonyDoctrine: {
     theme: 'frameworks', base: true,
     url: 'https://symfony.com/doc/current/doctrine.html',
@@ -422,7 +431,7 @@ export function sourcesPage(lang) {
     description: page.description,
     inLanguage: lang,
     url: `${ORIGIN}${path}`,
-    dateModified: UPDATED,
+    dateModified: updatedOf(path),
     author: { '@type': 'Person', name: L[lang].author },
   }]
   const themes = Object.entries(THEMES[lang])

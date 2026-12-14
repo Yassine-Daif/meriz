@@ -4,7 +4,7 @@
  * montré est celui que Meriz fait, pas une version recopiée à la main.
  */
 import { APP, L, associationTable, breadcrumbLd, document, esc, mldTableLines, modelView, shareLink, techArticleLd } from './layout.mjs'
-import { sourcesNote } from './sources.mjs'
+import { sourceLink, sourcesNote } from './sources.mjs'
 
 export const CONVERSION_PATHS = {
   sql: { fr: '/mcd-vers-sql.html', en: '/en/erd-to-sql.html' },
@@ -91,6 +91,154 @@ const STRATEGIES = {
   en: { 'subtype-tables': ['One table per child, inherited key', 'The default. Each child keeps its table, and its primary key is the parent key, which is also a foreign key.'], 'single-table': ['A single table with a discriminator', 'The children join the parent table. One column says which type each row is, and the child columns become optional.'], 'push-down': ['Parent attributes pushed into the children', 'The parent has no table. Its attributes and relationships are copied into each child.'] },
 }
 
+/* ------------------------------------------------------------------ */
+/* Conventions du modèle                                               */
+
+/**
+ * Le modèle d'un cours venu d'UML ou d'un framework : `id` et une date de
+ * création dans chaque entité. Un client passe des commandes, une
+ * commande contient des produits. Le même modèle sert en Merise classique
+ * (refusé à la validation) et en style Souple.
+ */
+const SHOP = {
+  fr: {
+    name: 'Boutique (conventions souples)', places: 'passer', contains: 'contenir', quantity: 'quantite',
+    entities: [
+      ['client', 'Client', [['id', 'entier'], ['nom', 'texte', 50], ['dateCreation', 'datetime']]],
+      ['commande', 'Commande', [['id', 'entier'], ['dateCreation', 'datetime']]],
+      ['produit', 'Produit', [['id', 'entier'], ['libelle', 'texte', 80], ['prix', 'decimal']]],
+    ],
+  },
+  en: {
+    name: 'Shop (flexible conventions)', places: 'places', contains: 'contains', quantity: 'quantity',
+    entities: [
+      ['client', 'Customer', [['id', 'entier'], ['name', 'texte', 50], ['createdAt', 'datetime']]],
+      ['commande', 'Order', [['id', 'entier'], ['createdAt', 'datetime']]],
+      ['produit', 'Product', [['id', 'entier'], ['label', 'texte', 80], ['price', 'decimal']]],
+    ],
+  },
+}
+
+function shopModel(lang, conventions) {
+  const shop = SHOP[lang]
+  const properties = []
+  const entities = shop.entities.map(([id, name, attributes]) => ({
+    id, name,
+    attributes: attributes.map(([attribute, type, size], i) => {
+      const propertyId = `${id}-${attribute}`
+      properties.push({ id: propertyId, name: attribute, type, ...(size ? { size } : {}) })
+      return { propertyId, isIdentifier: i === 0 }
+    }),
+  }))
+  properties.push({ id: 'quantite', name: shop.quantity, type: 'entier' })
+  const mcd = {
+    properties, entities,
+    associations: [
+      { id: 'passer', name: shop.places, attributes: [], legs: [
+        { id: 'passer-client', entityId: 'client', cardinality: { min: 0, max: 'n' } },
+        { id: 'passer-commande', entityId: 'commande', cardinality: { min: 1, max: 1 } },
+      ] },
+      { id: 'contenir', name: shop.contains, attributes: [{ propertyId: 'quantite', isIdentifier: false }], legs: [
+        { id: 'contenir-commande', entityId: 'commande', cardinality: { min: 1, max: 'n' } },
+        { id: 'contenir-produit', entityId: 'produit', cardinality: { min: 0, max: 'n' } },
+      ] },
+    ],
+    ...(conventions ? { conventions } : {}),
+  }
+  const layout = { client: { x: 40, y: 80 }, passer: { x: 330, y: 110 }, commande: { x: 560, y: 80 }, contenir: { x: 850, y: 110 }, produit: { x: 1080, y: 80 } }
+  return { mcd, layout }
+}
+
+function conventionsSection(app, lang) {
+  const fr = lang === 'fr'
+  const flexible = { sharedAttributeNames: true, customTableNames: true, pluralTables: lang }
+  const classic = shopModel(lang)
+  const relaxed = shopModel(lang, flexible)
+  // Les messages de validation sont traduits par le runtime de l'appli.
+  app.runtime.setLanguage(lang)
+  const errors = [...new Set(app.validate.validationErrors(app.validate.validate(classic.mcd)).map((problem) => problem.message))]
+  app.runtime.setLanguage('fr')
+  const tables = app.mld.mcdToMld(relaxed.mcd)
+  const link = shareLink(lang, app.persistence.serializeModel({ ...relaxed, umlLayout: {} }, app.mpd.DEFAULT_MPD_SETTINGS, SHOP[lang].name))
+  const view = modelView(app, lang, classic.mcd)
+  const laravel = sourceLink('laravelEloquent', lang, fr ? 'Laravel, par exemple, attend une clé nommée id et une table au pluriel' : 'Laravel, for one, expects a key named id and a plural table name')
+  const t = fr
+    ? {
+      h2: 'Conventions du modèle : id partout, tables au pluriel',
+      intro: [
+        "En Merise, une propriété porte un nom unique dans tout le dictionnaire. On écrit numeroClient et numeroCommande, jamais deux fois id : le nom dit à lui seul d'où vient la donnée, et la clé étrangère garde ce nom dans l'autre table. C'est la règle que Meriz applique par défaut.",
+        `D'autres cours partent d'UML ou d'un framework web. ${laravel} pour chaque modèle. Un professeur qui enseigne ainsi n'a pas à changer sa méthode pour utiliser Meriz : les conventions du modèle se règlent pour chaque document, dans le panneau de droite, quand rien n'est sélectionné.`,
+      ],
+      classic: 'Le même modèle en Merise classique',
+      classicText: 'Un client passe des commandes, une commande contient des produits. Chaque entité a son id, et deux d’entre elles une dateCreation.',
+      refused: 'La validation refuse ces noms en double, et indique où lever la règle :',
+      flexible: 'Le même modèle en style Souple',
+      flexibleText: 'Le style Souple active trois règles. Chacune peut aussi être choisie seule.',
+      rules: [
+        "<strong>Noms d'attributs partagés.</strong> Le même nom dans plusieurs entités, jamais deux fois dans la même. Chaque id reste une propriété à part dans le dictionnaire, et une propriété est toujours placée une seule fois.",
+        "<strong>Nom de table au choix.</strong> Un champ « Nom de la table » s'ajoute à la fiche de chaque entité et association. Le nom saisi passe avant toute autre règle.",
+        '<strong>Tables au pluriel.</strong> Selon la règle française (client → clients, journal → journaux) ou anglaise (customer → customers, category → categories). Les tables nées d’une association gardent leur nom.',
+      ],
+      mld: 'Au MLD',
+      prefix: "Quand deux clés s'appellent id, la clé étrangère prend le nom de son entité en préfixe : Client_id dans Commandes, Commande_id et Produit_id dans contenir. Aucune colonne ne se répète dans une table.",
+      sql: 'En SQL (MySQL)',
+      after: "Le fichier garde ses conventions : un élève qui ouvre le sujet retrouve les mêmes règles, et la co-édition les partage. Un fichier sans convention s'ouvre en Merise classique, comme avant. La génération Laravel et Symfony garde des classes au singulier et reprend le nom des tables.",
+      open: 'Ouvrir ce modèle en style Souple',
+    }
+    : {
+      h2: 'Model conventions: id everywhere, plural tables',
+      intro: [
+        'In Merise, a property has a unique name across the whole data dictionary. You write numeroClient and numeroCommande, never id twice: the name alone says where the data comes from, and the foreign key keeps that name in the other table. Meriz applies this rule by default.',
+        `Other courses start from UML or a web framework. ${laravel} for each model. A teacher who works this way does not have to change their method to use Meriz: model conventions are set per document, in the right-hand panel, with nothing selected.`,
+      ],
+      classic: 'The same model in Classic Merise',
+      classicText: 'A customer places orders, an order contains products. Each entity has its id, and two of them a createdAt.',
+      refused: 'Validation refuses these duplicate names, and says where to lift the rule:',
+      flexible: 'The same model in the Flexible style',
+      flexibleText: 'The Flexible style turns on three rules. Each one can also be chosen on its own.',
+      rules: [
+        '<strong>Shared attribute names.</strong> The same name in several entities, never twice in the same one. Each id stays a separate property in the dictionary, and a property is still placed only once.',
+        '<strong>Custom table names.</strong> A “Table name” field appears on every entity and relationship. The name you type wins over every other rule.',
+        '<strong>Plural table names.</strong> Following the English rule (customer → customers, category → categories, box → boxes) or the French one (client → clients). Tables that come from a relationship keep their name.',
+      ],
+      mld: 'In the relational model',
+      prefix: 'When two keys are called id, the foreign key takes its entity name as a prefix: Customer_id in Orders, Order_id and Product_id in contains. No column is repeated within a table.',
+      sql: 'In SQL (MySQL)',
+      after: 'The file keeps its conventions: a student who opens the assignment gets the same rules, and co-editing shares them. A file without conventions opens in Classic Merise, as before. Laravel and Symfony code generation keeps singular class names and uses the table names.',
+      open: 'Open this model in the Flexible style',
+    }
+  return `
+  <section style="margin-top:48px" aria-labelledby="conventions"><h2 class="mz-h2" id="conventions">${t.h2}</h2>
+    ${t.intro.map((text) => `<p class="mz-ex-text">${text}</p>`).join('\n    ')}
+    <article class="mz-ex-rule">
+      <h3 class="mz-h3">${t.classic}</h3>
+      <p class="mz-ex-text">${t.classicText}</p>
+      <div class="mz-ex-ents">
+      ${view.entities}
+      </div>
+      ${associationTable(lang, view)}
+      <p class="mz-ex-text">${t.refused}</p>
+      <ul class="mz-ex-pitfalls">
+        ${errors.map((message) => `<li>${esc(message)}</li>`).join('\n        ')}
+      </ul>
+    </article>
+    <article class="mz-ex-rule">
+      <h3 class="mz-h3">${t.flexible}</h3>
+      <p class="mz-ex-text">${t.flexibleText}</p>
+      <ul class="mz-ex-pitfalls">
+        ${t.rules.map((rule) => `<li>${rule}</li>`).join('\n        ')}
+      </ul>
+      <h4 class="mz-ex-h4">${t.mld}</h4>
+      <p class="mz-pre mz-ex-mld">${mldTableLines(tables)}</p>
+      <p class="mz-ex-text">${t.prefix}</p>
+      <h4 class="mz-ex-h4">${t.sql}</h4>
+      <pre class="mz-pre mz-ex-sql" tabindex="0">${esc(sqlFor(app, tables, 'mysql'))}</pre>
+      <p class="mz-ex-text">${t.after}</p>
+      <div style="margin-top:24px"><a class="mz-btn mz-btn-p" href="${esc(link)}">${t.open}</a></div>
+    </article>
+  </section>`
+}
+
 export function erdToSqlPage(app, lang, list) {
   const fr = lang === 'fr'
   const tr = (text, values = []) => app.runtime.translate(text, values, lang)
@@ -104,7 +252,7 @@ export function erdToSqlPage(app, lang, list) {
     crumbs: [{ name: L[lang].home, path: fr ? '/' : '/en/' }, { name: fr ? 'Du MCD au SQL' : 'From ERD to SQL', path }],
   }
   page.jsonLd = [breadcrumbLd(page), techArticleLd(page, lang)]
-  page.sources = sourcesNote(lang, ['pgConstraints', 'mysqlForeignKeys', 'pgTypes'])
+  page.sources = sourcesNote(lang, ['pgConstraints', 'mysqlForeignKeys', 'pgTypes', 'laravelEloquent'])
 
   const t = fr
     ? { eyebrow: 'Passage au relationnel', h1: 'Du MCD au script SQL', lead: "Le MCD décrit les données et leurs liens, sans penser aux tables. Le passage au MLD applique quelques règles fixes, toujours les mêmes, puis le MPD donne à chaque colonne un type SQL. Voici ces règles, chacune sur un exercice corrigé, avec le résultat que Meriz produit.", rules: 'Les règles, une par une', inMcd: 'Dans le MCD', inMld: 'Au MLD', inSql: 'En SQL (MySQL)', from: 'Exemple tiré de l’exercice', inheritance: "L'héritage : trois façons de faire", inheritanceText: "Une spécialisation n'a pas de traduction unique. Meriz propose trois stratégies, choisies pour tout le document. Les voici sur l'exercice", types: 'Les types, de Merise à la base', typesText: "Le MCD ne connaît que sept types. Le MPD les traduit selon la base visée, et chaque colonne peut ensuite recevoir un autre type à la main. Un texte prend la taille de sa propriété, 255 caractères sans taille.", type: 'Type du MCD', full: 'Un script complet, dans les deux bases', fullText: "L'exercice Bibliothèque en entier. Les tables sont créées dans l'ordre de leurs dépendances, puis les clés étrangères sont ajoutées par ALTER TABLE.", open: 'Ouvrir cet exemple dans Meriz', limits: 'Ce que Meriz ne fait pas', limitsList: ['Deux bases seulement : MySQL et PostgreSQL. Pas d’Oracle, de SQL Server ni de SQLite.', 'Les index, les vues, les déclencheurs et les contraintes CHECK ne sont pas générés.', "La génération de code Laravel et Symfony crée les tables et les clés de l'héritage, mais pas de méthode de relation pour le lien « est un »."], other: 'Le chemin inverse, d’un script existant vers un MCD, est décrit dans', otherLink: 'voir un script SQL en schéma', practise: 'Pour vous entraîner, chaque', practiseLink: 'exercice corrigé', practiseEnd: 'donne son MLD et son SQL.' }
@@ -178,6 +326,7 @@ ${strategies}
     <pre class="mz-pre mz-ex-sql" tabindex="0">${esc(sqlFor(app, libraryTables, 'postgresql'))}</pre>
     <div style="margin-top:24px"><a class="mz-btn mz-btn-p" href="${esc(link)}">${t.open}</a></div>
   </section>
+${conventionsSection(app, lang)}
 
   <section style="margin-top:48px" aria-labelledby="limites"><h2 class="mz-h2" id="limites">${t.limits}</h2>
     <ul class="mz-ex-pitfalls">
@@ -238,8 +387,8 @@ export function erdToUmlPage(app, lang, list) {
 
   const cardinalities = [{ min: 0, max: 1 }, { min: 1, max: 1 }, { min: 0, max: 'n' }, { min: 1, max: 'n' }]
   const t = fr
-    ? { eyebrow: 'Deux notations, un modèle', h1: 'Du MCD au diagramme de classes UML', lead: "Merise et UML décrivent les mêmes données avec deux notations. Une entité devient une classe, une association une relation, une spécialisation une généralisation. Le piège tient dans les cardinalités : elles ne s'écrivent pas du même côté. Les exemples ci-dessous sont produits par la vue UML de Meriz à partir des exercices corrigés.", map: 'Les correspondances', merise: 'Merise', uml: 'UML', card: 'Cardinalités et multiplicités', cardText: "En Merise, la cardinalité se lit depuis l'entité : la patte d'un livre dit à combien d'éditeurs un livre est lié. En UML, ce nombre s'écrit à l'autre bout, près de la classe Editeur. Les valeurs se traduisent ainsi :", cardinality: 'Cardinalité Merise', multiplicityHead: 'Multiplicité UML', examples: 'Sur les exercices', relation: 'Relation', ends: 'Bouts et multiplicités', drawn: 'Tracé', notes: 'Ce que la notation UML ne porte pas', where: 'Dans Meriz', whereList: ["Le diagramme de classes est l'onglet UML de l'interface Complet. Il est absent de l'interface Débutant.", 'Son contenu vient du MCD et suit chaque changement. Les classes s’y déplacent, et leur place est enregistrée avec le document.', "Il n'a pas encore d'export d'image propre : les exports PNG, SVG et PDF concernent le MCD."], sql: 'Pour le passage vers les tables, voyez', sqlLink: 'du MCD au SQL' }
-    : { eyebrow: 'Two notations, one model', h1: 'From conceptual model to UML class diagram', lead: 'Merise and UML describe the same data with two notations. An entity becomes a class, a relationship an association, a specialisation a generalisation. The trap is in the cardinalities: they are not written on the same side. The examples below are produced by the UML view of Meriz from the solved exercises.', map: 'How the concepts map', merise: 'Merise', uml: 'UML', card: 'Cardinalities and multiplicities', cardText: 'In Merise, a cardinality is read from the entity: the leg of a book says how many publishers a book is linked to. In UML, that number is written at the other end, next to the Editeur class. Values translate as follows:', cardinality: 'Merise cardinality', multiplicityHead: 'UML multiplicity', examples: 'On the exercises', relation: 'Association', ends: 'Ends and multiplicities', drawn: 'Drawn as', notes: 'What UML notation does not carry', where: 'In Meriz', whereList: ['The class diagram is the UML tab of the Complete interface. It is not in the Beginner interface.', 'Its content comes from the conceptual model and follows every change. Classes can be moved, and their positions are saved with the document.', 'It has no image export of its own yet: PNG, SVG and PDF exports cover the conceptual model.'], sql: 'For the mapping to tables, see', sqlLink: 'from ERD to SQL' }
+    ? { eyebrow: 'Deux notations, un modèle', h1: 'Du MCD au diagramme de classes UML', lead: "Merise et UML décrivent les mêmes données avec deux notations. Une entité devient une classe, une association une relation, une spécialisation une généralisation. Le piège tient dans les cardinalités : elles ne s'écrivent pas du même côté. Les exemples ci-dessous sont produits par la vue UML de Meriz à partir des exercices corrigés.", map: 'Les correspondances', merise: 'Merise', uml: 'UML', card: 'Cardinalités et multiplicités', cardText: "En Merise, la cardinalité se lit depuis l'entité : la patte d'un livre dit à combien d'éditeurs un livre est lié. En UML, ce nombre s'écrit à l'autre bout, près de la classe Editeur. Les valeurs se traduisent ainsi :", cardinality: 'Cardinalité Merise', multiplicityHead: 'Multiplicité UML', examples: 'Sur les exercices', relation: 'Relation', ends: 'Bouts et multiplicités', drawn: 'Tracé', notes: 'Ce que la notation UML ne porte pas', where: 'Dans Meriz', whereList: ["Le diagramme de classes est l'onglet UML de l'interface Complet. Il est absent de l'interface Débutant.", 'Son contenu vient du MCD et suit chaque changement. Les classes s’y déplacent, et leur place est enregistrée avec le document.', "Il n'a pas encore d'export d'image propre : les exports PNG, SVG et PDF concernent le MCD."], sql: 'Pour le passage vers les tables, voyez', sqlLink: 'du MCD au SQL', conventions: 'Un cours qui part d’UML met souvent un attribut id dans chaque classe. Meriz l’accepte, au choix du document, avec les', conventionsLink: 'conventions du modèle' }
+    : { eyebrow: 'Two notations, one model', h1: 'From conceptual model to UML class diagram', lead: 'Merise and UML describe the same data with two notations. An entity becomes a class, a relationship an association, a specialisation a generalisation. The trap is in the cardinalities: they are not written on the same side. The examples below are produced by the UML view of Meriz from the solved exercises.', map: 'How the concepts map', merise: 'Merise', uml: 'UML', card: 'Cardinalities and multiplicities', cardText: 'In Merise, a cardinality is read from the entity: the leg of a book says how many publishers a book is linked to. In UML, that number is written at the other end, next to the Editeur class. Values translate as follows:', cardinality: 'Merise cardinality', multiplicityHead: 'UML multiplicity', examples: 'On the exercises', relation: 'Association', ends: 'Ends and multiplicities', drawn: 'Drawn as', notes: 'What UML notation does not carry', where: 'In Meriz', whereList: ['The class diagram is the UML tab of the Complete interface. It is not in the Beginner interface.', 'Its content comes from the conceptual model and follows every change. Classes can be moved, and their positions are saved with the document.', 'It has no image export of its own yet: PNG, SVG and PDF exports cover the conceptual model.'], sql: 'For the mapping to tables, see', sqlLink: 'from ERD to SQL', conventions: 'A course that starts from UML often puts an id attribute in every class. Meriz accepts it, per document, with', conventionsLink: 'model conventions' }
   const mapping = fr
     ? [['Entité', 'Classe'], ['Propriété, identifiant', 'Attribut, identifiant marqué {id}'], ['Association binaire', 'Relation entre deux classes'], ["Association porteuse d'attributs", 'Relation et classe-association'], ['Rôle sur une patte', 'Nom du bout de relation'], ['Association n-aire', 'Relation par un losange'], ['Patte (R), identification relative', 'Composition, losange plein côté entité forte'], ['Spécialisation', 'Généralisation, avec {complete|incomplete, disjoint|overlapping}'], ['CIF', 'Multiplicité 0..1 sur la cible, sinon une note']]
     : [['Entity', 'Class'], ['Property, identifier', 'Attribute, identifier marked {id}'], ['Binary relationship', 'Association between two classes'], ['Relationship with attributes', 'Association and association class'], ['Role on a leg', 'Association end name'], ['N-ary relationship', 'Association through a diamond'], ['(R) leg, relative identification', 'Composition, filled diamond on the strong entity side'], ['Specialisation', 'Generalisation, with {complete|incomplete, disjoint|overlapping}'], ['CIF', '0..1 multiplicity on the target, otherwise a note']]
@@ -318,7 +467,8 @@ ${examples}
     <ul class="mz-ex-pitfalls">
       ${t.whereList.map((item) => `<li>${esc(item)}</li>`).join('\n      ')}
     </ul>
-    <p style="margin-top:24px">${t.sql} <a href="${CONVERSION_PATHS.sql[lang]}">${t.sqlLink}</a>. <a href="${APP}?lang=${lang}">${fr ? 'Ouvrir Meriz' : 'Open Meriz'}</a>.</p>
+    <p style="margin-top:24px">${t.conventions} <a href="${CONVERSION_PATHS.sql[lang]}#conventions">${t.conventionsLink}</a>.</p>
+    <p style="margin-top:12px">${t.sql} <a href="${CONVERSION_PATHS.sql[lang]}">${t.sqlLink}</a>. <a href="${APP}?lang=${lang}">${fr ? 'Ouvrir Meriz' : 'Open Meriz'}</a>.</p>
   </section>`
   return document(lang, page, main)
 }

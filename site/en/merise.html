@@ -47,7 +47,7 @@
   "headline": "The Merise method explained: conceptual model, cardinalities and transformation into SQL",
   "description": "The data dictionary and its review, entities, relationships, cardinalities, inheritance, weak entities and CIFs, then the rules that turn the conceptual model into a relational model and SQL.",
   "inLanguage": "en",
-  "dateModified": "2026-11-28",
+  "dateModified": "2026-12-14",
   "author": {
     "@type": "Person",
     "name": "Yassine Daif"
@@ -254,6 +254,7 @@
         <div class="mz-cols mz-a-in">
           <div class="mz-txt">
             <p>Start by listing the information to manage in a data dictionary. Define each property <strong>once</strong>, with a name and type. A data item belongs in one place in the model; duplicating it creates the risk of conflicting values.</p>
+            <p>Meriz enforces this rule by default. If your course follows another habit, such as an id attribute in every entity or plural table names, <a href="erd-to-sql.html#conventions">model conventions</a> allow it for one document.</p>
             <p>Consider a library. Useful data includes a member number, member name, book title, ISBN and borrowing date.</p>
           </div>
           <div class="mz-figc">

@@ -46,7 +46,7 @@
         "@type": "Article",
         "headline": "La méthode Merise expliquée : MCD, cardinalités et passage au SQL",
         "description": "Le dictionnaire des données et son épuration, les entités, les associations, les cardinalités, l'héritage, l'entité faible et la CIF, puis les règles de passage du modèle conceptuel au modèle relationnel et au SQL.",
-        "dateModified": "2026-11-28",
+        "dateModified": "2026-12-14",
         "inLanguage": "fr",
         "author": { "@type": "Person", "name": "Yassine Daif" },
         "publisher": { "@type": "Organization", "name": "Meriz", "url": "https://meriz.fr/" },
@@ -232,6 +232,7 @@
         <div class="mz-cols mz-a-in">
           <div class="mz-txt">
             <p>Tout commence par la liste des informations à gérer : le dictionnaire des données. Chaque propriété y est écrite <strong>une seule fois</strong>, avec un nom et un type. C'est la règle d'unicité : une donnée appartient à un seul endroit du modèle, sinon elle finira recopiée, donc contradictoire.</p>
+            <p>Meriz tient cette règle par défaut. Si votre cours suit une autre habitude, comme un attribut id dans chaque entité ou des tables au pluriel, les <a href="mcd-vers-sql.html#conventions">conventions du modèle</a> l'autorisent pour un document.</p>
             <p>Prenons une bibliothèque. Les données utiles : le numéro d'adhérent, le nom de l'adhérent, le titre d'un livre, son ISBN, et la date d'un emprunt.</p>
           </div>
           <div class="mz-figc">

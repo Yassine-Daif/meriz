@@ -15,7 +15,19 @@ export const ORIGIN = 'https://meriz.fr'
 export const APP = 'https://app.meriz.fr/'
 /** Date affichée et inscrite au sitemap : celle du dernier changement de contenu. */
 export const UPDATED = '2026-11-30'
-const updatedOn = (locale, day = UPDATED) => new Date(`${day}T12:00:00Z`).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
+/**
+ * Pages générées dont le contenu a changé après UPDATED : leur propre date,
+ * affichée, inscrite au JSON-LD et au sitemap. Les autres gardent UPDATED.
+ */
+const PAGE_UPDATED = {
+  '/mcd-vers-sql.html': '2026-12-14', '/en/erd-to-sql.html': '2026-12-14',
+  '/mcd-vers-uml.html': '2026-12-14', '/en/erd-to-uml.html': '2026-12-14',
+  '/professeurs.html': '2026-12-14', '/en/teachers.html': '2026-12-14',
+  '/sources.html': '2026-12-14', '/en/sources.html': '2026-12-14',
+}
+/** Date de dernière modification d'une page générée, d'après son chemin. */
+export const updatedOf = (path) => PAGE_UPDATED[path] ?? UPDATED
+const updatedOn = (locale, day) => new Date(`${day}T12:00:00Z`).toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })
 
 /** Ligne « Mis à jour le » d'une page qui a sa propre date (page.updated). */
 const updatedLine = (lang, day) => lang === 'fr'
@@ -26,13 +38,11 @@ export const L = {
   fr: {
     locale: 'fr_FR', home: 'Accueil', index: '/exercices/', indexName: 'Exercices corrigés',
     sql: '/sql-vers-mcd.html', merise: '/merise.html', author: 'Yassine Daif',
-    updated: `Mis à jour le ${updatedOn('fr-FR')}, par Yassine Daif.`,
     breadcrumb: "Fil d'Ariane",
   },
   en: {
     locale: 'en_GB', home: 'Home', index: '/en/exercises/', indexName: 'Solved exercises',
     sql: '/en/sql-to-diagram.html', merise: '/en/merise.html', author: 'Yassine Daif',
-    updated: `Updated on ${updatedOn('en-GB')}, by Yassine Daif.`,
     breadcrumb: 'Breadcrumb',
   },
 }
@@ -126,7 +136,7 @@ export function document(lang, page, main) {
   <nav class="mz-ex-crumbs mz-small" aria-label="${L[lang].breadcrumb}">${crumbs}</nav>
 ${main}${page.sources ? `
   ${page.sources}` : ''}
-  <p class="mz-small" style="margin-top:${page.sources ? 12 : 40}px">${page.updated ? updatedLine(lang, page.updated) : L[lang].updated}</p>
+  <p class="mz-small" style="margin-top:${page.sources ? 12 : 40}px">${updatedLine(lang, page.updated ?? updatedOf(page.path))}</p>
 </main>
 
 ${footer}
@@ -228,7 +238,7 @@ export function techArticleLd(page, lang) {
     headline: page.title,
     description: page.description,
     inLanguage: lang,
-    dateModified: UPDATED,
+    dateModified: page.updated ?? updatedOf(page.path),
     author: { '@type': 'Person', name: L[lang].author },
     publisher: { '@type': 'Organization', name: 'Meriz', url: `${ORIGIN}/` },
     mainEntityOfPage: `${ORIGIN}${page.path}`,

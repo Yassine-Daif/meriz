@@ -29,7 +29,7 @@
     <meta property="og:image" content="https://meriz.fr/partage.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://meriz.fr/en/"},{"@type":"ListItem","position":2,"name":"From ERD to SQL","item":"https://meriz.fr/en/erd-to-sql.html"}]}</script>
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"From ERD to SQL: the Merise mapping rules, with examples","description":"How a Merise conceptual model becomes a relational model and an SQL script, rule by rule: foreign keys, junction tables, CIF, weak entities, inheritance.","inLanguage":"en","dateModified":"2026-11-30","author":{"@type":"Person","name":"Yassine Daif"},"publisher":{"@type":"Organization","name":"Meriz","url":"https://meriz.fr/"},"mainEntityOfPage":"https://meriz.fr/en/erd-to-sql.html"}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"From ERD to SQL: the Merise mapping rules, with examples","description":"How a Merise conceptual model becomes a relational model and an SQL script, rule by rule: foreign keys, junction tables, CIF, weak entities, inheritance.","inLanguage":"en","dateModified":"2026-12-14","author":{"@type":"Person","name":"Yassine Daif"},"publisher":{"@type":"Organization","name":"Meriz","url":"https://meriz.fr/"},"mainEntityOfPage":"https://meriz.fr/en/erd-to-sql.html"}</script>
     <link rel="alternate" hreflang="fr" href="https://meriz.fr/mcd-vers-sql.html" />
     <link rel="alternate" hreflang="en" href="https://meriz.fr/en/erd-to-sql.html" />
     <link rel="alternate" hreflang="x-default" href="https://meriz.fr/mcd-vers-sql.html" />
@@ -433,6 +433,83 @@ ALTER TABLE &quot;ecrire&quot;
     <div style="margin-top:24px"><a class="mz-btn mz-btn-p" href="https://app.meriz.fr/?lang=en#partage=v1.N4IgZg9gTgtghgFxALhDAplAlgLwLQwDGAJiADQgBumAzlhAHYoBMFDcGKIAMlgEZQ4UAJ4ACABQ0IAGwCuCegwCU5NCRSgADlAibMC9DRQBtUFlKptuvFhp8mbDui637qhML1cE6AB4-VOhxnZABGAGYAXzIzCxArTTwFBCh0PGksSlTVdk5UZNTeLOcKDy98vwCKIJDQgFYABmjYrgS8OAYGdDTNIXlFHKcuDq70AAU+hUZ3TxCQdAYDKBBmkHNWnUSGWQwddvl0WWXHPJBt3YgAQQOjmfL5xaxMFZi1uLaGCBh9n1uTuc+MGuv2OIDKcx8-hKIBqKEaq3Wlk2eG0Cy+P0OoNyc1RgOBmLuEMq0NhyHhr0R8WR50wEDw6GIWBBg1ONJ0AFFGczSrMuAsli8WkjrID6VyCf8uIDOUyJWDeRUoYFcLUGk0Ke9kZQsNJpGkGbK-mchqhtbr0DLufL7pCqjCVXCmgBdCj8plPIzIUxvPmLdKZbKS1BFQMgRApfgHT3ehL6YQASU11lcDjWNETbrAT2WyBSsnQq1jUA8iY21gKaQyxVUtgzjyzz2QYDg0hoBdeRZLScSI26KMmAwoteImezKGbrYLToRcX5GKN2K4+KN4ewfCjJi0mzjpeFWx2tPnoOHo8befbW90O+7eFFcBux-TI-rY6bLbbhe3xYTN9x6PvVoni+jYTh+04ar6CBioaWImiAlpyqukY+NGl56N+u5UiKB57AagFPqeObnp+V4YTeop4XKQEKA2OagReWHoV2ZaJGaerQfhdY0a+9GRNOLphjQUiEFgiCKKhPqoHAQl0ughDYKGi6oHJCnQkh64oSYAl6gA5hJlK6fS8lYKkR6qG6zHKX6AFyoQQiMuwGQeBoaBYEwYQUPAvhSisM5cIZKkmZWAbQhZP6Qf61YUHZUAOS2TLCC5MBuSgoSeXA3moEwkR8X5UkySish8BkzxBvERUlaC6kbl62noHpm6SSAhmaBV2aRaGYWYXOVahjFcVOYlyCgMl7lpWgGWpTlEGoC1bWYBxcpdbOfqUUa-VufFznDa57kNOlmVnL5-HRM1cDCBA8guT1IUuZlAAszD7SAQ2hE9p1zjZtw7Zlz2ve9rqreK32gJlAAc91-alAOCVIRmqXdLDhFDyDqrDdKtcVr6gygABsjQUENTSnTAmgWKAjItnJSCoDAwg0AAjtIqgQNQUDYCOnrADlkRAA">Open this example in Meriz</a></div>
   </section>
 
+  <section style="margin-top:48px" aria-labelledby="conventions"><h2 class="mz-h2" id="conventions">Model conventions: id everywhere, plural tables</h2>
+    <p class="mz-ex-text">In Merise, a property has a unique name across the whole data dictionary. You write numeroClient and numeroCommande, never id twice: the name alone says where the data comes from, and the foreign key keeps that name in the other table. Meriz applies this rule by default.</p>
+    <p class="mz-ex-text">Other courses start from UML or a web framework. <a href="https://laravel.com/docs/eloquent#table-names">Laravel, for one, expects a key named id and a plural table name</a> for each model. A teacher who works this way does not have to change their method to use Meriz: model conventions are set per document, in the right-hand panel, with nothing selected.</p>
+    <article class="mz-ex-rule">
+      <h3 class="mz-h3">The same model in Classic Merise</h3>
+      <p class="mz-ex-text">A customer places orders, an order contains products. Each entity has its id, and two of them a createdAt.</p>
+      <div class="mz-ex-ents">
+      <div class="mz-tbl"><div class="mz-tbl-h">Customer</div><div class="mz-tbl-r"><span class="mz-id">id</span><span>integer</span></div><div class="mz-tbl-r"><span>name</span><span>text (50)</span></div><div class="mz-tbl-r"><span>createdAt</span><span>datetime</span></div></div>
+      <div class="mz-tbl"><div class="mz-tbl-h">Order</div><div class="mz-tbl-r"><span class="mz-id">id</span><span>integer</span></div><div class="mz-tbl-r"><span>createdAt</span><span>datetime</span></div></div>
+      <div class="mz-tbl"><div class="mz-tbl-h">Product</div><div class="mz-tbl-r"><span class="mz-id">id</span><span>integer</span></div><div class="mz-tbl-r"><span>label</span><span>text (80)</span></div><div class="mz-tbl-r"><span>price</span><span>decimal</span></div></div>
+      </div>
+      <div class="mz-ex-scroll" tabindex="0"><table class="mz-ex-table">
+        <thead><tr><th scope="col">Relationship</th><th scope="col">Legs and cardinalities</th><th scope="col">Attributes and constraints</th></tr></thead>
+        <tbody>
+        <tr><th scope="row" class="mz-mono">places</th><td><ul class="mz-ex-legs"><li>Customer <span class="mz-card">0,n</span></li><li>Order <span class="mz-card">1,1</span></li></ul></td><td class="mz-mono"><span class="mz-muted">none</span></td></tr>
+        <tr><th scope="row" class="mz-mono">contains</th><td><ul class="mz-ex-legs"><li>Order <span class="mz-card">1,n</span></li><li>Product <span class="mz-card">0,n</span></li></ul></td><td class="mz-mono">quantity</td></tr>
+        </tbody>
+      </table></div>
+      <p class="mz-ex-text">Validation refuses these duplicate names, and says where to lift the rule:</p>
+      <ul class="mz-ex-pitfalls">
+        <li>Two dictionary properties share the name “id”. To keep this name in several entities, turn on “Shared attribute names” in the model conventions (inspector, with nothing selected).</li>
+        <li>Two dictionary properties share the name “createdAt”. To keep this name in several entities, turn on “Shared attribute names” in the model conventions (inspector, with nothing selected).</li>
+      </ul>
+    </article>
+    <article class="mz-ex-rule">
+      <h3 class="mz-h3">The same model in the Flexible style</h3>
+      <p class="mz-ex-text">The Flexible style turns on three rules. Each one can also be chosen on its own.</p>
+      <ul class="mz-ex-pitfalls">
+        <li><strong>Shared attribute names.</strong> The same name in several entities, never twice in the same one. Each id stays a separate property in the dictionary, and a property is still placed only once.</li>
+        <li><strong>Custom table names.</strong> A “Table name” field appears on every entity and relationship. The name you type wins over every other rule.</li>
+        <li><strong>Plural table names.</strong> Following the English rule (customer → customers, category → categories, box → boxes) or the French one (client → clients). Tables that come from a relationship keep their name.</li>
+      </ul>
+      <h4 class="mz-ex-h4">In the relational model</h4>
+      <p class="mz-pre mz-ex-mld"><span class="mz-kw">Customers</span> (<span class="mz-id">id</span>, name, createdAt)<br><span class="mz-kw">Orders</span> (<span class="mz-id">id</span>, createdAt, #Customer_id)<br><span class="mz-kw">Products</span> (<span class="mz-id">id</span>, label, price)<br><span class="mz-kw">contains</span> (<span class="mz-id">#Order_id</span>, <span class="mz-id">#Product_id</span>, quantity)</p>
+      <p class="mz-ex-text">When two keys are called id, the foreign key takes its entity name as a prefix: Customer_id in Orders, Order_id and Product_id in contains. No column is repeated within a table.</p>
+      <h4 class="mz-ex-h4">In SQL (MySQL)</h4>
+      <pre class="mz-pre mz-ex-sql" tabindex="0">CREATE TABLE `Customers` (
+  `id` INT NOT NULL AUTO_INCREMENT,
+  `name` VARCHAR(50) NOT NULL,
+  `createdAt` DATETIME NOT NULL,
+  PRIMARY KEY (`id`)
+);
+
+CREATE TABLE `Orders` (
+  `id` INT NOT NULL AUTO_INCREMENT,
+  `createdAt` DATETIME NOT NULL,
+  `Customer_id` INT NOT NULL,
+  PRIMARY KEY (`id`)
+);
+
+CREATE TABLE `Products` (
+  `id` INT NOT NULL AUTO_INCREMENT,
+  `label` VARCHAR(80) NOT NULL,
+  `price` DECIMAL(10,2) NOT NULL,
+  PRIMARY KEY (`id`)
+);
+
+CREATE TABLE `contains` (
+  `Order_id` INT NOT NULL,
+  `Product_id` INT NOT NULL,
+  `quantity` INT NOT NULL,
+  PRIMARY KEY (`Order_id`, `Product_id`)
+);
+
+ALTER TABLE `Orders`
+  ADD CONSTRAINT `fk_orders_customers` FOREIGN KEY (`Customer_id`) REFERENCES `Customers` (`id`);
+
+ALTER TABLE `contains`
+  ADD CONSTRAINT `fk_contains_orders` FOREIGN KEY (`Order_id`) REFERENCES `Orders` (`id`);
+
+ALTER TABLE `contains`
+  ADD CONSTRAINT `fk_contains_products` FOREIGN KEY (`Product_id`) REFERENCES `Products` (`id`);</pre>
+      <p class="mz-ex-text">The file keeps its conventions: a student who opens the assignment gets the same rules, and co-editing shares them. A file without conventions opens in Classic Merise, as before. Laravel and Symfony code generation keeps singular class names and uses the table names.</p>
+      <div style="margin-top:24px"><a class="mz-btn mz-btn-p" href="https://app.meriz.fr/?lang=en#partage=v1.N4IgZg9gTgtghgFxALhDAplAlgLwLQwDGAJiADQgBumAzlhAHYoBMFDcGKIAygBYQAHAAQAKMABt0ADywAjSUMKNqDBPQY0AlOTQkUoAVEGY16GigDaoLKVSFxWdKrw2d7TqlcUEATwHouJ1MoEABfMmtbEHtHZ3cAtg4A1HidX38uBGksnTocZIBWAAZwyK4YoLxCKHREdGIAQSREj2iausbmkHTkkGI6tU5SkFc7CBh4BmJ0F1IW3q9uv16gxxDh0ejxyemq9qzOtyTy-fqmtOWufqzBgI2owwhiAFcsBFmj1sWewNU1sIiIweRhebzw4jgsnQ4k+vQhUJh3kuqCyUhyFDyyQAHCVAZtHqD3oYsIQEiBUqhiaSLhlUNNCFh4DD7lwAI7POB-dHk46odmctS+GkrP6YMIAXQoq1M5mQViB5QcQVhXAAws8aAhxmKKIgENhZM8srL5Y9-FBfABJKIVZyLLA0a2rMD-ZD657oYZmkw+a2K2LvVIUB1Ov4usXIMBwcQ0T2A70W302pXOaq1A7nYOO6Zh11RmOe8UssYTTnTFWoADyUGmIV1CH1ciNZksBiM5qtNu2ZZm9uzztd7rjbeMib9JZ2MzTHUzI37uYj+djoSLeOBT1eXQpIAACiDnoQunqDc2TSOO0muATNx8s6G1OGQm6oB6ve2feOQNewfDoToQzmD55tGy7xu+Y7roSeBUmSAEDouIGFiuuo0DQEAMog6hngqlJwKhOo8q0AgQqS5j1o2hrGpYkogJIADm2H4nhsZQFUKZdNKl52OxOiEHANZYOwDhCsgoAwIJKBFBQ8BSFwTChMWX7MZgVTdlMZKcZ+SilupvH8cQgnRm8Pj6GgEnIAAjNJcCyZZCmrmUYyqE4WB1oRvRKKocCCWRIDHk2VFyueH5RPyXKwfOQEIQWyG0egDGtjhWzOQwrmqTp5ZSlyXFbBlZJ8QJQnGaZ4lMJZ1m2eSYSKZ5WSpax34cdln6NXphVGSJYnmVJaA2XJ1VFjRnkqGojCyqANC8PxZwNieWQAHJJLKQ4UIQGpajAAAqkKSItGDLS+6AUMRzxQNG23yC2qBONVFAQj4EBGqZtpIKJIC2QALD1JnIDi4RKfhT6gLZADMIPfSgFkWbiuWTqZtkFAAbBDv0w7VLlA+9KBYsUFA-VDMOtW9tnQziePYyU-0wAItigAZ0boIeXAwD4NCsoiIAQNQUDYNM40KaEQA">Open this model in the Flexible style</a></div>
+    </article>
+  </section>
+
   <section style="margin-top:48px" aria-labelledby="limites"><h2 class="mz-h2" id="limites">What Meriz does not do</h2>
     <ul class="mz-ex-pitfalls">
       <li>Two databases only: MySQL and PostgreSQL. No Oracle, SQL Server or SQLite.</li>
@@ -441,8 +518,8 @@ ALTER TABLE &quot;ecrire&quot;
     </ul>
     <p style="margin-top:24px">The reverse path, from an existing script to a conceptual model, is described in <a href="/en/sql-to-diagram.html">see a SQL script as a diagram</a>. To practise, each <a href="/en/exercises/">solved exercise</a> gives its relational model and SQL.</p>
   </section>
-  <p class="mz-small" style="margin-top:40px">Sources: <a href="https://www.postgresql.org/docs/current/ddl-constraints.html">PostgreSQL: Constraints</a>, <a href="https://dev.mysql.com/doc/refman/8.4/en/create-table-foreign-keys.html">MySQL 8.4: FOREIGN KEY Constraints</a>, <a href="https://www.postgresql.org/docs/current/datatype.html">PostgreSQL: Data Types</a>. All references are in <a href="/en/sources.html">Sources and bibliography</a>.</p>
-  <p class="mz-small" style="margin-top:12px">Updated on 30 November 2026, by Yassine Daif.</p>
+  <p class="mz-small" style="margin-top:40px">Sources: <a href="https://www.postgresql.org/docs/current/ddl-constraints.html">PostgreSQL: Constraints</a>, <a href="https://dev.mysql.com/doc/refman/8.4/en/create-table-foreign-keys.html">MySQL 8.4: FOREIGN KEY Constraints</a>, <a href="https://www.postgresql.org/docs/current/datatype.html">PostgreSQL: Data Types</a>, <a href="https://laravel.com/docs/eloquent#table-names">Laravel: Eloquent model conventions</a>. All references are in <a href="/en/sources.html">Sources and bibliography</a>.</p>
+  <p class="mz-small" style="margin-top:12px">Updated on 14 December 2026, by Yassine Daif.</p>
 </main>
 
 <footer style="padding: 56px 0 40px; background: var(--surface); border-top: 1px solid var(--line)">
