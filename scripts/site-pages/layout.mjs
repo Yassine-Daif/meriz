@@ -52,7 +52,8 @@ export const L = {
 /* Outils                                                              */
 
 export const esc = (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
-const hash = (file) => createHash('sha256').update(fs.readFileSync(path.join(site, file))).digest('hex').slice(0, 12)
+// En LF, pour qu'une copie Windows (CRLF) donne le même hash que le CI.
+const hash = (file) => createHash('sha256').update(fs.readFileSync(path.join(site, file), 'utf8').replace(/\r\n/g, '\n')).digest('hex').slice(0, 12)
 export const slugify = (text) => text.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 
 /** Lien de partage de l'application (même format que src/lib/shareLink.ts). */
