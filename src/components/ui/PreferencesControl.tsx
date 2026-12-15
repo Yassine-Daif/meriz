@@ -11,8 +11,10 @@ import { Button } from './Button'
 import { Icon } from './Icon'
 import { dialogClass } from './dialogClass'
 import { InterfaceModeControl } from '../InterfaceModeControl'
+import { HideAdsControl } from '../HideAdsControl'
 
-export function PreferencesControl() {
+/** showAds : faux pendant un examen, où aucun lien ne doit ouvrir d'onglet. */
+export function PreferencesControl({ showAds = true }: { showAds?: boolean } = {}) {
   useLanguage()
   const dialog = useRef<HTMLDialogElement>(null)
   const titleId = useId()
@@ -41,6 +43,7 @@ export function PreferencesControl() {
           </div>
         </section>
         <div className="border-t border-line pt-4"><InterfaceModeControl sideBySide /></div>
+        {showAds && <div className="border-t border-line pt-4"><HideAdsControl /></div>}
       </div>
     </dialog>
   </>

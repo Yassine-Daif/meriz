@@ -12,6 +12,7 @@ import { Card } from './ui/Card'
 import { Lockup } from './ui/Lockup'
 import { Notice } from './ui/Notice'
 import { SkipLink } from './ui/SkipLink'
+import { SponsorSlot } from './SponsorSlot'
 
 interface DocumentsHomeProps {
   /** Espace courant : documents de cet appareil, ou cache d'un compte hors ligne. */
@@ -189,6 +190,8 @@ export function DocumentsHome({
             </Card>
           </aside>
         </div>
+
+        <SponsorSlot />
       </main>
     </div>
   )

@@ -70,7 +70,7 @@ export function ExamShell({ user, client, exam, onOpenWorkDocument, onOpenReadOn
         <Lockup size={30} label={t("Meriz")} />
         <span className="text-sm font-semibold text-ink">{t("Examen en cours")}</span>
         <div className="ml-auto flex flex-wrap items-center gap-3">
-          <PreferencesControl />
+          <PreferencesControl showAds={false} />
           <AccountStatus compact />
         </div>
       </header>

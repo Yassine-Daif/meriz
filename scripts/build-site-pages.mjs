@@ -2,8 +2,9 @@
  * Pages du site tirées de l'application, en français et en anglais :
  * exercices corrigés, « script SQL en schéma », « du MCD au SQL »,
  * « du MCD à l'UML », les comparaisons avec d'autres outils, les guides
- * cardinalités, normalisation et glossaire, les pages par public et la
- * page des sources.
+ * cardinalités, normalisation et glossaire, les pages par public, la
+ * page des sources, « Soutenir » et « Annoncer sur Meriz ». Il réécrit
+ * aussi l'emplacement sponsorisé des pages écrites à la main.
  *
  * Le code de l'application est chargé par Vite : énoncés, corrigés, MLD,
  * SQL, UML et import viennent des mêmes fonctions que dans Meriz. Le site
@@ -23,7 +24,8 @@ import { GUIDE_PATHS, cardinalitiesPage, glossaryPage, normalizationPage } from 
 import { AUDIENCE_PATHS, btsPage, butPage, teachersPage } from './site-pages/audiences.mjs'
 import { SOURCES_PATH, sourcesPage } from './site-pages/sources.mjs'
 import { SUPPORT_PATH, SUPPORT_UPDATED, supportPage } from './site-pages/support.mjs'
-import { APP, L, ORIGIN, UPDATED, breadcrumbLd, updatedOf, document, esc, root, shareLink, site, slugify, solutionBlock, techArticleLd } from './site-pages/layout.mjs'
+import { ADVERTISE_PATH, advertisePage } from './site-pages/advertise.mjs'
+import { APP, L, ORIGIN, UPDATED, adSlot, breadcrumbLd, updatedOf, document, esc, root, shareLink, site, slugify, solutionBlock, techArticleLd } from './site-pages/layout.mjs'
 
 const check = process.argv.includes('--check')
 
@@ -325,6 +327,7 @@ try {
     outputs.set(AUDIENCE_PATHS.teachers[lang], teachersPage(lang))
     outputs.set(SOURCES_PATH[lang], sourcesPage(lang))
     outputs.set(SUPPORT_PATH[lang], supportPage(lang))
+    outputs.set(ADVERTISE_PATH[lang], advertisePage(lang))
   }
   app.runtime.setLanguage('fr')
 } finally {
@@ -345,6 +348,17 @@ if (rest === undefined || !rest.includes(SITEMAP_END)) throw new Error('sitemap.
 const lastmodOf = (url) => (Object.values(SUPPORT_PATH).includes(url) ? SUPPORT_UPDATED : updatedOf(url))
 const generatedUrls = [...outputs.keys()].map((url) => `  <url><loc>${ORIGIN}${url}</loc><lastmod>${lastmodOf(url)}</lastmod></url>\n`).join('')
 outputs.set('/sitemap.xml', before + SITEMAP_START + generatedUrls + SITEMAP_END + rest.split(SITEMAP_END)[1])
+
+// Pages écrites à la main : l'emplacement sponsorisé, entre deux marqueurs,
+// vient de la même source que celui des pages générées.
+const AD_START = '<!-- emplacement sponsorisé, réécrit par scripts/build-site-pages.mjs -->\n'
+const AD_END = "<!-- fin de l'emplacement -->"
+for (const [url, lang] of [['/index.html', 'fr'], ['/merise.html', 'fr'], ['/en/index.html', 'en'], ['/en/merise.html', 'en']]) {
+  const html = readLf(path.join(site, url))
+  const [top, tail] = html.split(AD_START)
+  if (tail === undefined || !tail.includes(AD_END)) throw new Error(`${url} : marqueurs de l'emplacement sponsorisé introuvables`)
+  outputs.set(url, `${top}${AD_START}  ${adSlot(lang)}\n${AD_END}${tail.slice(tail.indexOf(AD_END) + AD_END.length)}`)
+}
 
 const fileOf = (url) => path.join(site, url.endsWith('/') ? `${url}index.html` : url)
 const stale = []

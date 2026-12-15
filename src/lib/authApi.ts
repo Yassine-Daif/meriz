@@ -4,6 +4,8 @@ import { DEFAULT_AVATAR_BG, DEFAULT_AVATAR_FG, parseAvatarColor } from './color'
 import { unexpectedResponse } from './apiClient'
 import { parseInterfaceMode, parseUsageCategory } from './interfaceMode'
 import type { InterfaceMode, UsageCategory } from './interfaceMode'
+import { parseSupport } from './adFree'
+import type { SupportStatus } from './adFree'
 
 /**
  * Appels de compte : inscription, connexion, profil, déconnexion.
@@ -44,6 +46,8 @@ export interface ApiUser {
   usageCategory?: UsageCategory | null
   teacherVerifiedAt?: string | null
   teacherVerificationSource?: string | null
+  /** Soutien et masquage des publicités. Absent d'un ancien serveur. */
+  support?: SupportStatus
 }
 
 export interface AuthSuccess {
@@ -104,6 +108,7 @@ export function parseApiUser(raw: unknown): ApiUser | null {
   const bioShared = optionalFlag(raw.bio_shared)
   const contactShared = optionalFlag(raw.contact_shared)
   const emailVerifiedAt = optionalText(raw.email_verified_at)
+  const support = parseSupport(raw.support)
   if (
     firstName === undefined ||
     bio === undefined ||
@@ -132,6 +137,7 @@ export function parseApiUser(raw: unknown): ApiUser | null {
     ...(raw.teacher_verification_source !== undefined ? { teacherVerificationSource: optionalText(raw.teacher_verification_source) ?? null } : {}),
     ...(raw.interface_mode !== undefined ? { interfaceMode: parseInterfaceMode(raw.interface_mode) } : {}),
     ...(raw.usage_category !== undefined ? { usageCategory: parseUsageCategory(raw.usage_category) } : {}),
+    ...(support ? { support } : {}),
   }
 }
 

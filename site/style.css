@@ -456,3 +456,22 @@ body.p-telecharger .mz-os{flex:1 0 auto;max-width:100%;padding-top:8px;padding-b
 .mz-ex-pager a:last-child{text-align:right}
 @media (max-width:760px){.mz-ex-pager{grid-template-columns:1fr}.mz-ex-pager a:nth-child(n){text-align:left}}
 @media (max-width:620px){.mz-ex-sol{padding:0 16px}.mz-ex-sol.mz-ex-open{padding:4px 16px 20px}}
+/* Emplacement sponsorisé : hauteur réservée, sans script tiers. Masqué si le cookie meriz_sans_pub est valable (classe posée dans le head). */
+.mz-sp{margin-top:48px;padding:14px 20px 16px;border:1.5px dashed var(--edge2);border-radius:16px;background:var(--bg2)}
+.mz-sp.is-plein{border-style:solid;border-color:var(--line);background:var(--surface)}
+.mz-sp-h{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mz-sp-tag{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.mz a.mz-sp-hide{font-size:13.5px;color:var(--muted)}
+.mz a.mz-sp-hide:hover{color:var(--ink)}
+.mz-sp-b{display:flex;align-items:center;gap:16px;min-height:64px;margin-top:8px}
+.mz-sp-b img{flex:none;width:64px;height:64px;border-radius:12px;object-fit:contain}
+.mz-sp-b p{min-width:0;font-size:15px;line-height:1.55;color:var(--muted)}
+.mz-sp-b strong{display:block;color:var(--ink);font-weight:600}
+.mz-sp-wrap .mz-sp{margin-top:0}
+.sans-pub [data-sponsor]{display:none}
+.mz-field.mz-check{flex-direction:row;align-items:flex-start;gap:12px}
+.mz-field.mz-check input{flex:none;width:22px;min-height:22px;height:22px;margin-top:2px;padding:0;accent-color:var(--accent)}
+.mz-field.mz-check label{font-weight:400}
+.mz-prix{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:20px}
+.mz-prix > div{padding:18px 20px;border:1.5px solid var(--line);border-radius:16px;background:var(--surface)}
+.mz-prix strong{display:block;font-size:28px;font-weight:600;color:var(--ink);line-height:1.2;margin-top:4px}

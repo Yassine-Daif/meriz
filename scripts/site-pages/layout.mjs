@@ -20,6 +20,7 @@ export const UPDATED = '2026-11-30'
  * affichée, inscrite au JSON-LD et au sitemap. Les autres gardent UPDATED.
  */
 const PAGE_UPDATED = {
+  '/annoncer.html': '2026-12-15', '/en/advertise.html': '2026-12-15',
   '/mcd-vers-sql.html': '2026-12-14', '/en/erd-to-sql.html': '2026-12-14',
   '/mcd-vers-uml.html': '2026-12-14', '/en/erd-to-uml.html': '2026-12-14',
   '/professeurs.html': '2026-12-14', '/en/teachers.html': '2026-12-14',
@@ -120,8 +121,45 @@ ${page.jsonLd.map((data) => `    <script type="application/ld+json">${JSON.strin
   </head>`
 }
 
+/** Pages « Soutenir » et « Annoncer », sans emplacement sponsorisé. */
+export const NO_ADS = {
+  support: { fr: '/soutenir.html', en: '/en/support.html' },
+  advertise: { fr: '/annoncer.html', en: '/en/advertise.html' },
+}
+
+const AD_TEXT = {
+  fr: { label: 'Sponsor', hide: 'Masquer les publicités', hideAt: `${NO_ADS.support.fr}#masquer-les-pubs`, text: 'Votre annonce ici, vue par les étudiants, enseignants et développeurs qui conçoivent des bases de données et des applications web.', link: 'Annoncer sur Meriz' },
+  en: { label: 'Sponsor', hide: 'Hide ads', hideAt: `${NO_ADS.support.en}#hide-ads`, text: 'Your ad here, seen by students, teachers and developers who design databases and web applications.', link: 'Advertise on Meriz' },
+}
+
+/**
+ * L'emplacement sponsorisé, une seule source pour les pages générées et
+ * celles écrites à la main. Le petit script en tête retire l'emplacement
+ * avant qu'il ne s'affiche si le cookie meriz_sans_pub est encore valable
+ * (posé par l'appli après un don). annonce.js remplace ensuite le texte
+ * par défaut par l'annonce du moment, s'il y en a une.
+ */
+export function adSlot(lang) {
+  const t = AD_TEXT[lang]
+  return `<script>(function(){var p=document.cookie.match(/(?:^|; )meriz_sans_pub=(\\d+)/);if(p&&Number(p[1])>Date.now())document.documentElement.classList.add('sans-pub')})()</script>
+  <aside class="mz-sp" data-sponsor aria-label="${t.label}">
+    <div class="mz-sp-h"><span class="mz-sp-tag" aria-hidden="true">${t.label}</span><a class="mz-sp-hide" href="${t.hideAt}">${t.hide}</a></div>
+    <div class="mz-sp-b" data-sponsor-body><p>${t.text} <a href="${NO_ADS.advertise[lang]}">${t.link}</a></p></div>
+  </aside>
+  <script src="/annonce.js?v=${hash('annonce.js')}" defer></script>`
+}
+
+/** Place l'emplacement après la première section du contenu, ou à la fin. */
+function withAd(lang, page, main) {
+  if (page.noAds) return main
+  const slot = `\n  ${adSlot(lang)}`
+  const end = main.indexOf('</section>')
+  return end === -1 ? main + slot : main.slice(0, end + 10) + slot + main.slice(end + 10)
+}
+
 export function document(lang, page, main) {
   const { header, footer } = chrome(lang)
+  main = withAd(lang, page, main)
   const switched = header
     .replace(/href="[^"]*"( lang="fr" hreflang="fr" data-language="fr")/, `href="${page.fr}"$1`)
     .replace(/href="[^"]*"( lang="en" hreflang="en" data-language="en")/, `href="${page.en}"$1`)
@@ -141,7 +179,8 @@ ${main}${page.sources ? `
 
 ${footer}
 
-    <script src="/site.js?v=${hash('site.js')}" defer></script>
+    <script src="/site.js?v=${hash('site.js')}" defer></script>${(page.scripts ?? []).map((file) => `
+    <script src="/${file}?v=${hash(file)}" defer></script>`).join('')}
   </body>
 </html>
 `

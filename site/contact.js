@@ -12,6 +12,10 @@
  * d'habitude, pour que le robot n'apprenne rien.
  *
  * Le message se lit ensuite dans l'admin, Pilotage > Messages de contact.
+ *
+ * La page « Annoncer sur Meriz » réutilise ce script : ses champs nommés
+ * details[...] partent dans un objet `details`, et ceux qui sont requis
+ * (ou une adresse mal formée) sont vérifiés comme l'email et le message.
  */
 ;(function () {
   var form = document.querySelector('[data-contact]')
@@ -64,16 +68,37 @@
     else input.removeAttribute('aria-invalid')
   }
 
+  /** Champs details[...] de la page « Annoncer », dans l'ordre du formulaire. */
+  var details = Array.prototype.filter.call(form.elements, function (input) {
+    return /^details\[\w+\]$/.test(input.name)
+  })
+
+  /** Vrai si le champ est à corriger. */
+  function invalid(input) {
+    if (input.name === 'email') return !input.value.trim() || !input.validity.valid
+    if (input.name === 'message') {
+      var length = input.value.trim().length
+      return length < 20 || length > 4000
+    }
+    if (input.type === 'checkbox') return input.required && !input.checked
+    return (input.required && !input.value.trim()) || !input.validity.valid
+  }
+
   function check() {
-    var email = field('email')
-    var message = field('message')
-    var text = message.value.trim()
     var wrong = []
-    if (!email.value.trim() || !email.validity.valid) wrong.push('email')
-    if (text.length < 20 || text.length > 4000) wrong.push('message')
-    mark('email', wrong.indexOf('email') !== -1)
-    mark('message', wrong.indexOf('message') !== -1)
-    return wrong
+    ;[field('email'), field('message')].concat(details).forEach(function (input) {
+      var bad = invalid(input)
+      if (bad) wrong.push(input.name)
+      mark(input.name, bad)
+    })
+    // Dans l'ordre de la page, pour que le focus aille au premier champ.
+    return Array.prototype.filter
+      .call(form.elements, function (input) {
+        return wrong.indexOf(input.name) !== -1
+      })
+      .map(function (input) {
+        return input.name
+      })
   }
 
   function say(text, tone) {
@@ -83,13 +108,11 @@
 
   // Une erreur corrigée disparaît dès la saisie, sans attendre l'envoi.
   form.addEventListener('input', function (event) {
-    var name = event.target.name
-    if (event.target.getAttribute('aria-invalid') === 'true') {
-      if (name === 'email') mark('email', !event.target.validity.valid || !event.target.value.trim())
-      if (name === 'message') {
-        var length = event.target.value.trim().length
-        mark('message', length < 20 || length > 4000)
-      }
+    if (event.target.getAttribute('aria-invalid') === 'true') mark(event.target.name, invalid(event.target))
+  })
+  form.addEventListener('change', function (event) {
+    if (event.target.type === 'checkbox' && event.target.getAttribute('aria-invalid') === 'true') {
+      mark(event.target.name, invalid(event.target))
     }
   })
 
@@ -118,6 +141,13 @@
       website: field('website').value,
       elapsed: Math.round(now() - openedAt),
     }
+    if (details.length > 0) {
+      body.details = {}
+      details.forEach(function (input) {
+        var key = input.name.slice(8, -1)
+        body.details[key] = input.type === 'checkbox' ? input.checked : input.value.trim() || null
+      })
+    }
 
     fetch(form.action, {
       method: 'POST',
@@ -134,9 +164,16 @@
         } else if (response.status === 422) {
           return response.json().then(function (data) {
             var errors = (data && data.errors) || {}
-            var fields = ['email', 'message'].filter(function (name) {
-              return errors[name]
-            })
+            // details.company côté serveur, details[company] dans la page.
+            var fields = ['email', 'message']
+              .concat(
+                details.map(function (input) {
+                  return input.name
+                })
+              )
+              .filter(function (name) {
+                return errors[name.replace(/\[(\w+)\]/, '.$1')]
+              })
             fields.forEach(function (name) {
               mark(name, true)
             })
