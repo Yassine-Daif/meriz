@@ -229,6 +229,9 @@ export function App() {
       : current.target.kind === 'document' && current.document.meta.origin?.kind === 'assignment' ? current.document.meta.origin.assignmentId : null
     : null
   const exerciseInterface = useAssignmentInterface(account.kind === 'cloud' ? account.client : null, restrictedAssignmentId, account.key)
+  // Correction d'un rendu : les conventions du devoir, pour signaler un écart.
+  const reviewedAssignmentId = current?.target.kind === 'review' && current.target.submissionId !== null ? current.target.assignmentId : null
+  const reviewInterface = useAssignmentInterface(account.kind === 'cloud' ? account.client : null, reviewedAssignmentId, account.key)
 
   /*
    * Mode examen : le serveur dit si un examen tourne pour cet élève.
@@ -555,6 +558,8 @@ export function App() {
         // à zéro quand on change de document ou de compte.
         key={`${spaceKey}:${current.document.meta.id}`}
         interfaceSettings={interfaceSettings}
+        assignmentConventions={exerciseInterface.conventions}
+        reviewConventions={reviewInterface.conventions}
         supportNudge={restrictedAssignmentId === null && activeExam === null}
         exam={onExamWork ? exerciseInterface.exam?.settings ?? activeExam.settings : null}
         interfaceMode={current.target.kind === 'review' && current.target.interfacePreview !== undefined ? current.target.interfacePreviewMode ?? interfaceMode : interfaceMode}

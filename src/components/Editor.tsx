@@ -33,12 +33,17 @@ import { inheritanceNotices } from '../model/inheritance'
 import { SharedCopyNotice } from './SharedCopyNotice'
 import { CollaborationBanner } from './CollaborationBanner'
 import { ConventionsNotice } from './ConventionsNotice'
+import { ReviewConventionsNotice } from './ReviewConventionsNotice'
 import { ConventionsHistoryDialog } from './ConventionsHistoryDialog'
 import { ConventionsControlContext } from './conventionsControl'
 import { canEditConventions, conventionAuthor, isConventionAction, stampConventionAction } from './conventionsAccess'
 import { useConventionsNotice } from './useConventionsNotice'
 import { SessionContext } from './sessionContext'
 import type { McdAction } from '../model/mcdReducer'
+import { conventionsDiffer, withAssignmentConventions } from '../lib/assignmentConventions'
+import type { AssignmentConventions } from '../lib/assignmentConventions'
+import { newId } from '../lib/id'
+import { useToast } from './ui/toastContext'
 import { rosterOf } from './presenceList'
 import type { RosterEntry } from './presenceList'
 import type { PresenceFocus } from '../canvas/deadZone'
@@ -117,6 +122,10 @@ interface EditorProps {
   onStopCollaboration?: (state: McdEditorState) => void
   /** Modèle reçu par lien : le garder comme document. Message d'erreur, ou null. */
   onKeepCopy?: () => Promise<string | null>
+  /** Conventions du devoir, pour l'élève : appliquées à l'ouverture, imposées si le prof l'a voulu. */
+  assignmentConventions?: AssignmentConventions | null
+  /** Correction d'un rendu : les conventions du devoir, pour signaler un écart. */
+  reviewConventions?: AssignmentConventions | null
 }
 
 /** Consultation seule : aucune action n'atteint le modèle. */
@@ -127,6 +136,8 @@ const IGNORE_ACTION = () => {}
  * Apprendre. Le MCD du document reste la source de vérité.
  */
 export function Editor({
+  assignmentConventions = null,
+  reviewConventions = null,
   interfaceSettings,
   exam = null,
   supportNudge = false,
@@ -256,13 +267,33 @@ export function Editor({
   // changement part avec son auteur et son heure vers l'historique.
   const session = useContext(SessionContext)?.session ?? null
   const author = useMemo(() => conventionAuthor(collaboration, session), [collaboration, session])
-  const conventionsEditable = canEditConventions(collaboration, locked)
+  // Conventions imposées par le devoir : l'élève les lit sans les changer.
+  const conventionsImposed = assignmentConventions?.imposed === true
+  const conventionsEditable = canEditConventions(collaboration, locked) && !conventionsImposed
   const stampedAction = useCallback((action: McdAction) => {
     if (isConventionAction(action) && !conventionsEditable) return
     editAction(stampConventionAction(action, author))
   }, [editAction, author, conventionsEditable])
   const dispatch = locked ? IGNORE_ACTION : stampedAction
   const conventionsNotice = useConventionsNotice(state.conventionsLog, author.id)
+  // Le devoir gagne sur le fichier : ses conventions s'appliquent une fois, à l'ouverture.
+  const toast = useToast()
+  const conventionsApplied = useRef(false)
+  const openingConventions = useRef(assignmentConventions)
+  useEffect(() => {
+    if (conventionsApplied.current || !assignmentConventions || locked || observer) return
+    conventionsApplied.current = true
+    if (!conventionsDiffer(state.mcd.conventions, assignmentConventions)) return
+    editAction({
+      type: 'SET_CONVENTIONS',
+      conventions: withAssignmentConventions(state.mcd.conventions, assignmentConventions),
+      stamp: { id: newId(), at: new Date().toISOString(), by: { id: null, name: t("Réglage du devoir") } },
+    })
+    toast(t("Votre professeur a fixé les conventions de ce devoir : elles s'appliquent à votre travail."))
+  }, [assignmentConventions, editAction, locked, observer, state.mcd.conventions, toast])
+  // Un changement du prof pendant la séance attend la réouverture.
+  const conventionsChangedLater = assignmentConventions !== null && openingConventions.current !== null
+    && JSON.stringify(assignmentConventions) !== JSON.stringify(openingConventions.current)
   const [conventionsHistoryOpen, setConventionsHistoryOpen] = useState(false)
   const openConventionsHistory = useCallback(() => setConventionsHistoryOpen(true), [])
   const closeConventionsHistory = () => {
@@ -271,10 +302,12 @@ export function Editor({
   }
   const conventionsControl = useMemo(() => ({
     canEdit: conventionsEditable,
+    imposed: conventionsImposed,
+    changedLater: conventionsChangedLater,
     shared: collaboration !== undefined,
     historyCount: state.conventionsLog?.length ?? 0,
     onOpenHistory: openConventionsHistory,
-  }), [conventionsEditable, collaboration, state.conventionsLog, openConventionsHistory])
+  }), [conventionsEditable, conventionsImposed, conventionsChangedLater, collaboration, state.conventionsLog, openConventionsHistory])
   // Réglages MPD, seule partie éditable du MPD : dialecte + surcharges
   // de types par colonne. Sauvegardés avec le document.
   const mpdSettings: MpdSettings = state.mpd ?? openedDocument.mpdSettings
@@ -286,7 +319,15 @@ export function Editor({
   // MLD, MPD et SQL dérivent toujours du MCD courant : dérivation pure,
   // recalculée à chaque changement, jamais un état à mémoriser.
   const inheritance = mpdSettings.inheritance ?? DEFAULT_INHERITANCE_STRATEGY
-  const mldTables = useMemo(() => mcdToMld(state.mcd, inheritance), [state.mcd, inheritance])
+  // Correction : un rendu fait avec d'autres conventions se lit, au choix,
+  // avec celles du devoir. Seuls le MLD, le MPD et le SQL affichés changent.
+  const [assignmentView, setAssignmentView] = useState(false)
+  const reviewDiffers = reviewConventions !== null && conventionsDiffer(state.mcd.conventions, reviewConventions)
+  const viewMcd = useMemo(
+    () => (reviewDiffers && assignmentView && reviewConventions ? { ...state.mcd, conventions: withAssignmentConventions(state.mcd.conventions, reviewConventions) } : state.mcd),
+    [reviewDiffers, assignmentView, reviewConventions, state.mcd],
+  )
+  const mldTables = useMemo(() => mcdToMld(viewMcd, inheritance), [viewMcd, inheritance])
   const mpdTables = useMemo(() => buildMpd(mldTables, mpdSettings), [mldTables, mpdSettings])
 
   // Observation en direct : le modèle consulté change tout seul quand
@@ -494,6 +535,7 @@ export function Editor({
           <main ref={viewRef} id="contenu" className="flex min-h-0 min-w-0 flex-1 flex-col">
             {onKeepCopy && <SharedCopyNotice onKeepCopy={onKeepCopy} />}
             {exam && <p role="note" className="border-b border-line bg-apricot-soft px-4 py-2 text-sm text-ink"><strong className="font-semibold">{t('Mode examen.')}</strong> {t('Meriz enregistre votre travail et signale à votre professeur quand vous quittez cet onglet. Il ne bloque pas le reste de l’ordinateur.')}</p>}
+            {reviewDiffers && <ReviewConventionsNotice assignmentView={assignmentView} onChange={setAssignmentView} />}
             {interfaceSettings && <p className="border-b border-line bg-surface px-4 py-2 text-xs text-ink-soft">{t('Les outils disponibles pour cet exercice sont choisis par votre professeur.')}</p>}
             {activeView === 'dictionnaire' && (
               <DictionaryView mcd={state.mcd} dispatch={dispatch} readOnly={locked} />

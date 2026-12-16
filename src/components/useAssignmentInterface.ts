@@ -5,11 +5,13 @@ import type { AssignmentInterface } from '../lib/assignmentInterface'
 import { t } from '../i18n/runtime'
 import { parseExamSettings } from '../lib/examApi'
 import type { ExamSettings } from '../lib/examApi'
+import { parseAssignmentConventions } from '../lib/assignmentConventions'
+import type { AssignmentConventions } from '../lib/assignmentConventions'
 
 /** L'examen tel que le devoir le dit : seuls les outils rendus restent. */
 export interface ExerciseExam { active: boolean; settings: ExamSettings }
 
-interface Snapshot { key: string; loaded: boolean; settings: AssignmentInterface | null; exam: ExerciseExam | null; error: string | null }
+interface Snapshot { key: string; loaded: boolean; settings: AssignmentInterface | null; exam: ExerciseExam | null; conventions?: AssignmentConventions | null; error: string | null }
 
 function parseExerciseExam(raw: unknown): ExerciseExam | null {
   if (!raw || typeof raw !== 'object' || !('exam' in raw) || !raw.exam || typeof raw.exam !== 'object') return null
@@ -31,7 +33,8 @@ export function useAssignmentInterface(client: ApiClient | null, assignmentId: s
         const raw: unknown = result.ok ? result.data : undefined
         const settings = raw && typeof raw === 'object' && 'interface_settings' in raw ? parseAssignmentInterface(raw.interface_settings) : undefined
         if (result.ok && settings !== undefined) {
-          setSnapshot({ key, loaded: true, settings, exam: parseExerciseExam(raw), error: null })
+          const conventions = raw && typeof raw === 'object' && 'conventions_settings' in raw ? parseAssignmentConventions(raw.conventions_settings) : null
+          setSnapshot({ key, loaded: true, settings, exam: parseExerciseExam(raw), conventions, error: null })
         } else {
           const error = result.ok ? t('Réglages de l’exercice invalides. Réessayez.') : result.error.message
           setSnapshot(previous => previous?.key === key && previous.loaded ? { ...previous, error } : { key, loaded: false, settings: null, exam: null, error })
@@ -49,6 +52,8 @@ export function useAssignmentInterface(client: ApiClient | null, assignmentId: s
     loading: !!assignmentId && (!snapshot || snapshot.key !== key || !snapshot.loaded),
     settings: assignmentId && snapshot?.key === key ? snapshot.settings : null,
     exam: assignmentId && snapshot?.key === key ? snapshot.exam : null,
+    /** Conventions du devoir, appliquées à l'ouverture du travail. */
+    conventions: assignmentId && snapshot?.key === key ? snapshot.conventions ?? null : null,
     error: assignmentId && snapshot?.key === key ? snapshot.error : null,
     retry: () => retry(value => value + 1),
   }

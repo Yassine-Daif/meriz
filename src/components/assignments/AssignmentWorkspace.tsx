@@ -7,6 +7,7 @@ import type { Assignment } from '../../lib/assignmentsApi'
 import { BackButton } from '../ui/BackButton'
 import { Badge } from '../ui/Badge'
 import { TabPanel, Tabs } from '../ui/Tabs'
+import { AssignmentConventionsPanel } from './AssignmentConventionsPanel'
 import { AssignmentInterfacePanel } from './AssignmentInterfacePanel'
 import { AssignmentEditor } from './AssignmentEditor'
 import { ExamPanel } from './ExamPanel'
@@ -15,7 +16,7 @@ import { SubmissionsPanel } from './SubmissionsPanel'
 import type { EditAssignmentModel, OpenLiveCoedition, OpenReadOnlyModel } from './types'
 
 /** Sections d'un devoir ouvert, un cran sous les onglets de la classe. */
-export type AssignmentTab = 'enonce' | 'rendus' | 'suivi' | 'interface' | 'examen'
+export type AssignmentTab = 'enonce' | 'rendus' | 'suivi' | 'interface' | 'conventions' | 'examen'
 
 interface AssignmentWorkspaceProps {
   client: ApiClient
@@ -43,6 +44,7 @@ const TABS = [
   { value: "rendus", get label() { return t("Rendus") } },
   { value: 'suivi', get label() { return t("Suivi") } },
   { value: 'interface', get label() { return t('Paramétrage de l’interface de l’exercice') } },
+  { value: 'conventions', get label() { return t("Conventions du devoir") } },
   { value: 'examen', get label() { return t("Examen") } },
 ] as const
 
@@ -131,6 +133,7 @@ export function AssignmentWorkspace({
           />
 
           {tab === 'interface' && <TabPanel idBase={idBase} value="interface"><AssignmentInterfacePanel key={assignment.id} client={client} assignment={assignment} onSaved={onAssignmentChanged} onPreview={onOpenReadOnlyModel} /></TabPanel>}
+          {tab === 'conventions' && <TabPanel idBase={idBase} value="conventions"><AssignmentConventionsPanel key={assignment.id} client={client} assignment={assignment} onSaved={onAssignmentChanged} /></TabPanel>}
 
           {tab === 'examen' && (
             <TabPanel idBase={idBase} value="examen">

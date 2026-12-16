@@ -20,6 +20,9 @@ import type { MpdSettings } from '../model/mpd'
 import type { McdEditorState } from '../model/mcdReducer'
 import type { OpenedDocument } from '../model/document'
 import { emptyEditorState } from '../model/document'
+import { normalizeConventions } from '../model/conventions'
+import { readAutoApply } from '../lib/conventionsPreset'
+import { usePresetSource } from './useConventionsPreset'
 import type { LiveCoedition, ReadOnlyModel } from './assignments/types'
 import type { EditorOrigin, EditorTarget, OpenedSession } from './editorTarget'
 
@@ -167,10 +170,13 @@ export function useDocumentOpening({
     [repository, openDocument],
   )
 
-  const newDocument = useCallback(
-    () => createAndOpen(repository.nextNewDocumentName()),
-    [repository, createAndOpen],
-  )
+  // « Mon réglage », appliqué à chaque nouveau document si on l'a choisi.
+  const preset = usePresetSource()
+  const newDocument = useCallback(() => {
+    const conventions = readAutoApply() && preset ? normalizeConventions(preset) : undefined
+    const empty = emptyEditorState()
+    return createAndOpen(repository.nextNewDocumentName(), conventions ? { ...empty, mcd: { ...empty.mcd, conventions } } : undefined)
+  }, [repository, createAndOpen, preset])
 
   const openExample = useCallback(
     () => { const example = builtInExample(); return createAndOpen(example.name, example.state) },

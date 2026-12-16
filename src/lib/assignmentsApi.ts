@@ -9,6 +9,8 @@ import { parseCloudDocument } from './documentsApi'
 import type { CloudDocument } from './documentsApi'
 import { parseExamSettings } from './examApi'
 import type { ExamSettings } from './examApi'
+import { parseAssignmentConventions } from './assignmentConventions'
+import type { AssignmentConventions } from './assignmentConventions'
 
 /**
  * Devoirs d'une classe : exercices et examens donnés par le prof. Le
@@ -53,6 +55,8 @@ export interface AssignmentSummary {
 /** Devoir complet, tel que le serveur le renvoie au prof. */
 export interface Assignment extends AssignmentSummary {
   interfaceSettings?: AssignmentInterface | null
+  /** Conventions du devoir. Absent d'une ancienne API, null sans réglage. */
+  conventionsSettings?: AssignmentConventions | null
   /** Outils rendus pendant l'examen. Absent d'une ancienne API. */
   examSettings?: ExamSettings
   instructions: string
@@ -63,6 +67,7 @@ export interface Assignment extends AssignmentSummary {
 
 export interface AssignmentDraft {
   interfaceSettings?: AssignmentInterface | null
+  conventionsSettings?: AssignmentConventions | null
   title: string
   instructions: string
   type: AssignmentType
@@ -141,7 +146,7 @@ export function parseAssignment(raw: unknown): Assignment | null {
   }
   const interfaceSettings = parseAssignmentInterface(raw.interface_settings)
   if (interfaceSettings === undefined) return null
-  return { ...summary, instructions: raw.instructions, baseContent, solutionContent, ...(raw.interface_settings !== undefined ? { interfaceSettings } : {}), ...(raw.exam_settings !== undefined ? { examSettings: parseExamSettings(raw.exam_settings) } : {}) }
+  return { ...summary, instructions: raw.instructions, baseContent, solutionContent, ...(raw.interface_settings !== undefined ? { interfaceSettings } : {}), ...(raw.conventions_settings !== undefined ? { conventionsSettings: parseAssignmentConventions(raw.conventions_settings) } : {}), ...(raw.exam_settings !== undefined ? { examSettings: parseExamSettings(raw.exam_settings) } : {}) }
 }
 
 function assignmentPath(id: string, suffix = ''): string {
@@ -211,6 +216,7 @@ export function updateAssignment(
 ): Promise<Outcome<Assignment>> {
   const body: Record<string, unknown> = {}
   if (patch.interfaceSettings !== undefined) body.interface_settings = patch.interfaceSettings
+  if (patch.conventionsSettings !== undefined) body.conventions_settings = patch.conventionsSettings
   if (patch.title !== undefined) body.title = patch.title
   if (patch.instructions !== undefined) body.instructions = patch.instructions
   if (patch.type !== undefined) body.type = patch.type

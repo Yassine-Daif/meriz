@@ -3,6 +3,7 @@ import { unexpectedResponse } from './apiClient'
 import { parseApiUser } from './authApi'
 import type { ApiUser } from './authApi'
 import type { InterfaceMode, UsageCategory } from './interfaceMode'
+import type { ModelConventions } from '../model/mcd'
 
 /**
  * Mon profil : nom, prénom, présentation et contact, avec leurs
@@ -88,4 +89,12 @@ export function publicPreview(profile: {
     avatarBg: profile.avatarBg,
     avatarFg: profile.avatarFg,
   }
+}
+
+/** « Mon réglage » des conventions, dans le compte. null : l'effacer. */
+export async function updateConventionsPreset(client: ApiClient, preset: ModelConventions | null): Promise<Outcome<ApiUser>> {
+  const result = await client.request('PATCH', '/me', { conventions_preset: preset })
+  if (!result.ok) return result
+  const user = parseApiUser(result.data)
+  return user ? { ok: true, value: user } : { ok: false, error: unexpectedResponse(result.status) }
 }

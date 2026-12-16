@@ -7,6 +7,10 @@ import { createContext } from 'react'
  */
 export interface ConventionsControl {
   canEdit: boolean
+  /** Le devoir impose ses conventions : l'élève ne les change pas. */
+  imposed?: boolean
+  /** Le prof a changé les conventions du devoir depuis l'ouverture. */
+  changedLater?: boolean
   /** Co-édition : un changement vaut pour tous ceux qui sont sur le fichier. */
   shared: boolean
   historyCount: number

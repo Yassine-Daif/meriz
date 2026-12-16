@@ -5,6 +5,8 @@ import { unexpectedResponse } from './apiClient'
 import { parseInterfaceMode, parseUsageCategory } from './interfaceMode'
 import type { InterfaceMode, UsageCategory } from './interfaceMode'
 import { parseSupport } from './adFree'
+import { parsePreset } from './conventionsPreset'
+import type { ModelConventions } from '../model/mcd'
 import type { SupportStatus } from './adFree'
 
 /**
@@ -48,6 +50,8 @@ export interface ApiUser {
   teacherVerificationSource?: string | null
   /** Soutien et masquage des publicités. Absent d'un ancien serveur. */
   support?: SupportStatus
+  /** « Mon réglage » des conventions, ou null. Absent : ancien serveur. */
+  conventionsPreset?: ModelConventions | null
 }
 
 export interface AuthSuccess {
@@ -109,6 +113,7 @@ export function parseApiUser(raw: unknown): ApiUser | null {
   const contactShared = optionalFlag(raw.contact_shared)
   const emailVerifiedAt = optionalText(raw.email_verified_at)
   const support = parseSupport(raw.support)
+  const conventionsPreset = raw.conventions_preset === undefined ? undefined : parsePreset(raw.conventions_preset)
   if (
     firstName === undefined ||
     bio === undefined ||
@@ -138,6 +143,7 @@ export function parseApiUser(raw: unknown): ApiUser | null {
     ...(raw.interface_mode !== undefined ? { interfaceMode: parseInterfaceMode(raw.interface_mode) } : {}),
     ...(raw.usage_category !== undefined ? { usageCategory: parseUsageCategory(raw.usage_category) } : {}),
     ...(support ? { support } : {}),
+    ...(conventionsPreset !== undefined ? { conventionsPreset } : {}),
   }
 }
 
