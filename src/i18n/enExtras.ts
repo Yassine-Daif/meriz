@@ -874,6 +874,8 @@ export const englishExtras: Readonly<Record<string, string>> = {
   "Identifiant puis entité : id_place": "Identifier then entity: id_place",
   "Collé : placeId": "Joined: placeId",
   "Collé : firstName": "Joined: firstName",
+  // Nom proposé à une nouvelle propriété : « propriete 1 », « property 1 ».
+  "propriete": "property",
   "Conventions enregistrées. Elles s'appliquent quand chaque élève ouvre son travail.": "Conventions saved. They apply when each student opens their work.",
   "Conventions du devoir": "Assignment conventions",
   "Les règles de nommage du MLD et du SQL pour ce devoir : clés étrangères, tables, notation. Elles s'appliquent au travail de chaque élève à l'ouverture, même s'il part du fichier de base.": "The naming rules of the relational model and the SQL for this assignment: foreign keys, tables, notation. They apply to each student's work when it opens, even when it starts from the base file.",

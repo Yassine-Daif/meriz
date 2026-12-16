@@ -510,7 +510,7 @@ function reduceModel(state: McdEditorState, action: McdAction): McdEditorState {
         ...state,
         mcd: {
           ...state.mcd,
-          properties: [...state.mcd.properties, newProperty(state.mcd, 'propriete', 'texte')],
+          properties: [...state.mcd.properties, newProperty(state.mcd, t("propriete"), 'texte')],
         },
       }
     }
@@ -548,7 +548,7 @@ function reduceModel(state: McdEditorState, action: McdAction): McdEditorState {
 
     case 'ADD_ATTRIBUTE': {
       // Crée une propriété au dictionnaire et la place dans le porteur.
-      const property = newProperty(state.mcd, 'propriete', 'texte')
+      const property = newProperty(state.mcd, t("propriete"), 'texte')
       const placed = withOwnerAttributes(
         { ...state, mcd: { ...state.mcd, properties: [...state.mcd.properties, property] } },
         action.ownerId,
