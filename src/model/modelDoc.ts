@@ -564,6 +564,9 @@ export function createModelDoc(initial: McdEditorState, options: ModelDocOptions
   // Disposition de la vue UML : une racine à part, qu'un pair d'avant ignore.
   const umlLayoutMap = doc.getMap<Position>('umlLayout')
   const physicalMap = doc.getMap<string | boolean>('physical')
+  // Actions des clés et style du script (2.1) : une racine à part, qu'un
+  // pair plus ancien n'efface pas en réécrivant `physical`.
+  const sqlOptionsMap = doc.getMap<string>('sqlOptions')
   const placements = doc.getMap<string | null>('placements')
   // Conventions du modèle : une racine à part, qu'un pair d'avant ignore
   // sans l'effacer.
@@ -599,6 +602,7 @@ export function createModelDoc(initial: McdEditorState, options: ModelDocOptions
       tablePrefix: namingMap.get('tablePrefix'),
       junctionNames: namingMap.get('junctionNames'),
       columnCase: namingMap.get('columnCase'),
+      mldNotation: namingMap.get('mldNotation'),
       keyNames,
     })
   }
@@ -610,7 +614,13 @@ export function createModelDoc(initial: McdEditorState, options: ModelDocOptions
       if (key.startsWith('type:') && typeof value === 'string') overrides[key.slice(5)] = value
       if (key.startsWith('identity:') && typeof value === 'boolean') identity[key.slice(9)] = value
     }
-    return parseMpdSettings({ dialect, overrides, identity, inheritance: physicalMap.get('inheritance') }) ?? undefined
+    const foreignKeyActions: Record<string, Record<string, string>> = {}
+    for (const [key, value] of sqlOptionsMap) {
+      const [side, group] = key.startsWith('delete:') ? ['onDelete', key.slice(7)] : key.startsWith('update:') ? ['onUpdate', key.slice(7)] : [null, '']
+      if (side) foreignKeyActions[group] = { ...foreignKeyActions[group], [side]: value }
+    }
+    const sqlStyle = { quoting: sqlOptionsMap.get('quoting'), keywords: sqlOptionsMap.get('keywords'), constraintNames: sqlOptionsMap.get('constraintNames') }
+    return parseMpdSettings({ dialect, overrides, identity, inheritance: physicalMap.get('inheritance'), foreignKeyActions, sqlStyle }) ?? undefined
   }
   /** Vide : absente de l'état, comme dans un document d'avant. */
   function readUmlLayout(): McdLayout | undefined {
@@ -661,6 +671,7 @@ export function createModelDoc(initial: McdEditorState, options: ModelDocOptions
     if (conventions.tablePrefix) namingValues.set('tablePrefix', conventions.tablePrefix)
     if (conventions.junctionNames) namingValues.set('junctionNames', conventions.junctionNames)
     if (conventions.columnCase) namingValues.set('columnCase', conventions.columnCase)
+    if (conventions.mldNotation) namingValues.set('mldNotation', conventions.mldNotation)
     for (const [id, name] of Object.entries(conventions.keyNames ?? {})) namingValues.set('key:' + id, name)
     for (const key of namingMap.keys()) if (!namingValues.has(key)) namingMap.delete(key)
     for (const [key, value] of namingValues) if (namingMap.get(key) !== value) namingMap.set(key, value)
@@ -672,11 +683,19 @@ export function createModelDoc(initial: McdEditorState, options: ModelDocOptions
       for (const [id, value] of Object.entries(state.mpd.identity ?? {})) values.set('identity:' + id, value)
       for (const key of physicalMap.keys()) if (!values.has(key)) physicalMap.delete(key)
       for (const [key, value] of values) if (physicalMap.get(key) !== value) physicalMap.set(key, value)
+      const options = new Map<string, string>()
+      for (const [group, actions] of Object.entries(state.mpd.foreignKeyActions ?? {})) {
+        if (actions.onDelete) options.set('delete:' + group, actions.onDelete)
+        if (actions.onUpdate) options.set('update:' + group, actions.onUpdate)
+      }
+      for (const [key, value] of Object.entries(state.mpd.sqlStyle ?? {})) if (value) options.set(key, value)
+      for (const key of sqlOptionsMap.keys()) if (!options.has(key)) sqlOptionsMap.delete(key)
+      for (const [key, value] of options) if (sqlOptionsMap.get(key) !== value) sqlOptionsMap.set(key, value)
     }
   }
 
   const undoManager = new Y.UndoManager(
-    [roots.properties, roots.entities, roots.associations, roots.specializations, layoutMap, umlLayoutMap, physicalMap, placements, conventionsMap, namingMap, conventionsLogArray],
+    [roots.properties, roots.entities, roots.associations, roots.specializations, layoutMap, umlLayoutMap, physicalMap, sqlOptionsMap, placements, conventionsMap, namingMap, conventionsLogArray],
     {
       trackedOrigins: new Set([LOCAL_ORIGIN]),
       captureTimeout: MERGE_WINDOW_MS,
@@ -713,6 +732,7 @@ export function createModelDoc(initial: McdEditorState, options: ModelDocOptions
     changed = true
   })
   physicalMap.observe(() => { physicalDirty = true; changed = true })
+  sqlOptionsMap.observe(() => { physicalDirty = true; changed = true })
   umlLayoutMap.observe(() => { umlLayoutDirty = true; changed = true })
   placements.observe(() => { mcdDirty = true; changed = true })
   conventionsMap.observe(() => { mcdDirty = true; changed = true })

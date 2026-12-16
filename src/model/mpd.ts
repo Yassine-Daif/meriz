@@ -4,7 +4,7 @@ import { parseSqlType, sqlTypeForDialect, formatSqlType, isIntegerType } from '.
 import { t } from "../i18n/runtime"
 import type { AttributeType } from './mcd'
 import type { MldColumn, MldTable } from './mld'
-import { sanitizeSqlName } from './sql'
+import { sanitizeSqlName, SQL_RESERVED_WORDS } from './sql'
 
 /**
  * MPD : le modèle physique. Structure dérivée du MLD (jamais éditée),
@@ -38,6 +38,29 @@ export interface MpdSettings {
   identity?: Record<string, boolean>
   /** Absent : stratégie par défaut, la table par sous-type. */
   inheritance?: InheritanceStrategy
+  /** ON DELETE et ON UPDATE, par clé étrangère (groupe de la patte). Absent : rien d'écrit. */
+  foreignKeyActions?: Record<string, ForeignKeyActions>
+  /** Habitudes d'écriture du script. Absent : comme avant. */
+  sqlStyle?: SqlStyle
+}
+
+/** Actions d'une clé étrangère. NO ACTION, le défaut des bases, ne s'écrit pas. */
+export const FOREIGN_KEY_ACTIONS = ['cascade', 'set-null', 'restrict'] as const
+export type ForeignKeyAction = (typeof FOREIGN_KEY_ACTIONS)[number]
+export interface ForeignKeyActions {
+  onDelete?: ForeignKeyAction
+  onUpdate?: ForeignKeyAction
+}
+
+/**
+ * Écriture du script : guillemets seulement quand un nom en a besoin,
+ * mots-clés en minuscules, noms de contraintes à la Laravel
+ * (`table_colonne_foreign`). Chaque champ absent garde l'écriture d'avant.
+ */
+export interface SqlStyle {
+  quoting?: 'needed'
+  keywords?: 'lower'
+  constraintNames?: 'laravel'
 }
 
 export const DEFAULT_MPD_SETTINGS: MpdSettings = { dialect: 'mysql', overrides: {} }
@@ -91,6 +114,8 @@ export interface MpdColumn {
   /** PK simple, entière, sans surcharge : auto-incrément pertinent. */
   autoIncrement: boolean
   references?: MldColumn['references']
+  /** ON DELETE / ON UPDATE de la clé étrangère, d'après les réglages. */
+  actions?: ForeignKeyActions
 }
 
 export interface MpdTable {
@@ -132,6 +157,9 @@ export function buildMpd(tables: MldTable[], settings: MpdSettings): MpdTable[] 
           nullable: column.nullable,
           autoIncrement,
           references: column.references,
+          ...(column.references && settings.foreignKeyActions?.[column.references.group]
+            ? { actions: settings.foreignKeyActions[column.references.group] }
+            : {}),
         }
       }),
     }
@@ -176,6 +204,28 @@ export function sortForCreation(tables: MpdTable[]): MpdTable[] {
 
 export interface SqlOptions {
   includeDrops: boolean
+  /** Écriture du script (`MpdSettings.sqlStyle`). Absente : comme avant. */
+  style?: SqlStyle
+}
+
+const ACTION_SQL: Record<ForeignKeyAction, string> = { cascade: 'CASCADE', 'set-null': 'SET NULL', restrict: 'RESTRICT' }
+
+/** Les deux outils d'écriture d'un script : mots-clés et noms. */
+function writers(dialect: SqlDialect, style: SqlStyle | undefined) {
+  const kw = (text: string) => (style?.keywords === 'lower' ? text.toLowerCase() : text)
+  const q = (name: string) => {
+    const clean = sanitizeSqlName(name)
+    // Un nom sûr, qui n'est pas un mot réservé, peut se passer de guillemets.
+    const bare = style?.quoting === 'needed' && /^[A-Za-z_][A-Za-z0-9_]*$/.test(clean) && !SQL_RESERVED_WORDS.has(clean.toLowerCase())
+    return bare ? clean : quoteSqlName(name, dialect)
+  }
+  const actions = (column: MpdColumn | undefined) => {
+    const parts: string[] = []
+    if (column?.actions?.onDelete) parts.push(kw(`ON DELETE ${ACTION_SQL[column.actions.onDelete]}`))
+    if (column?.actions?.onUpdate) parts.push(kw(`ON UPDATE ${ACTION_SQL[column.actions.onUpdate]}`))
+    return parts.length > 0 ? ' ' + parts.join(' ') : ''
+  }
+  return { kw, q, actions }
 }
 
 /**
@@ -187,16 +237,12 @@ export interface SqlOptions {
  */
 export function mpdToSql(tables: MpdTable[], dialect: SqlDialect, options: SqlOptions): string {
   if (dialect === 'sqlite') return sqliteScript(tables, options)
+  const { kw, q, actions } = writers(dialect, options.style)
   const ordered = sortForCreation(tables)
   const parts: string[] = []
 
   if (options.includeDrops) {
-    parts.push(
-      [...ordered]
-        .reverse()
-        .map((table) => ("DROP TABLE IF EXISTS " + String(quoteSqlName(table.name, dialect)) + ";"))
-        .join('\n'),
-    )
+    parts.push([...ordered].reverse().map((table) => `${kw('DROP TABLE IF EXISTS')} ${q(table.name)};`).join('\n'))
   }
 
   for (const table of ordered) {
@@ -207,24 +253,23 @@ export function mpdToSql(tables: MpdTable[], dialect: SqlDialect, options: SqlOp
         // SERIAL remplace le type et porte l'auto-incrément.
         typePart = column.sqlType === 'BIGINT' ? 'BIGSERIAL' : column.sqlType === 'SMALLINT' ? 'SMALLSERIAL' : 'SERIAL'
       }
-      const autoIncrementPart =
-        column.autoIncrement && dialect === 'mysql' ? ' AUTO_INCREMENT' : ''
-      const nullability = column.nullable ? '' : ' NOT NULL'
-      lines.push(`  ${quoteSqlName(column.name, dialect)} ${typePart}${nullability}${autoIncrementPart}`)
+      const autoIncrementPart = column.autoIncrement && dialect === 'mysql' ? ' ' + kw('AUTO_INCREMENT') : ''
+      const nullability = column.nullable ? '' : ' ' + kw('NOT NULL')
+      lines.push(`  ${q(column.name)} ${kw(typePart)}${nullability}${autoIncrementPart}`)
     }
     const primaryKey = table.columns.filter((c) => c.isPrimaryKey)
     if (primaryKey.length > 0) {
-      lines.push(`  PRIMARY KEY (${primaryKey.map((c) => quoteSqlName(c.name, dialect)).join(', ')})`)
+      lines.push(`  ${kw('PRIMARY KEY')} (${primaryKey.map((c) => q(c.name)).join(', ')})`)
     }
-    parts.push(`CREATE TABLE ${quoteSqlName(table.name, dialect)} (\n${lines.join(',\n')}\n);`)
+    parts.push(`${kw('CREATE TABLE')} ${q(table.name)} (\n${lines.join(',\n')}\n);`)
   }
 
   // Clés étrangères après toutes les créations : plus de contrainte
   // d'ordre. Un groupe (une patte d'origine) = une contrainte.
-  const alterStatements = foreignConstraints(tables).map(({ table, columns, targetName, name }) => {
-    const local = columns.map(c => quoteSqlName(c.name, dialect)).join(', ')
-    const foreign = columns.map(c => quoteSqlName(c.references?.columnName ?? '', dialect)).join(', ')
-    return 'ALTER TABLE ' + quoteSqlName(table.name, dialect) + '\n  ADD CONSTRAINT ' + quoteSqlName(name, dialect) + ' FOREIGN KEY (' + local + ') REFERENCES ' + quoteSqlName(targetName, dialect) + ' (' + foreign + ');'
+  const alterStatements = foreignConstraints(tables, options.style).map(({ table, columns, targetName, name }) => {
+    const local = columns.map((c) => q(c.name)).join(', ')
+    const foreign = columns.map((c) => q(c.references?.columnName ?? '')).join(', ')
+    return `${kw('ALTER TABLE')} ${q(table.name)}\n  ${kw('ADD CONSTRAINT')} ${q(name)} ${kw('FOREIGN KEY')} (${local}) ${kw('REFERENCES')} ${q(targetName)} (${foreign})${actions(columns[0])};`
   })
   if (alterStatements.length > 0) {
     parts.push(alterStatements.join('\n\n'))
@@ -241,32 +286,32 @@ export function mpdToSql(tables: MpdTable[], dialect: SqlDialect, options: SqlOp
  * AUTOINCREMENT`, sur la colonne elle-même.
  */
 function sqliteScript(tables: MpdTable[], options: SqlOptions): string {
-  const q = (name: string) => quoteSqlName(name, 'sqlite')
+  const { kw, q, actions } = writers('sqlite', options.style)
   const ordered = sortForCreation(tables)
-  const constraints = foreignConstraints(tables)
-  const parts: string[] = ['PRAGMA foreign_keys = ON;']
+  const constraints = foreignConstraints(tables, options.style)
+  const parts: string[] = [kw('PRAGMA foreign_keys = ON;')]
   if (options.includeDrops) {
-    parts.push([...ordered].reverse().map((table) => `DROP TABLE IF EXISTS ${q(table.name)};`).join('\n'))
+    parts.push([...ordered].reverse().map((table) => `${kw('DROP TABLE IF EXISTS')} ${q(table.name)};`).join('\n'))
   }
   for (const table of ordered) {
     const inlineKey = table.columns.find((column) => column.autoIncrement && column.sqlType === 'INTEGER')
     const lines = table.columns.map((column) => column === inlineKey
-      ? `  ${q(column.name)} INTEGER PRIMARY KEY AUTOINCREMENT`
-      : `  ${q(column.name)} ${column.sqlType}${column.nullable ? '' : ' NOT NULL'}`)
+      ? `  ${q(column.name)} ${kw('INTEGER PRIMARY KEY AUTOINCREMENT')}`
+      : `  ${q(column.name)} ${kw(column.sqlType)}${column.nullable ? '' : ' ' + kw('NOT NULL')}`)
     const primaryKey = table.columns.filter((column) => column.isPrimaryKey)
-    if (!inlineKey && primaryKey.length > 0) lines.push(`  PRIMARY KEY (${primaryKey.map((column) => q(column.name)).join(', ')})`)
+    if (!inlineKey && primaryKey.length > 0) lines.push(`  ${kw('PRIMARY KEY')} (${primaryKey.map((column) => q(column.name)).join(', ')})`)
     for (const { columns, targetName, name } of constraints.filter((constraint) => constraint.table.id === table.id)) {
       const local = columns.map((column) => q(column.name)).join(', ')
       const foreign = columns.map((column) => q(column.references?.columnName ?? '')).join(', ')
-      lines.push(`  CONSTRAINT ${q(name)} FOREIGN KEY (${local}) REFERENCES ${q(targetName)} (${foreign})`)
+      lines.push(`  ${kw('CONSTRAINT')} ${q(name)} ${kw('FOREIGN KEY')} (${local}) ${kw('REFERENCES')} ${q(targetName)} (${foreign})${actions(columns[0])}`)
     }
-    parts.push(`CREATE TABLE ${q(table.name)} (\n${lines.join(',\n')}\n);`)
+    parts.push(`${kw('CREATE TABLE')} ${q(table.name)} (\n${lines.join(',\n')}\n);`)
   }
   return parts.join('\n\n')
 }
 
 /** Les mêmes noms déterministes pour créer et retirer uniquement nos contraintes. */
-export function foreignConstraints(tables: MpdTable[]): { table: MpdTable; columns: MpdColumn[]; targetName: string; name: string }[] {
+export function foreignConstraints(tables: MpdTable[], style?: SqlStyle): { table: MpdTable; columns: MpdColumn[]; targetName: string; name: string }[] {
   const constraints: { table: MpdTable; columns: MpdColumn[]; targetName: string; name: string }[] = []
   const usedConstraintNames = new Set<string>()
   for (const table of sortForCreation(tables)) {
@@ -284,10 +329,14 @@ export function foreignConstraints(tables: MpdTable[]): { table: MpdTable; colum
     for (const columns of groups.values()) {
       const first = columns[0]!
       const targetName = first.references?.tableName ?? ''
-      let constraintName = `fk_${sanitizeSqlName(table.name)}_${sanitizeSqlName(targetName)}`.toLowerCase().slice(0, 60)
+      // fk_table_cible, ou table_colonne_foreign à la manière de Laravel.
+      const base = style?.constraintNames === 'laravel'
+        ? `${sanitizeSqlName(table.name)}_${sanitizeSqlName(first.name)}_foreign`
+        : `fk_${sanitizeSqlName(table.name)}_${sanitizeSqlName(targetName)}`
+      let constraintName = base.toLowerCase().slice(0, 60)
       let n = 2
       while (usedConstraintNames.has(constraintName)) {
-        constraintName = `fk_${sanitizeSqlName(table.name)}_${sanitizeSqlName(targetName)}`.toLowerCase().slice(0, 55) + `_${n}`
+        constraintName = base.toLowerCase().slice(0, 55) + `_${n}`
         n += 1
       }
       usedConstraintNames.add(constraintName)

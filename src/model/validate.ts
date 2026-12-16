@@ -3,6 +3,7 @@ import type { Leg, Mcd } from './mcd'
 import { cifLabel, isWellFormedCif, junctionKey, legLabel } from './cif'
 import { findProperty, resolveAttributes, specializationsOf } from './queries'
 import { conventionsOf, tableNameFor } from './conventions'
+import { SQL_RESERVED_WORDS } from './sql'
 
 /**
  * Un problème du modèle, selon les règles d'invariants.md.
@@ -32,19 +33,6 @@ function displayName(name: string): string {
   return name.trim() === '' ? t("(sans nom)") : name.trim()
 }
 
-/** Mots réservés SQL courants (MySQL et PostgreSQL confondus). */
-const SQL_RESERVED_WORDS = new Set(
-  [
-    'add', 'all', 'alter', 'and', 'as', 'asc', 'between', 'by', 'case', 'check',
-    'column', 'constraint', 'create', 'cross', 'current_date', 'current_time',
-    'database', 'date', 'default', 'delete', 'desc', 'distinct', 'drop', 'else',
-    'end', 'exists', 'foreign', 'from', 'group', 'having', 'in', 'index', 'inner',
-    'insert', 'int', 'integer', 'into', 'is', 'join', 'key', 'left', 'like',
-    'limit', 'not', 'null', 'on', 'or', 'order', 'outer', 'primary', 'references',
-    'right', 'select', 'set', 'table', 'then', 'time', 'timestamp', 'to', 'union',
-    'unique', 'update', 'user', 'using', 'values', 'when', 'where',
-  ],
-)
 
 /**
  * Vérifie le modèle et retourne erreurs et avertissements, en français

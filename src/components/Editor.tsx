@@ -560,6 +560,7 @@ export function Editor({
                 inheritanceControl={inheritanceControl}
                 inheritanceNotices={notices}
                 canCopy={tools.copy}
+                notation={state.mcd.conventions?.mldNotation}
               />
             )}
 

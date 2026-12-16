@@ -12,6 +12,8 @@ import { copyText } from '../lib/clipboard'
 import { mpdToSql, SQL_DIALECTS } from '../model/mpd'
 import { saveFileAs } from '../lib/download'
 import { buildSqliteFile } from '../lib/sqliteFile'
+import { useSqlTypes } from './sqlTypesContext'
+import type { SqlStyle } from '../model/mpd'
 import { EmptyGeneration, ErrorsBanner } from './GenerationNotices'
 import { Button } from './ui/Button'
 
@@ -28,7 +30,7 @@ interface SqlViewProps {
 
 // Coloration légère : les mots-clés connus en accent, rien d'autre.
 const SQL_KEYWORDS =
-  /(DROP TABLE IF EXISTS|CREATE TABLE|ALTER TABLE|ADD CONSTRAINT|FOREIGN KEY|PRIMARY KEY|REFERENCES|NOT NULL|AUTO_INCREMENT|AUTOINCREMENT|SERIAL|PRAGMA|CONSTRAINT)/g
+  /(DROP TABLE IF EXISTS|CREATE TABLE|ALTER TABLE|ADD CONSTRAINT|FOREIGN KEY|PRIMARY KEY|REFERENCES|NOT NULL|AUTO_INCREMENT|AUTOINCREMENT|SERIAL|PRAGMA|CONSTRAINT|ON DELETE|ON UPDATE)/gi
 
 function highlightSql(sql: string): ReactNode[] {
   return sql.split(SQL_KEYWORDS).map((part, index) =>
@@ -53,11 +55,15 @@ export function SqlView({ tables, dialect, hasErrors, canCopy = true, canExport 
   const nudge = useSupportNudge(supportNudge)
   const dropsId = useId()
   const [building, setBuilding] = useState(false)
+  const { settings, dispatch, readOnly } = useSqlTypes()
+  const style = settings.sqlStyle
+  const setStyle = (key: keyof SqlStyle, on: boolean, value: SqlStyle[keyof SqlStyle]) =>
+    dispatch({ type: 'SET_SQL_STYLE', style: { ...style, [key]: on ? value : undefined } })
 
   const typeIssues = physicalSchemaIssues(tables, dialect)
   const sql = useMemo(
-    () => mpdToSql(tables, dialect, { includeDrops }),
-    [tables, dialect, includeDrops],
+    () => mpdToSql(tables, dialect, { includeDrops, style }),
+    [tables, dialect, includeDrops, style],
   )
 
   if (tables.length === 0) {
@@ -87,7 +93,7 @@ export function SqlView({ tables, dialect, hasErrors, canCopy = true, canExport 
   // Une vraie base SQLite, construite dans le navigateur à partir du script.
   const handleSqliteFile = async () => {
     setBuilding(true)
-    const built = await buildSqliteFile(mpdToSql(tables, 'sqlite', { includeDrops: false }))
+    const built = await buildSqliteFile(mpdToSql(tables, 'sqlite', { includeDrops: false, style }))
     setBuilding(false)
     if (!built.ok) {
       setCopyStatus({
@@ -147,6 +153,25 @@ export function SqlView({ tables, dialect, hasErrors, canCopy = true, canExport 
             onChange={(event) => setIncludeDrops(event.target.checked)}
           />
           {t("DROP TABLE IF EXISTS")}</label>
+        <details className="relative text-xs text-ink-soft">
+          <summary className="cursor-pointer rounded-control px-1 py-0.5 font-medium">{t("Options du script")}</summary>
+          <fieldset disabled={readOnly} className="absolute left-0 z-20 mt-1 flex w-72 flex-col gap-2 rounded-card border border-line bg-surface p-3 shadow-lift">
+            <legend className="sr-only">{t("Options du script")}</legend>
+            <label className="flex items-start gap-2">
+              <input type="checkbox" className="mt-0.5" checked={style?.quoting === 'needed'} onChange={(event) => setStyle('quoting', event.target.checked, 'needed')} />
+              <span>{t("Guillemets seulement si un nom en a besoin (mot réservé)")}</span>
+            </label>
+            <label className="flex items-start gap-2">
+              <input type="checkbox" className="mt-0.5" checked={style?.keywords === 'lower'} onChange={(event) => setStyle('keywords', event.target.checked, 'lower')} />
+              <span>{t("Mots-clés en minuscules (create table)")}</span>
+            </label>
+            <label className="flex items-start gap-2">
+              <input type="checkbox" className="mt-0.5" checked={style?.constraintNames === 'laravel'} onChange={(event) => setStyle('constraintNames', event.target.checked, 'laravel')} />
+              <span>{t("Contraintes nommées table_colonne_foreign (habitude Laravel)")}</span>
+            </label>
+            <p>{t("Les actions ON DELETE et ON UPDATE se règlent par clé, dans la vue MPD.")}</p>
+          </fieldset>
+        </details>
         <p className="text-xs text-ink-soft">
           {t("Dialecte : ")}<span className="font-mono">{dialectLabel}</span> {t(" (choisi dans la vue MPD)")}</p>
       </div>

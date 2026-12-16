@@ -1,4 +1,4 @@
-import type { AttributeType, Association, Mcd, Specialization } from './mcd'
+import type { AttributeType, Association, Mcd, MldNotation, Specialization } from './mcd'
 import { junctionKey } from './cif'
 import type { InheritanceStrategy } from './mpd'
 import { resolveAttributes } from './queries'
@@ -41,9 +41,12 @@ export interface MldTable {
  * Notation relationnelle textuelle d'une table (le MLDR d'AnalyseSI) :
  * `Client (numeroClient, nom)`, clés étrangères préfixées `#`.
  */
-export function relationalLine(table: MldTable): string {
+export function relationalLine(table: MldTable, notation?: MldNotation): string {
   const columns = table.columns
-    .map((column) => `${column.references ? '#' : ''}${column.name}`)
+    .map((column) => notation === 'pk-fk'
+      // people (id PK, place_id FK → places)
+      ? [column.name, column.isPrimaryKey ? 'PK' : '', column.references ? `FK → ${column.references.tableName}` : ''].filter(Boolean).join(' ')
+      : `${column.references ? '#' : ''}${column.name}`)
     .join(', ')
   return `${table.name} (${columns})`
 }

@@ -6,6 +6,7 @@ import { localeTag } from "../i18n/runtime"
 import { t } from "../i18n/runtime"
 import { useLanguage } from "../lib/useLanguage"
 import type { MldTable } from '../model/mld'
+import type { MldNotation } from '../model/mcd'
 import { copyText } from '../lib/clipboard'
 import { relationalLine } from '../model/mld'
 import { EmptyGeneration, ErrorsBanner } from './GenerationNotices'
@@ -22,6 +23,8 @@ interface MldViewProps {
   inheritanceNotices?: string[]
   /** Mode examen : le prof peut retirer la copie. Présente par défaut. */
   canCopy?: boolean
+  /** Conventions : étiquettes PK et FK plutôt que souligné et #. */
+  notation?: MldNotation
 }
 
 /**
@@ -37,7 +40,8 @@ function mldrHeader(date: Date): string {
  * nomme MLDR). Types conceptuels : le passage aux types SQL est
  * affiché au MPD.
  */
-export function MldView({ tables, hasErrors, inheritanceControl, inheritanceNotices = [], canCopy = true }: MldViewProps) {
+export function MldView({ tables, hasErrors, inheritanceControl, inheritanceNotices = [], canCopy = true, notation }: MldViewProps) {
+  const pkFk = notation === 'pk-fk'
   useLanguage()
   const { physicalType } = useSqlTypes()
   const setCopyStatus = useToast()
@@ -47,7 +51,7 @@ export function MldView({ tables, hasErrors, inheritanceControl, inheritanceNoti
   }
 
   const handleCopy = async () => {
-    const text = [mldrHeader(new Date()), ...tables.map(relationalLine)].join('\n')
+    const text = [mldrHeader(new Date()), ...tables.map((table) => relationalLine(table, notation))].join('\n')
     const copied = await copyText(text)
     setCopyStatus({ kind: copied ? 'info' : 'error', text: copied ? t("Notation copiée dans le presse-papiers.") : t("Erreur : copie impossible dans ce navigateur.") })
   }
@@ -100,7 +104,7 @@ export function MldView({ tables, hasErrors, inheritanceControl, inheritanceNoti
                         {t("PK")}</span>
                     )}
                     {column.references && (
-                      <span className="text-ink-soft">→ {column.references.tableName}</span>
+                      <span className="text-ink-soft">{pkFk ? t("FK") + ' ' : ''}→ {column.references.tableName}</span>
                     )}
                   </li>
                 ))}
@@ -122,18 +126,27 @@ export function MldView({ tables, hasErrors, inheritanceControl, inheritanceNoti
                   {table.columns.map((column, index) => (
                     <span key={column.id}>
                       {index > 0 && ', '}
-                      <span
-                        className={
-                          column.isPrimaryKey
-                            ? 'font-semibold underline decoration-accent-ink underline-offset-2'
-                            : column.references
-                              ? 'text-accent-ink'
-                              : ''
-                        }
-                      >
-                        {column.references && '#'}
-                        {column.name}
-                      </span>
+                      {pkFk ? (
+                        // Notation PK / FK : les rôles écrits en toutes lettres.
+                        <span className={column.isPrimaryKey ? 'font-semibold' : column.references ? 'text-accent-ink' : ''}>
+                          {column.name}
+                          {column.isPrimaryKey && ' PK'}
+                          {column.references && ` FK → ${column.references.tableName}`}
+                        </span>
+                      ) : (
+                        <span
+                          className={
+                            column.isPrimaryKey
+                              ? 'font-semibold underline decoration-accent-ink underline-offset-2'
+                              : column.references
+                                ? 'text-accent-ink'
+                                : ''
+                          }
+                        >
+                          {column.references && '#'}
+                          {column.name}
+                        </span>
+                      )}
                     </span>
                   ))}
                   )

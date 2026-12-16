@@ -11,14 +11,14 @@ import type {
   Property,
   Specialization,
 } from '../model/mcd'
-import { ATTRIBUTE_TYPES, COLUMN_CASES, FOREIGN_KEY_FORMATS, JUNCTION_NAMES, PLURAL_LANGUAGES, TABLE_CASES, isPropertyStatus } from '../model/mcd'
+import { ATTRIBUTE_TYPES, COLUMN_CASES, FOREIGN_KEY_FORMATS, JUNCTION_NAMES, MLD_NOTATIONS, PLURAL_LANGUAGES, TABLE_CASES, isPropertyStatus } from '../model/mcd'
 import { normalizeConventions, upgradeConventions } from '../model/conventions'
 import { parseConventionsLog } from '../model/conventionsLog'
 import type { ConventionLogEntry } from '../model/conventionsLog'
 import type { McdLayout, Position } from '../model/layout'
 import type { McdEditorState } from '../model/mcdReducer'
-import type { MpdSettings } from '../model/mpd'
-import { INHERITANCE_STRATEGIES } from '../model/mpd'
+import type { ForeignKeyActions, MpdSettings, SqlStyle } from '../model/mpd'
+import { FOREIGN_KEY_ACTIONS, INHERITANCE_STRATEGIES } from '../model/mpd'
 
 /**
  * Format de fichier Meriz : le modèle et ses positions, plus un champ
@@ -137,7 +137,29 @@ export function parseMpdSettings(raw: unknown): MpdSettings | null {
   const identity: Record<string, boolean> = {}
   if (isRecord(raw.identity)) for (const [key, value] of Object.entries(raw.identity)) if (typeof value === 'boolean') identity[key] = value
   const inheritance = INHERITANCE_STRATEGIES.find((strategy) => strategy === raw.inheritance)
-  return { dialect: raw.dialect, overrides, ...(Object.keys(identity).length ? { identity } : {}), ...(inheritance ? { inheritance } : {}) }
+  // Actions des clés et style du script : une valeur inconnue est écartée.
+  const action = (value: unknown) => FOREIGN_KEY_ACTIONS.find((candidate) => candidate === value)
+  const foreignKeyActions: Record<string, ForeignKeyActions> = {}
+  if (isRecord(raw.foreignKeyActions)) {
+    for (const [group, value] of Object.entries(raw.foreignKeyActions)) {
+      if (!isRecord(value)) continue
+      const onDelete = action(value.onDelete), onUpdate = action(value.onUpdate)
+      if (onDelete || onUpdate) foreignKeyActions[group] = { ...(onDelete ? { onDelete } : {}), ...(onUpdate ? { onUpdate } : {}) }
+    }
+  }
+  const style = isRecord(raw.sqlStyle) ? raw.sqlStyle : {}
+  const sqlStyle: SqlStyle = {
+    ...(style.quoting === 'needed' ? { quoting: 'needed' } : {}),
+    ...(style.keywords === 'lower' ? { keywords: 'lower' } : {}),
+    ...(style.constraintNames === 'laravel' ? { constraintNames: 'laravel' } : {}),
+  }
+  return {
+    dialect: raw.dialect, overrides,
+    ...(Object.keys(identity).length ? { identity } : {}),
+    ...(inheritance ? { inheritance } : {}),
+    ...(Object.keys(foreignKeyActions).length ? { foreignKeyActions } : {}),
+    ...(Object.keys(sqlStyle).length ? { sqlStyle } : {}),
+  }
 }
 
 /**
@@ -159,6 +181,7 @@ export function parseConventions(raw: unknown): ModelConventions | undefined {
   const tableCase = pick(TABLE_CASES, raw.tableCase)
   const junctionNames = pick(JUNCTION_NAMES, raw.junctionNames)
   const columnCase = pick(COLUMN_CASES, raw.columnCase)
+  const mldNotation = pick(MLD_NOTATIONS, raw.mldNotation)
   const parsed = normalizeConventions({
     ...(raw.sharedAttributeNames === true ? { sharedAttributeNames: true } : {}),
     ...(raw.customTableNames === true ? { customTableNames: true } : {}),
@@ -169,6 +192,7 @@ export function parseConventions(raw: unknown): ModelConventions | undefined {
     ...(typeof raw.tablePrefix === 'string' ? { tablePrefix: raw.tablePrefix.slice(0, 20) } : {}),
     ...(junctionNames ? { junctionNames } : {}),
     ...(columnCase ? { columnCase } : {}),
+    ...(mldNotation ? { mldNotation } : {}),
     tableNames: names(raw.tableNames),
     keyNames: names(raw.keyNames),
   })

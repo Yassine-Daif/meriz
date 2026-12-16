@@ -31,10 +31,12 @@ function scalarColumns(table: SchemaTable): SchemaColumn[] {
 }
 
 function joinColumns(relation: Relation, nullable: boolean): string[] {
+  // ON DELETE choisi dans la vue MPD ; Doctrine n'a pas d'onUpdate.
+  const onDelete = relation.onDelete ? `, onDelete: ${phpString(relation.onDelete.replace('-', ' ').toUpperCase())}` : ''
   return relation.key.map(
     (pair) =>
       `    #[ORM\\JoinColumn(name: ${phpString(pair.foreignColumn)}, ` +
-      `referencedColumnName: ${phpString(pair.referencedColumn)}, nullable: ${nullable ? 'true' : 'false'})]`,
+      `referencedColumnName: ${phpString(pair.referencedColumn)}, nullable: ${nullable ? 'true' : 'false'}${onDelete})]`,
   )
 }
 

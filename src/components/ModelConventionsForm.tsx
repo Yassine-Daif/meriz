@@ -3,7 +3,7 @@ import { useLanguage } from '../lib/useLanguage'
 import { useContext, useId } from 'react'
 import type { Dispatch } from 'react'
 import type { Mcd, ModelConventions, PluralLanguage } from '../model/mcd'
-import { COLUMN_CASES, FOREIGN_KEY_FORMATS, JUNCTION_NAMES, PLURAL_LANGUAGES, TABLE_CASES } from '../model/mcd'
+import { COLUMN_CASES, FOREIGN_KEY_FORMATS, JUNCTION_NAMES, MLD_NOTATIONS, PLURAL_LANGUAGES, TABLE_CASES } from '../model/mcd'
 import type { McdAction } from '../model/mcdReducer'
 import { classicConventions, conventionStyle, conventionsOf, flexibleConventions } from '../model/conventions'
 import { ToggleSwitch } from './ToggleSwitch'
@@ -11,7 +11,7 @@ import { Select } from './ui/Select'
 import { ConventionGroup } from './ConventionGroup'
 import { ForeignKeyPreview } from './ForeignKeyPreview'
 import { NAMING_OFF, NamingChoice } from './NamingChoice'
-import { COLUMN_CASE_OPTIONS, FOREIGN_KEY_OPTIONS, JUNCTION_OPTIONS, OFF_LABELS, TABLE_CASE_OPTIONS } from './conventionLabels'
+import { COLUMN_CASE_OPTIONS, FOREIGN_KEY_OPTIONS, JUNCTION_OPTIONS, MLD_NOTATION_OPTIONS, OFF_LABELS, TABLE_CASE_OPTIONS } from './conventionLabels'
 import type { NamingOption } from './conventionLabels'
 import { ConventionsControlContext } from './conventionsControl'
 import { Button } from './ui/Button'
@@ -53,7 +53,7 @@ export function ModelConventionsForm({ mcd, dispatch }: ModelConventionsFormProp
     set(next)
   }
   /** Un réglage à liste : une valeur connue, ou rien pour l'éteindre. */
-  const choose = <K extends 'tableCase' | 'junctionNames' | 'foreignKeyFormat' | 'columnCase'>(rule: K, value: ModelConventions[K] | undefined) => {
+  const choose = <K extends 'tableCase' | 'junctionNames' | 'foreignKeyFormat' | 'columnCase' | 'mldNotation'>(rule: K, value: ModelConventions[K] | undefined) => {
     const next = { ...conventions }
     if (value === undefined) delete next[rule]
     else next[rule] = value
@@ -208,13 +208,20 @@ export function ModelConventionsForm({ mcd, dispatch }: ModelConventionsFormProp
           }}
         />
       </ConventionGroup>
-      <ConventionGroup title={t("Colonnes")} active={conventions.columnCase !== undefined}>
+      <ConventionGroup title={t("Colonnes")} active={conventions.columnCase !== undefined || conventions.mldNotation !== undefined}>
         <NamingChoice
           label={t("Écriture des colonnes")}
           value={conventions.columnCase ?? NAMING_OFF}
           options={withOff(OFF_LABELS.columnCase, COLUMN_CASE_OPTIONS)}
           onChange={(value) => choose('columnCase', COLUMN_CASES.find((candidate) => candidate === value))}
           hint={t("Le dictionnaire ne change pas : seul le MLD et le SQL suivent.")}
+        />
+        <NamingChoice
+          label={t("Notation du MLD")}
+          value={conventions.mldNotation ?? NAMING_OFF}
+          options={withOff(OFF_LABELS.mldNotation, MLD_NOTATION_OPTIONS)}
+          onChange={(value) => choose('mldNotation', MLD_NOTATIONS.find((candidate) => candidate === value))}
+          hint={t("Les étiquettes PK et FK sont plus répandues hors de France.")}
         />
       </ConventionGroup>
       </fieldset>

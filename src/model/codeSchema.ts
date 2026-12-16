@@ -2,7 +2,7 @@ import { t } from "../i18n/runtime"
 import type { AttributeType, Mcd } from './mcd'
 import type { MldTable } from './mld'
 import { buildMpd } from './mpd'
-import type { MpdSettings, MpdTable } from './mpd'
+import type { ForeignKeyAction, ForeignKeyActions, MpdSettings, MpdTable } from './mpd'
 import { toCamelCase, toPascalCase, toPluralSnakeCase, toSnakeCase, uniqueName } from './names'
 import { findLeg } from './queries'
 import { chosenTableName, conventionsOf, hasTableNaming } from './conventions'
@@ -39,6 +39,8 @@ export interface Relation {
   /** Toujours vu du côté qui porte la clé étrangère. */
   key: KeyPair[]
   nullable: boolean
+  /** ON DELETE choisi dans la vue MPD, repris par Doctrine. */
+  onDelete?: ForeignKeyAction
   selfReferencing: boolean
   /** La phrase Merise d'origine, mise en commentaire du code généré. */
   comment: string
@@ -81,7 +83,7 @@ export interface SchemaColumn {
   isPrimaryKey: boolean
   autoIncrement: boolean
   nullable: boolean
-  foreignKey?: { group: string; targetTableId: string; referencedColumn: string }
+  foreignKey?: { group: string; targetTableId: string; referencedColumn: string; actions?: ForeignKeyActions }
 }
 
 export interface SchemaTable {
@@ -177,6 +179,7 @@ export function buildCodeSchema(mcd: Mcd, tables: MldTable[], settings: MpdSetti
           group: column.references.group,
           targetTableId: column.references.tableId,
           referencedColumn: column.references.columnName,
+          ...(column.actions ? { actions: column.actions } : {}),
         }
       }
       originals.set(column.name, schemaColumn)
@@ -311,6 +314,7 @@ export function buildCodeSchema(mcd: Mcd, tables: MldTable[], settings: MpdSetti
         targetTableId: target.id,
         key: pairsOf(columns),
         nullable,
+        ...(columns[0]?.foreignKey?.actions?.onDelete ? { onDelete: columns[0].foreignKey.actions.onDelete } : {}),
         selfReferencing,
         comment,
         associationId: association.id,

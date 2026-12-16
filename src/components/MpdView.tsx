@@ -1,4 +1,5 @@
 import { Select } from './ui/Select'
+import { ForeignKeyActionsControl } from './ForeignKeyActionsControl'
 import { SqlTypeControl } from './SqlTypeControl'
 import { t } from "../i18n/runtime"
 import { useLanguage } from "../lib/useLanguage"
@@ -239,8 +240,12 @@ function TypeMappingPanel({
                     {column.proposedType}
                   </td>
                   <td className="border-b border-line px-3 py-1.5">
-                    <span className="flex items-center gap-1.5">
+                    <span className="flex flex-wrap items-center gap-1.5">
                       {column.references ? <code className="min-w-0 break-all text-micro">{column.sqlType}</code> : <SqlTypeControl compact property={{ id: column.id, name: column.name, type: column.conceptualType }} />}
+                      {/* Une clé composée n'a qu'une contrainte : ses actions se règlent sur sa première colonne. */}
+                      {column.references && table.columns.find((other) => other.references?.group === column.references?.group) === column && (
+                        <ForeignKeyActionsControl group={column.references.group} column={column.name} />
+                      )}
                       {column.overridden && (
                         <button
                           type="button"

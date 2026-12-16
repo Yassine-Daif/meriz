@@ -1,5 +1,5 @@
 import { parseSqlType, conceptualTypeFor } from './sqlTypes'
-import type { InheritanceStrategy, MpdSettings, SqlDialect } from './mpd'
+import type { ForeignKeyAction, InheritanceStrategy, MpdSettings, SqlDialect, SqlStyle } from './mpd'
 import { DEFAULT_MPD_SETTINGS } from './mpd'
 import { t } from "../i18n/runtime"
 import type {
@@ -101,6 +101,10 @@ export type McdAction =
   | { type: 'DETACH_SPECIALIZATION_CHILD'; id: string; entityId: string }
   | { type: 'SET_SPECIALIZATION_CONSTRAINT'; id: string; coverage: SpecializationCoverage; disjunction: SpecializationDisjunction }
   | { type: 'SET_INHERITANCE_STRATEGY'; strategy: InheritanceStrategy }
+  /** ON DELETE ou ON UPDATE d'une clé étrangère (groupe de la patte). null : NO ACTION. */
+  | { type: 'SET_FOREIGN_KEY_ACTION'; group: string; side: 'onDelete' | 'onUpdate'; action: ForeignKeyAction | null }
+  /** Écriture du script SQL : guillemets, casse des mots-clés, noms de contraintes. */
+  | { type: 'SET_SQL_STYLE'; style: SqlStyle }
   // Conventions : `stamp` (qui, quand) inscrit le changement dans l'historique.
   | { type: 'SET_CONVENTIONS'; conventions: ModelConventions; stamp?: ConventionStamp }
   | { type: 'SET_TABLE_NAME'; ownerId: string; name: string; stamp?: ConventionStamp }
@@ -237,6 +241,23 @@ function reduceModel(state: McdEditorState, action: McdAction): McdEditorState {
     // Disposition UML : traitée par `mcdReducer`, avant le modèle.
     case 'MOVE_UML_NODES': case 'RESET_UML_LAYOUT': return state
     case 'SET_INHERITANCE_STRATEGY': return { ...state, mpd: { ...(state.mpd ?? DEFAULT_MPD_SETTINGS), inheritance: action.strategy } }
+    case 'SET_FOREIGN_KEY_ACTION': {
+      const mpd = state.mpd ?? DEFAULT_MPD_SETTINGS
+      const actions = { ...mpd.foreignKeyActions?.[action.group] }
+      if (action.action) actions[action.side] = action.action
+      else delete actions[action.side]
+      const all = { ...mpd.foreignKeyActions, [action.group]: actions }
+      if (!actions.onDelete && !actions.onUpdate) delete all[action.group]
+      const { foreignKeyActions: _previous, ...rest } = mpd
+      void _previous
+      return { ...state, mpd: Object.keys(all).length > 0 ? { ...rest, foreignKeyActions: all } : rest }
+    }
+    case 'SET_SQL_STYLE': {
+      const { sqlStyle: _previous, ...rest } = state.mpd ?? DEFAULT_MPD_SETTINGS
+      void _previous
+      const style = Object.fromEntries(Object.entries(action.style).filter(([, value]) => value !== undefined))
+      return { ...state, mpd: Object.keys(style).length > 0 ? { ...rest, sqlStyle: style } : rest }
+    }
     case 'SET_CONVENTIONS': return changeConventions(state, action.conventions, action.stamp)
     case 'SET_KEY_NAME': {
       const current = state.mcd.conventions ?? {}

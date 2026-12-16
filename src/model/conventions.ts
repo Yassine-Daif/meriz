@@ -58,7 +58,7 @@ function activeRules(conventions: ModelConventions): unknown[] {
   return [
     conventions.sharedAttributeNames, conventions.customTableNames, conventions.pluralTables,
     conventions.foreignKeyFormat, conventions.singularKeys, conventions.tableCase,
-    conventions.tablePrefix, conventions.junctionNames, conventions.columnCase,
+    conventions.tablePrefix, conventions.junctionNames, conventions.columnCase, conventions.mldNotation,
   ]
 }
 
@@ -98,6 +98,7 @@ export function normalizeConventions(conventions: ModelConventions): ModelConven
     ...(conventions.tablePrefix && conventions.tablePrefix.trim() !== '' ? { tablePrefix: conventions.tablePrefix } : {}),
     ...(conventions.junctionNames ? { junctionNames: conventions.junctionNames } : {}),
     ...(conventions.columnCase ? { columnCase: conventions.columnCase } : {}),
+    ...(conventions.mldNotation ? { mldNotation: conventions.mldNotation } : {}),
   }
   const result: ModelConventions = {
     ...rules,

@@ -229,6 +229,8 @@ export interface ModelConventions {
   junctionNames?: JunctionNames
   /** Écriture des colonnes venues des attributs. */
   columnCase?: ColumnCase
+  /** Notation du MLD : étiquettes PK et FK. Absente : souligné et # (notation française). */
+  mldNotation?: MldNotation
 }
 
 /** place_id, id_place, placeId, PlaceId. */
@@ -243,3 +245,6 @@ export type JunctionNames = (typeof JUNCTION_NAMES)[number]
 /** first_name, firstName. */
 export const COLUMN_CASES = ['snake', 'camel'] as const
 export type ColumnCase = (typeof COLUMN_CASES)[number]
+/** PK et FK écrits en toutes lettres, plutôt que souligné et #. */
+export const MLD_NOTATIONS = ['pk-fk'] as const
+export type MldNotation = (typeof MLD_NOTATIONS)[number]

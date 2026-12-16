@@ -1,5 +1,5 @@
 import type { ModelConventions } from './mcd'
-import { COLUMN_CASES, FOREIGN_KEY_FORMATS, JUNCTION_NAMES, PLURAL_LANGUAGES, TABLE_CASES } from './mcd'
+import { COLUMN_CASES, FOREIGN_KEY_FORMATS, JUNCTION_NAMES, MLD_NOTATIONS, PLURAL_LANGUAGES, TABLE_CASES } from './mcd'
 import { normalizeConventions } from './conventions'
 
 /**
@@ -44,7 +44,7 @@ export const CONVENTIONS_LOG_LIMIT = 100
 const MERGE_WINDOW_MS = 60_000
 
 const BOOLEAN_RULES = ['sharedAttributeNames', 'customTableNames', 'singularKeys'] as const
-const TEXT_RULES = ['pluralTables', 'foreignKeyFormat', 'tableCase', 'tablePrefix', 'junctionNames', 'columnCase'] as const
+const TEXT_RULES = ['pluralTables', 'foreignKeyFormat', 'tableCase', 'tablePrefix', 'junctionNames', 'columnCase', 'mldNotation'] as const
 
 /** Les conventions à plat : une valeur par réglage, sans la révision. */
 export function conventionValues(conventions: ModelConventions | undefined): Record<string, ConventionValue> {
@@ -121,6 +121,7 @@ function setTextRule(next: ModelConventions, rule: string, text: string): void {
     case 'junctionNames': { const value = pick(JUNCTION_NAMES); if (value) next.junctionNames = value; else delete next.junctionNames; break }
     case 'columnCase': { const value = pick(COLUMN_CASES); if (value) next.columnCase = value; else delete next.columnCase; break }
     case 'tablePrefix': if (text !== '') next.tablePrefix = text.slice(0, 20); else delete next.tablePrefix; break
+    case 'mldNotation': { const value = pick(MLD_NOTATIONS); if (value) next.mldNotation = value; else delete next.mldNotation; break }
   }
 }
 

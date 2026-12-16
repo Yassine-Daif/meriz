@@ -28,6 +28,9 @@ export const FOREIGN_KEY_OPTIONS: readonly NamingOption[] = [
   { value: 'camel', label: () => t("Collé : placeId") },
   { value: 'pascal', label: () => t("Collé, majuscules : PlaceId") },
 ]
+export const MLD_NOTATION_OPTIONS: readonly NamingOption[] = [
+  { value: 'pk-fk', label: () => t("Étiquettes PK et FK : id PK, place_id FK") },
+]
 export const COLUMN_CASE_OPTIONS: readonly NamingOption[] = [
   { value: 'snake', label: () => t("Minuscules : first_name") },
   { value: 'camel', label: () => t("Collé : firstName") },
@@ -43,6 +46,7 @@ export const OFF_LABELS = {
   junctionNames: () => t("Nom de l'association (Merise)"),
   foreignKeyFormat: () => t("Nom de l'identifiant, l'entité en cas de doublon"),
   columnCase: () => t("Comme dans le dictionnaire"),
+  mldNotation: () => t("Souligné et # (notation française)"),
 }
 
 const RULE_LABELS: Record<string, () => string> = {
@@ -55,6 +59,7 @@ const RULE_LABELS: Record<string, () => string> = {
   foreignKeyFormat: () => t("Nom des clés étrangères"),
   singularKeys: () => t("Entité au singulier dans les clés"),
   columnCase: () => t("Écriture des colonnes"),
+  mldNotation: () => t("Notation du MLD"),
 }
 
 const LIST_OPTIONS: Record<string, readonly NamingOption[]> = {
@@ -62,6 +67,7 @@ const LIST_OPTIONS: Record<string, readonly NamingOption[]> = {
   junctionNames: JUNCTION_OPTIONS,
   foreignKeyFormat: FOREIGN_KEY_OPTIONS,
   columnCase: COLUMN_CASE_OPTIONS,
+  mldNotation: MLD_NOTATION_OPTIONS,
   pluralTables: PLURAL_OPTIONS,
 }
 
