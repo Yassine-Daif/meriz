@@ -1,6 +1,7 @@
 import { t } from '../i18n/runtime'
 import { useLanguage } from '../lib/useLanguage'
-import { useId } from 'react'
+import { useContext, useId } from 'react'
+import { ConventionsControlContext } from './conventionsControl'
 import type { Dispatch } from 'react'
 import type { Mcd } from '../model/mcd'
 import type { McdAction } from '../model/mcdReducer'
@@ -22,6 +23,7 @@ export function TableNameField({ mcd, ownerId, ownerName, dispatch }: TableNameF
   useLanguage()
   const id = useId()
   const hintId = useId()
+  const { canEdit } = useContext(ConventionsControlContext)
   const conventions = conventionsOf(mcd)
   if (!conventions.customTableNames) return null
   const computed = computedTableName(mcd, ownerId, ownerName).trim()
@@ -34,6 +36,7 @@ export function TableNameField({ mcd, ownerId, ownerName, dispatch }: TableNameF
         value={conventions.tableNames?.[ownerId] ?? ''}
         placeholder={computed}
         aria-describedby={hintId}
+        disabled={!canEdit}
         onChange={(event) => dispatch({ type: 'SET_TABLE_NAME', ownerId, name: event.target.value })}
         className="mt-0.5 w-full rounded-lg border border-line-strong px-2 py-1 text-sm"
       />

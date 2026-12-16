@@ -1,4 +1,6 @@
 import { parseConventions, parseMpdSettings } from '../lib/persistence'
+import { parseConventionsLog } from './conventionsLog'
+import type { ConventionLogEntry } from './conventionsLog'
 import * as Y from 'yjs'
 import { Awareness } from 'y-protocols/awareness'
 import { isPropertyStatus } from './mcd'
@@ -530,6 +532,19 @@ function actionSignature(action: McdAction): string | null {
 
 /* ------------------------------------------------------------------ */
 
+/**
+ * Aligne l'historique Yjs sur celui de l'état : le début commun reste,
+ * la suite est remplacée. On n'ajoute qu'en fin, donc deux pairs qui
+ * notent chacun un changement gardent les deux.
+ */
+function reconcileLog(array: Y.Array<ConventionLogEntry>, log: readonly ConventionLogEntry[]): void {
+  const current = array.toArray()
+  let shared = 0
+  while (shared < current.length && shared < log.length && JSON.stringify(current[shared]) === JSON.stringify(log[shared])) shared += 1
+  if (shared < current.length) array.delete(shared, current.length - shared)
+  if (shared < log.length) array.insert(shared, log.slice(shared).map((entry) => ({ ...entry, changes: entry.changes.map((change) => ({ ...change })) })))
+}
+
 export function createModelDoc(initial: McdEditorState, options: ModelDocOptions = {}): ModelDoc {
   const doc = new Y.Doc()
   /*
@@ -553,16 +568,38 @@ export function createModelDoc(initial: McdEditorState, options: ModelDocOptions
   // Conventions du modèle : une racine à part, qu'un pair d'avant ignore
   // sans l'effacer.
   const conventionsMap = doc.getMap<string | boolean>('conventions')
+  // Règles de nommage (révision 2) : encore une racine à part. Un pair en
+  // 2.0.14 efface de `conventions` les clés qu'il ne connaît pas, il
+  // ignore celle-ci.
+  const namingMap = doc.getMap<string | boolean>('namingConventions')
+  // Historique des conventions : une racine de plus, qu'un ancien pair ignore.
+  const conventionsLogArray = doc.getArray<ConventionLogEntry>('conventionsLog')
+  function readConventionsLog(): ConventionLogEntry[] | undefined {
+    const log = parseConventionsLog(conventionsLogArray.toArray())
+    return log.length > 0 ? log : undefined
+  }
   function readConventions(): ModelConventions | undefined {
     const tableNames: Record<string, string> = {}
     for (const [key, value] of conventionsMap) {
       if (key.startsWith('table:') && typeof value === 'string') tableNames[key.slice(6)] = value
+    }
+    const keyNames: Record<string, string> = {}
+    for (const [key, value] of namingMap) {
+      if (key.startsWith('key:') && typeof value === 'string') keyNames[key.slice(4)] = value
     }
     return parseConventions({
       sharedAttributeNames: conventionsMap.get('sharedAttributeNames'),
       customTableNames: conventionsMap.get('customTableNames'),
       pluralTables: conventionsMap.get('pluralTables'),
       tableNames,
+      revision: namingMap.get('revision') === true ? 2 : undefined,
+      foreignKeyFormat: namingMap.get('foreignKeyFormat'),
+      singularKeys: namingMap.get('singularKeys'),
+      tableCase: namingMap.get('tableCase'),
+      tablePrefix: namingMap.get('tablePrefix'),
+      junctionNames: namingMap.get('junctionNames'),
+      columnCase: namingMap.get('columnCase'),
+      keyNames,
     })
   }
   function readPhysical() {
@@ -616,6 +653,18 @@ export function createModelDoc(initial: McdEditorState, options: ModelDocOptions
     for (const [id, name] of Object.entries(conventions.tableNames ?? {})) conventionValues.set('table:' + id, name)
     for (const key of conventionsMap.keys()) if (!conventionValues.has(key)) conventionsMap.delete(key)
     for (const [key, value] of conventionValues) if (conventionsMap.get(key) !== value) conventionsMap.set(key, value)
+    const namingValues = new Map<string, string | boolean>()
+    if (conventions.revision === 2) namingValues.set('revision', true)
+    if (conventions.foreignKeyFormat) namingValues.set('foreignKeyFormat', conventions.foreignKeyFormat)
+    if (conventions.singularKeys) namingValues.set('singularKeys', true)
+    if (conventions.tableCase) namingValues.set('tableCase', conventions.tableCase)
+    if (conventions.tablePrefix) namingValues.set('tablePrefix', conventions.tablePrefix)
+    if (conventions.junctionNames) namingValues.set('junctionNames', conventions.junctionNames)
+    if (conventions.columnCase) namingValues.set('columnCase', conventions.columnCase)
+    for (const [id, name] of Object.entries(conventions.keyNames ?? {})) namingValues.set('key:' + id, name)
+    for (const key of namingMap.keys()) if (!namingValues.has(key)) namingMap.delete(key)
+    for (const [key, value] of namingValues) if (namingMap.get(key) !== value) namingMap.set(key, value)
+    reconcileLog(conventionsLogArray, state.conventionsLog ?? [])
     if (state.mpd) {
       const values = new Map<string, string | boolean>([['dialect', state.mpd.dialect]])
       if (state.mpd.inheritance) values.set('inheritance', state.mpd.inheritance)
@@ -627,7 +676,7 @@ export function createModelDoc(initial: McdEditorState, options: ModelDocOptions
   }
 
   const undoManager = new Y.UndoManager(
-    [roots.properties, roots.entities, roots.associations, roots.specializations, layoutMap, umlLayoutMap, physicalMap, placements, conventionsMap],
+    [roots.properties, roots.entities, roots.associations, roots.specializations, layoutMap, umlLayoutMap, physicalMap, placements, conventionsMap, namingMap, conventionsLogArray],
     {
       trackedOrigins: new Set([LOCAL_ORIGIN]),
       captureTimeout: MERGE_WINDOW_MS,
@@ -640,7 +689,10 @@ export function createModelDoc(initial: McdEditorState, options: ModelDocOptions
   let cachedLayout: McdLayout = readLayout(layoutMap)
   let cachedUmlLayout = readUmlLayout()
   let cachedPhysical = readPhysical()
-  let cachedState: McdEditorState = { mcd: cachedMcd, layout: cachedLayout, ...(cachedPhysical ? { mpd: cachedPhysical } : {}), ...(cachedUmlLayout ? { umlLayout: cachedUmlLayout } : {}) }
+  let cachedLog = readConventionsLog()
+  let logDirty = false
+  const assemble = (): McdEditorState => ({ mcd: cachedMcd, layout: cachedLayout, ...(cachedPhysical ? { mpd: cachedPhysical } : {}), ...(cachedUmlLayout ? { umlLayout: cachedUmlLayout } : {}), ...(cachedLog ? { conventionsLog: cachedLog } : {}) })
+  let cachedState: McdEditorState = assemble()
   let mcdDirty = false
   let layoutDirty = false
   let umlLayoutDirty = false
@@ -664,6 +716,8 @@ export function createModelDoc(initial: McdEditorState, options: ModelDocOptions
   umlLayoutMap.observe(() => { umlLayoutDirty = true; changed = true })
   placements.observe(() => { mcdDirty = true; changed = true })
   conventionsMap.observe(() => { mcdDirty = true; changed = true })
+  namingMap.observe(() => { mcdDirty = true; changed = true })
+  conventionsLogArray.observe(() => { logDirty = true; changed = true })
   // Une transaction, un avertissement : les observateurs se contentent
   // de marquer ce qui a bougé.
   doc.on('afterTransaction', () => {
@@ -677,7 +731,7 @@ export function createModelDoc(initial: McdEditorState, options: ModelDocOptions
   })
 
   const snapshot = (): McdEditorState => {
-    if (!mcdDirty && !layoutDirty && !physicalDirty && !umlLayoutDirty) {
+    if (!mcdDirty && !layoutDirty && !physicalDirty && !umlLayoutDirty && !logDirty) {
       return cachedState
     }
     if (mcdDirty) {
@@ -690,7 +744,8 @@ export function createModelDoc(initial: McdEditorState, options: ModelDocOptions
     }
     if (physicalDirty) cachedPhysical = readPhysical()
     if (umlLayoutDirty) { cachedUmlLayout = readUmlLayout(); umlLayoutDirty = false }
-    cachedState = { mcd: cachedMcd, layout: cachedLayout, ...(cachedPhysical ? { mpd: cachedPhysical } : {}), ...(cachedUmlLayout ? { umlLayout: cachedUmlLayout } : {}) }; physicalDirty = false
+    if (logDirty) { cachedLog = readConventionsLog(); logDirty = false }
+    cachedState = assemble(); physicalDirty = false
     return cachedState
   }
 

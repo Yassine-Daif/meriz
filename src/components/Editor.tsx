@@ -9,7 +9,7 @@ import { useLanguage } from "../lib/useLanguage"
 import type { McdEditorState } from '../model/mcdReducer'
 import { useViewEntrance } from './useViewEntrance'
 import { isSafeReload, registerUpdateGuard } from '../lib/updateSafety'
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { lazy, Suspense, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { PageLoading } from './ui/PageLoading'
 import { preload } from '../lib/whenIdle'
 import { ReactFlowProvider } from '@xyflow/react'
@@ -32,6 +32,13 @@ import { InheritanceStrategyControl } from './InheritanceStrategyControl'
 import { inheritanceNotices } from '../model/inheritance'
 import { SharedCopyNotice } from './SharedCopyNotice'
 import { CollaborationBanner } from './CollaborationBanner'
+import { ConventionsNotice } from './ConventionsNotice'
+import { ConventionsHistoryDialog } from './ConventionsHistoryDialog'
+import { ConventionsControlContext } from './conventionsControl'
+import { canEditConventions, conventionAuthor, isConventionAction, stampConventionAction } from './conventionsAccess'
+import { useConventionsNotice } from './useConventionsNotice'
+import { SessionContext } from './sessionContext'
+import type { McdAction } from '../model/mcdReducer'
 import { rosterOf } from './presenceList'
 import type { RosterEntry } from './presenceList'
 import type { PresenceFocus } from '../canvas/deadZone'
@@ -245,7 +252,29 @@ export function Editor({
   const canInk = collaboration !== undefined && !observer && !locked && collab.state === 'live' && (!guest || collab.synced)
   // Une seule barrière pour tout l'éditeur : l'inspecteur, le dictionnaire,
   // la barre d'outils et les étiquettes de pattes passent tous par là.
-  const dispatch = locked ? IGNORE_ACTION : editAction
+  // Conventions : seul le propriétaire du fichier les change, et chaque
+  // changement part avec son auteur et son heure vers l'historique.
+  const session = useContext(SessionContext)?.session ?? null
+  const author = useMemo(() => conventionAuthor(collaboration, session), [collaboration, session])
+  const conventionsEditable = canEditConventions(collaboration, locked)
+  const stampedAction = useCallback((action: McdAction) => {
+    if (isConventionAction(action) && !conventionsEditable) return
+    editAction(stampConventionAction(action, author))
+  }, [editAction, author, conventionsEditable])
+  const dispatch = locked ? IGNORE_ACTION : stampedAction
+  const conventionsNotice = useConventionsNotice(state.conventionsLog, author.id)
+  const [conventionsHistoryOpen, setConventionsHistoryOpen] = useState(false)
+  const openConventionsHistory = useCallback(() => setConventionsHistoryOpen(true), [])
+  const closeConventionsHistory = () => {
+    setConventionsHistoryOpen(false)
+    conventionsNotice.markSeen()
+  }
+  const conventionsControl = useMemo(() => ({
+    canEdit: conventionsEditable,
+    shared: collaboration !== undefined,
+    historyCount: state.conventionsLog?.length ?? 0,
+    onOpenHistory: openConventionsHistory,
+  }), [conventionsEditable, collaboration, state.conventionsLog, openConventionsHistory])
   // Réglages MPD, seule partie éditable du MPD : dialecte + surcharges
   // de types par colonne. Sauvegardés avec le document.
   const mpdSettings: MpdSettings = state.mpd ?? openedDocument.mpdSettings
@@ -414,7 +443,17 @@ export function Editor({
 
   return (
     <SqlTypesContext value={{ settings: mpdSettings, dispatch, readOnly: locked, beginner: interfaceMode === 'beginner' }}>
+    <ConventionsControlContext value={conventionsControl}>
     <div className="flex h-dvh flex-col bg-shell font-sans text-ink">
+      <ConventionsHistoryDialog
+        open={conventionsHistoryOpen}
+        onClose={closeConventionsHistory}
+        log={state.conventionsLog ?? []}
+        fresh={new Set(conventionsNotice.unseen.map((entry) => entry.id))}
+        mcd={state.mcd}
+        canEdit={conventionsEditable}
+        onRestore={(rule, value) => dispatch({ type: 'RESTORE_CONVENTION', rule, value })}
+      />
       <SkipLink />
       <ConfirmDialog open={confirmLeaveAnnotations} title={t("Des commentaires ou traits ne sont pas enregistrés")}
         message={t("Envoyez votre commentaire ou réessayez l’enregistrement des traits avant de quitter. Les éléments encore en attente risquent d’être perdus.")}
@@ -485,6 +524,7 @@ export function Editor({
               onPresenceFocusEnd={collaboration ? endPresenceFocus : undefined}
               banner={
                 collaboration || onStartCollaboration ? (
+                  <>
                   <CollaborationBanner
                     state={collab.state}
                     synced={collab.synced}
@@ -497,6 +537,15 @@ export function Editor({
                     role={role ?? 'owner'}
                     onStart={onStartCollaboration}
                   />
+                  {collaboration && (
+                    <ConventionsNotice
+                      entries={conventionsNotice.unseen}
+                      onOpen={() => {
+                        setConventionsHistoryOpen(true)
+                      }}
+                    />
+                  )}
+                  </>
                 ) : undefined
               }
               readOnly={locked}
@@ -549,6 +598,7 @@ export function Editor({
         </div>
       </ReactFlowProvider>
     </div>
+    </ConventionsControlContext>
     </SqlTypesContext>
   )
 }

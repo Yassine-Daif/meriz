@@ -61,6 +61,11 @@ export interface CollaborationInfo {
   me: CollabUser
   role: CollabRole
   ownerId?: number
+  /**
+   * Qui change les conventions du document : l'élève de son travail, le
+   * créateur d'un groupe. Absent : chacun peut (`conventionsAccess.ts`).
+   */
+  conventionsOwnerId?: number
 }
 
 export interface CollaborationHandle {

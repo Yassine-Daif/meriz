@@ -11,8 +11,10 @@ import type {
   Property,
   Specialization,
 } from '../model/mcd'
-import { ATTRIBUTE_TYPES, PLURAL_LANGUAGES, isPropertyStatus } from '../model/mcd'
-import { normalizeConventions } from '../model/conventions'
+import { ATTRIBUTE_TYPES, COLUMN_CASES, FOREIGN_KEY_FORMATS, JUNCTION_NAMES, PLURAL_LANGUAGES, TABLE_CASES, isPropertyStatus } from '../model/mcd'
+import { normalizeConventions, upgradeConventions } from '../model/conventions'
+import { parseConventionsLog } from '../model/conventionsLog'
+import type { ConventionLogEntry } from '../model/conventionsLog'
 import type { McdLayout, Position } from '../model/layout'
 import type { McdEditorState } from '../model/mcdReducer'
 import type { MpdSettings } from '../model/mpd'
@@ -55,6 +57,8 @@ export interface MerizFile {
    * version ne change pas : une version d'avant ignore le champ.
    */
   umlLayout?: McdLayout
+  /** Historique des conventions, écrit seulement s'il y en a un. Même version. */
+  conventionsLog?: ConventionLogEntry[]
 }
 
 /**
@@ -87,6 +91,7 @@ export function serializeModel(
     layout: state.layout,
     mpd: mpdSettings,
     ...(state.umlLayout && Object.keys(state.umlLayout).length > 0 ? { umlLayout: state.umlLayout } : {}),
+    ...(state.conventionsLog && state.conventionsLog.length > 0 ? { conventionsLog: state.conventionsLog } : {}),
   }
   return JSON.stringify(file, null, 2)
 }
@@ -138,21 +143,40 @@ export function parseMpdSettings(raw: unknown): MpdSettings | null {
 /**
  * Conventions du modèle : une aide de confort, jamais une raison de
  * refuser un fichier. Une valeur inconnue (version plus récente) est
- * ignorée, et rien de valable : Merise classique.
+ * ignorée, et rien de valable : Merise classique. Un document Souple
+ * d'avant la révision 2 reçoit les nouveaux défauts du style Souple.
  */
 export function parseConventions(raw: unknown): ModelConventions | undefined {
   if (!isRecord(raw)) return undefined
-  const tableNames: Record<string, string> = {}
-  if (isRecord(raw.tableNames)) {
-    for (const [id, name] of Object.entries(raw.tableNames)) if (typeof name === 'string') tableNames[id] = name
+  const names = (value: unknown): Record<string, string> => {
+    const result: Record<string, string> = {}
+    if (isRecord(value)) for (const [id, name] of Object.entries(value)) if (typeof name === 'string') result[id] = name
+    return result
   }
-  const pluralTables = PLURAL_LANGUAGES.find((language) => language === raw.pluralTables)
-  return normalizeConventions({
+  const pick = <T extends string>(values: readonly T[], value: unknown): T | undefined => values.find((candidate) => candidate === value)
+  const pluralTables = pick(PLURAL_LANGUAGES, raw.pluralTables)
+  const foreignKeyFormat = pick(FOREIGN_KEY_FORMATS, raw.foreignKeyFormat)
+  const tableCase = pick(TABLE_CASES, raw.tableCase)
+  const junctionNames = pick(JUNCTION_NAMES, raw.junctionNames)
+  const columnCase = pick(COLUMN_CASES, raw.columnCase)
+  const parsed = normalizeConventions({
     ...(raw.sharedAttributeNames === true ? { sharedAttributeNames: true } : {}),
     ...(raw.customTableNames === true ? { customTableNames: true } : {}),
     ...(pluralTables ? { pluralTables } : {}),
-    tableNames,
+    ...(foreignKeyFormat ? { foreignKeyFormat } : {}),
+    ...(raw.singularKeys === true ? { singularKeys: true } : {}),
+    ...(tableCase ? { tableCase } : {}),
+    ...(typeof raw.tablePrefix === 'string' ? { tablePrefix: raw.tablePrefix.slice(0, 20) } : {}),
+    ...(junctionNames ? { junctionNames } : {}),
+    ...(columnCase ? { columnCase } : {}),
+    tableNames: names(raw.tableNames),
+    keyNames: names(raw.keyNames),
   })
+  if (!parsed) return undefined
+  // La révision lue dans le fichier, pas celle que normalize vient de poser.
+  const read: ModelConventions = { ...parsed }
+  if (raw.revision !== 2) delete read.revision
+  return normalizeConventions(upgradeConventions(read))
 }
 
 function isAttributeType(value: unknown): boolean {
@@ -489,6 +513,7 @@ export function parseModelFile(text: string): ParseResult {
 
   // Conventions : facultatives, lues quelle que soit la version 2 ou 3.
   const conventions = parseConventions(rawMcd.conventions)
+  const conventionsLog = parseConventionsLog(raw.conventionsLog)
 
   return {
     ok: true,
@@ -497,6 +522,7 @@ export function parseModelFile(text: string): ParseResult {
       layout: raw.layout,
       // Positions UML mal formées : ignorées, le fichier s'ouvre quand même.
       ...(isLayout(raw.umlLayout) && Object.keys(raw.umlLayout).length > 0 ? { umlLayout: raw.umlLayout } : {}),
+      ...(conventionsLog.length > 0 ? { conventionsLog } : {}),
     },
     mpdSettings: parseMpdSettings(raw.mpd),
     name: parseName(raw.name),

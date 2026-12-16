@@ -209,4 +209,37 @@ export interface ModelConventions {
   pluralTables?: PluralLanguage
   /** Noms de table choisis, par id de porteur. Lus si `customTableNames`. */
   tableNames?: Record<string, string>
+  /**
+   * Révision des conventions. Posée par un client qui connaît les règles
+   * de nommage ci-dessous : sans elle, un document Souple d'avant reçoit
+   * les nouveaux défauts du style Souple à la lecture.
+   */
+  revision?: 2
+  /** Écriture des clés étrangères : toujours le nom de l'entité visée, dans ce format. */
+  foreignKeyFormat?: ForeignKeyFormat
+  /** Le nom de l'entité passe au singulier dans les clés (Places → place). */
+  singularKeys?: true
+  /** Nom choisi dans les clés, par id d'entité. Gagne sur le calcul. */
+  keyNames?: Record<string, string>
+  /** Écriture des noms de table calculés. Un nom choisi reste tel quel. */
+  tableCase?: TableCase
+  /** Préfixe des noms de table calculés (`tbl_`). */
+  tablePrefix?: string
+  /** Nom des tables de jonction. Absent : le nom de l'association. */
+  junctionNames?: JunctionNames
+  /** Écriture des colonnes venues des attributs. */
+  columnCase?: ColumnCase
 }
+
+/** place_id, id_place, placeId, PlaceId. */
+export const FOREIGN_KEY_FORMATS = ['entity_key', 'key_entity', 'camel', 'pascal'] as const
+export type ForeignKeyFormat = (typeof FOREIGN_KEY_FORMATS)[number]
+/** people, PEOPLE, People. */
+export const TABLE_CASES = ['snake', 'upper', 'pascal'] as const
+export type TableCase = (typeof TABLE_CASES)[number]
+/** people_places, ou les entités au singulier par ordre alphabétique (place_person). */
+export const JUNCTION_NAMES = ['tables', 'entities-sorted'] as const
+export type JunctionNames = (typeof JUNCTION_NAMES)[number]
+/** first_name, firstName. */
+export const COLUMN_CASES = ['snake', 'camel'] as const
+export type ColumnCase = (typeof COLUMN_CASES)[number]

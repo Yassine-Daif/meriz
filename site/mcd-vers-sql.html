@@ -29,7 +29,7 @@
     <meta property="og:image" content="https://meriz.fr/partage.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Accueil","item":"https://meriz.fr/"},{"@type":"ListItem","position":2,"name":"Du MCD au SQL","item":"https://meriz.fr/mcd-vers-sql.html"}]}</script>
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Du MCD au SQL : les règles de passage, avec des exemples","description":"Comment un MCD devient un MLD puis un script SQL, règle par règle : clés étrangères, tables de jonction, CIF, entité faible, héritage. MySQL et PostgreSQL.","inLanguage":"fr","dateModified":"2026-12-14","author":{"@type":"Person","name":"Yassine Daif"},"publisher":{"@type":"Organization","name":"Meriz","url":"https://meriz.fr/"},"mainEntityOfPage":"https://meriz.fr/mcd-vers-sql.html"}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"TechArticle","headline":"Du MCD au SQL : les règles de passage, avec des exemples","description":"Comment un MCD devient un MLD puis un script SQL, règle par règle : clés étrangères, tables de jonction, CIF, entité faible, héritage. MySQL et PostgreSQL.","inLanguage":"fr","dateModified":"2026-12-16","author":{"@type":"Person","name":"Yassine Daif"},"publisher":{"@type":"Organization","name":"Meriz","url":"https://meriz.fr/"},"mainEntityOfPage":"https://meriz.fr/mcd-vers-sql.html"}</script>
     <link rel="alternate" hreflang="fr" href="https://meriz.fr/mcd-vers-sql.html" />
     <link rel="alternate" hreflang="en" href="https://meriz.fr/en/erd-to-sql.html" />
     <link rel="alternate" hreflang="x-default" href="https://meriz.fr/mcd-vers-sql.html" />
@@ -439,7 +439,7 @@ ALTER TABLE &quot;ecrire&quot;
     <div style="margin-top:24px"><a class="mz-btn mz-btn-p" href="https://app.meriz.fr/?lang=fr#partage=v1.N4IgZg9gTgtghgFxALhDAplAlgLwLQwDGAJiADQgBumAzlhAHYoBMFDcGKIAQlgEYAbeggAWAC4COAV3QACABSFo2AOYBLgJTk0JFKAAOUCPswIs6GigDaoLKVSHjeLDT5M2HdFxdvtCAJ4mXAjoAB4h2nQ4XsgAjADMAL5ktvYgjvp4ZghQ6HhClLna7Jyo2bkAMliFXhQBQWVhERRRMbEArAAMyalcGXhwDAzoefpwUFJmjMWeXIPD6AAK45P07iD1MSDoDGaYID0gdn1GmQxSGEYDk+hSUDOlIOeXEACCN3d+gVs7e-eHxwcpzwDAgMGuIU+HkeoJg70h9zq32CTVqIFaKC6ALS-UMOzBENuiKesyB+LhH2JmxR4TRGOQWJSRxxwOemAgeHQxCwCIeWzZRgAotzeUiGttduZ-kzAelWQSuTyiXyuLDhUqoRtkY1aZFcG1Ot0ZSynJQsAIBHlFaKSY8zRb0OqbdSdc10frMd0ALoUX488yWZA2ZlcX75apFaFbKo1bSIHL8G6B4MZUz+ACSJsyPnWLkzfrAUpQORkh1TUACmZOTnKeQKkaONHzksL+2QYDgAho6DLpzTVaBTnmIzwYwmU1zTeIBaL7c73cSXuxod2hM1JS28OVFHj2D4SesBj7FYzWZBF3Za+JeenLdnJZ7TPLlbPsKv2hvM7bHa7j6Pxn7M88TfOBKQ-Kcv3uOdf0XZdUDDa1t1tLYnSQ3dExCZN-xME8BzlJwBQ5RDNU-O82wfXsANw18FRFJDSLMVsoJ-Bcn2PF9q0ye1LU5OiSIgsjmPnHslx9EA4BoGgIEILBEDWLCQ1QCSpM5QhsAbDdQzUrAG3Q-dMOsMTLRUBTZWM1T1LyUCbT9Dj4NXaykMIcZuXYIQAj0NAsCYOIKHgUJVQOOCQHM9BtNycNY19SU7IlBBIobZyoFczseX8TyYG8lBYj8uAAtQJhElg405kkjl9CkQQiyjPpKqEfYdwQBN9IsQyKGM0y0nMiqqswBK0Vs08V3i+s0SSlL3PS5BQEynycrQPLsqKkrUG6uqpV4jViUGvCEL44lxu81KPOmryfM6XL8qeILROSEK4H8CBJk8sNRs8-KABZmAukAptib67rDRzPlO-Kfr+gHovi4ioNAfKAA4PvB7LIfEsqLJ0mI4ZYeJkeQI00ZUnr6thkB8oANi6Cgpu6O6YH0exQG5TswqQVAYH8GgJAEbQIGoKBsGnQNgCKxIgA">Ouvrir cet exemple dans Meriz</a></div>
   </section>
 
-  <section style="margin-top:48px" aria-labelledby="conventions"><h2 class="mz-h2" id="conventions">Conventions du modèle : id partout, tables au pluriel</h2>
+  <section style="margin-top:48px" aria-labelledby="conventions"><h2 class="mz-h2" id="conventions">Conventions du modèle : id partout, tables au pluriel, clés en client_id</h2>
     <p class="mz-ex-text">En Merise, une propriété porte un nom unique dans tout le dictionnaire. On écrit numeroClient et numeroCommande, jamais deux fois id : le nom dit à lui seul d'où vient la donnée, et la clé étrangère garde ce nom dans l'autre table. C'est la règle que Meriz applique par défaut.</p>
     <p class="mz-ex-text">D'autres cours partent d'UML ou d'un framework web. <a href="https://laravel.com/docs/eloquent#table-names">Laravel, par exemple, attend une clé nommée id et une table au pluriel</a> pour chaque modèle. Un professeur qui enseigne ainsi n'a pas à changer sa méthode pour utiliser Meriz : les conventions du modèle se règlent pour chaque document, dans le panneau de droite, quand rien n'est sélectionné.</p>
     <article class="mz-ex-rule">
@@ -465,31 +465,33 @@ ALTER TABLE &quot;ecrire&quot;
     </article>
     <article class="mz-ex-rule">
       <h3 class="mz-h3">Le même modèle en style Souple</h3>
-      <p class="mz-ex-text">Le style Souple active trois règles. Chacune peut aussi être choisie seule.</p>
+      <p class="mz-ex-text">Le style Souple active les règles ci-dessous. Chacune peut aussi être choisie seule, et d’autres réglages s’y ajoutent.</p>
       <ul class="mz-ex-pitfalls">
         <li><strong>Noms d'attributs partagés.</strong> Le même nom dans plusieurs entités, jamais deux fois dans la même. Chaque id reste une propriété à part dans le dictionnaire, et une propriété est toujours placée une seule fois.</li>
         <li><strong>Nom de table au choix.</strong> Un champ « Nom de la table » s'ajoute à la fiche de chaque entité et association. Le nom saisi passe avant toute autre règle.</li>
         <li><strong>Tables au pluriel.</strong> Selon la règle française (client → clients, journal → journaux) ou anglaise (customer → customers, category → categories). Les tables nées d’une association gardent leur nom.</li>
+        <li><strong>Noms des tables en minuscules.</strong> Commandes devient commandes. Les majuscules (COMMANDES) et le PascalCase existent aussi, comme un préfixe (tbl_) et un nom de table de jonction tiré de ses entités.</li>
+        <li><strong>Clés étrangères au format client_id.</strong> La clé prend le nom de l’entité visée au singulier, puis son identifiant. Selon les habitudes, id_client, clientId ou ClientId se choisissent dans la même liste, et un nom mal mis au singulier se corrige dans la fiche de l’entité.</li>
       </ul>
       <h4 class="mz-ex-h4">Au MLD</h4>
-      <p class="mz-pre mz-ex-mld"><span class="mz-kw">Clients</span> (<span class="mz-id">id</span>, nom, dateCreation)<br><span class="mz-kw">Commandes</span> (<span class="mz-id">id</span>, dateCreation, #Client_id)<br><span class="mz-kw">Produits</span> (<span class="mz-id">id</span>, libelle, prix)<br><span class="mz-kw">contenir</span> (<span class="mz-id">#Commande_id</span>, <span class="mz-id">#Produit_id</span>, quantite)</p>
-      <p class="mz-ex-text">Quand deux clés s'appellent id, la clé étrangère prend le nom de son entité en préfixe : Client_id dans Commandes, Commande_id et Produit_id dans contenir. Aucune colonne ne se répète dans une table.</p>
+      <p class="mz-pre mz-ex-mld"><span class="mz-kw">clients</span> (<span class="mz-id">id</span>, nom, dateCreation)<br><span class="mz-kw">commandes</span> (<span class="mz-id">id</span>, dateCreation, #client_id)<br><span class="mz-kw">produits</span> (<span class="mz-id">id</span>, libelle, prix)<br><span class="mz-kw">contenir</span> (<span class="mz-id">#commande_id</span>, <span class="mz-id">#produit_id</span>, quantite)</p>
+      <p class="mz-ex-text">Chaque clé étrangère dit d'où elle vient : client_id dans commandes, commande_id et produit_id dans contenir. Aucune colonne ne se répète dans une table, et un framework comme Laravel ou Yii devine les relations à partir de ces noms.</p>
       <h4 class="mz-ex-h4">En SQL (MySQL)</h4>
-      <pre class="mz-pre mz-ex-sql" tabindex="0">CREATE TABLE `Clients` (
+      <pre class="mz-pre mz-ex-sql" tabindex="0">CREATE TABLE `clients` (
   `id` INT NOT NULL AUTO_INCREMENT,
   `nom` VARCHAR(50) NOT NULL,
   `dateCreation` DATETIME NOT NULL,
   PRIMARY KEY (`id`)
 );
 
-CREATE TABLE `Commandes` (
+CREATE TABLE `commandes` (
   `id` INT NOT NULL AUTO_INCREMENT,
   `dateCreation` DATETIME NOT NULL,
-  `Client_id` INT NOT NULL,
+  `client_id` INT NOT NULL,
   PRIMARY KEY (`id`)
 );
 
-CREATE TABLE `Produits` (
+CREATE TABLE `produits` (
   `id` INT NOT NULL AUTO_INCREMENT,
   `libelle` VARCHAR(80) NOT NULL,
   `prix` DECIMAL(10,2) NOT NULL,
@@ -497,22 +499,22 @@ CREATE TABLE `Produits` (
 );
 
 CREATE TABLE `contenir` (
-  `Commande_id` INT NOT NULL,
-  `Produit_id` INT NOT NULL,
+  `commande_id` INT NOT NULL,
+  `produit_id` INT NOT NULL,
   `quantite` INT NOT NULL,
-  PRIMARY KEY (`Commande_id`, `Produit_id`)
+  PRIMARY KEY (`commande_id`, `produit_id`)
 );
 
-ALTER TABLE `Commandes`
-  ADD CONSTRAINT `fk_commandes_clients` FOREIGN KEY (`Client_id`) REFERENCES `Clients` (`id`);
+ALTER TABLE `commandes`
+  ADD CONSTRAINT `fk_commandes_clients` FOREIGN KEY (`client_id`) REFERENCES `clients` (`id`);
 
 ALTER TABLE `contenir`
-  ADD CONSTRAINT `fk_contenir_commandes` FOREIGN KEY (`Commande_id`) REFERENCES `Commandes` (`id`);
+  ADD CONSTRAINT `fk_contenir_commandes` FOREIGN KEY (`commande_id`) REFERENCES `commandes` (`id`);
 
 ALTER TABLE `contenir`
-  ADD CONSTRAINT `fk_contenir_produits` FOREIGN KEY (`Produit_id`) REFERENCES `Produits` (`id`);</pre>
+  ADD CONSTRAINT `fk_contenir_produits` FOREIGN KEY (`produit_id`) REFERENCES `produits` (`id`);</pre>
       <p class="mz-ex-text">Le fichier garde ses conventions : un élève qui ouvre le sujet retrouve les mêmes règles, et la co-édition les partage. Un fichier sans convention s'ouvre en Merise classique, comme avant. La génération Laravel et Symfony garde des classes au singulier et reprend le nom des tables.</p>
-      <div style="margin-top:24px"><a class="mz-btn mz-btn-p" href="https://app.meriz.fr/?lang=fr#partage=v1.N4IgZg9gTgtghgFxALhDAplAlgLwLQwDGAJiADQgBumAzlhAHYoBMFDcGKIAQhAK4IsARz7oABAApCjag0GMaYmvwAOAG3Q0AlOTQkUoFVAgrMgzSgDaoLKVSE1WdHLy3d7TqjcUEAT1NczuZQIAC+ZDZ2IA5OLgwQMO4c6FzxiT7+KagI6AAeObp0OFkArAAM4ZFcMUF4xIjoAMJQ6Ij0TGzJXPU5za3yHSB+Aag96IKclSBu9gnwDMTorqSdntMrQ5mBck4hUzPRc3ALS2N9bYxJa2ctF4PDWSBjEyn7UUYQxHxYCMtXj95NiMQEFdmEIusuB8vj88I4AEboNQaf5cBFIlEZYE5fIpChFLIADgqEIO0O+vyMWFyqNQVJpWMei0IWHganBVVQImOggKq0e3J2fKBj1BmDCAF0KKDzDQrJzoo4grSQI0lXJdIgENh4QILMhrCAPqYoH4AJJRGouQFYGgW0FgMHIbWiKbGsy+C3VdW-NK6W32naO8XIMBwNQ0dBu4wm82Wn11BrnAb+u2LINOsMRqMSt7VI4nFWNAuLTUIbVYXU5OUGwwxj1e2YweaLP4UAPpwTBkLOqCuiHu02ey0l05J24p9tph2Z8OR0K50nvYwwpD8rgABRXFLLFar+sNg7jUO3sJt04zIZdUYH9aHjaNp9+6OReOmF67s+z0ZMDeXnwpPB6VTQNPxDLN51zKUQDgGhlBZO4a0NMlYMjEJ1zpVDxQoLUdT1JDoI0ABzJCFRULCoDwK01xBIVh29WIaMIOAoGILB2EcPwDDQdiUDKCh4BpVAmFCPNMLgzAqNHXQZXopsWzfZjWPY8Mfl8biYF45AAEYBLgITtNExcFWkORnCwdCQA8R5TJyBgLN3PDq3lR9f3vKJBV5N8OxncC5xzChiNIyFZjM+zKOkZtjlLaU6IfSKFN0JS2I4tSNK03S0H01IwjEw4wosoCnxkuL-1XJKWJS1SuOQUBNKYZB+KyoSrNyqCKFM2QBhrUAaAACxY9BiAAQXLJz0AAOWSGtrw6vgaAQBIABU4HhDQpowGa+3QCh1D4KBwxWtb9XAPZwhANQ4F8fgkFqxVGO4oSABYmvU5BiXO8iJJ7UAhIAZj+16UG07SSUOKLCzuoSSgANiB96wds8yfpAITCXKCg3pBsHyR+R7gbKYlMZQD7zpgFQ7FANjw3QQhbrQXwaCEdkKAgagoGwRYetE0IgA">Ouvrir ce modèle en style Souple</a></div>
+      <div style="margin-top:24px"><a class="mz-btn mz-btn-p" href="https://app.meriz.fr/?lang=fr#partage=v1.N4IgZg9gTgtghgFxALhDAplAlgLwLQwDGAJiADQgBumAzlhAHYoBMFDcGKIAQhAK4IsARz7oABAApCjag0GMaYmvwAOAG3Q0AlOTQkUoFVAgrMgzSgDaoLKVSE1WdHLy3d7TqjcUEAT1NczuZQIAC+ZDZ2IA5OLgwQMO4c6FzxiT7+KagI6AAeObp0OFkArAAM4ZFcMUF4xIjoAMJQ6Ij0TGzJXPU5za3yHSB+Aag96IKclSBu9gnwDMTorqSdntMrQ5mBck4hUzPRc3ALS2N9bYxJa2ctF4PDWSBjEyn7UUYQxHxYCMtXj95NiMQEFdmEIusuB8vj88I4AEboNQaf5cBFIlEZYE5fIpChFLIADgqEIO0O+vyMWFyqNQVJpWMei0IWHganBVVQImOggKq0e3J2fKBj1BmDCAF0KKDzDQrJzoo4grSQI0lXJdIgENh4QILMhrCAPqYoH4AJJRGouQFYGgW0FgMHIbWiKbGsy+C3VdW-NK6W32naO8XIMBwNQ0dBu4wm82Wn11BrnAb+u2LINOsMRqMSt7VI4nFWNAuLTUIbVYXU5OUGwwxj1e2YweaLP4UAPpwTBkLOqCuiHu02ey0l05J24p9tph2Z8OR0K50nvYwwpD8rgABRXFLLFar+sNg7jUO3sJt04zIZdUYH9aHjaNp9+6OReOmF67s+z0ZMDeXnwpPB6VTQNPxDLN51zKUQDgGhlBZO4a0NMlYMjEJ1zpVDxQoLUdT1JDoI0ABzJCFRULCoDwK01xBIVh29WIaMIOAoGILB2EcPwDDQdiUDKCh4BpVAmFCPNMLgzAqNHXQZXopsWzfZjWPY8Mfl8biYF45AAEYBLgITtNExcFWkORnCwdCQA8R5TJyBgLN3PDq3lR9f3vKJBV5N8OxncC5xzChiNIyFZjM+zKOkZtjlLaU6IfSKFN0JS2I4tSNK03S0H01IwjEw4wosoCnxkuL-1XJKWJS1SuOQUBNKYZB+KyoSrNyqCKFM2QBhrUAaAACxY9BiAAQXLJz0AAOWSGtrw6vgaAQBIABU4HhDQpowGa+3QCh1D4KBwxWtb9XASzIBaLAiIYABpdBfAAMWgeAkFQWSAH0AGs7sKdiiL4NQWNu3wttEHxVo0RpYMeGh2C+3QWkoW12hYUTArgXx+Be0BqO4oSABYmvU5BiXCI0KNxlAAGZKcJlBtO0klDiiwtapAISSgANlp4nGds8ye1AITCXKCgifpxnyR+CmdLKYlRZQEnSZgFQ7FANjw3QQgXrQYGhHZCgIGoKBsEWHrRNCIA">Ouvrir ce modèle en style Souple</a></div>
     </article>
   </section>
 
@@ -525,7 +527,7 @@ ALTER TABLE `contenir`
     <p style="margin-top:24px">Le chemin inverse, d’un script existant vers un MCD, est décrit dans <a href="/sql-vers-mcd.html">voir un script SQL en schéma</a>. Pour vous entraîner, chaque <a href="/exercices/">exercice corrigé</a> donne son MLD et son SQL.</p>
   </section>
   <p class="mz-small" style="margin-top:40px">Sources : <a href="https://www.postgresql.org/docs/current/ddl-constraints.html">PostgreSQL : Constraints</a>, <a href="https://dev.mysql.com/doc/refman/8.4/en/create-table-foreign-keys.html">MySQL 8.4 : FOREIGN KEY Constraints</a>, <a href="https://www.postgresql.org/docs/current/datatype.html">PostgreSQL : Data Types</a>, <a href="https://laravel.com/docs/eloquent#table-names">Laravel : Eloquent, conventions des modèles</a>. Toutes les références sont dans <a href="/sources.html">Sources et bibliographie</a>.</p>
-  <p class="mz-small" style="margin-top:12px">Mis à jour le 14 décembre 2026, par Yassine Daif.</p>
+  <p class="mz-small" style="margin-top:12px">Mis à jour le 16 décembre 2026, par Yassine Daif.</p>
 </main>
 
 <footer style="padding: 56px 0 40px; background: var(--surface); border-top: 1px solid var(--line)">

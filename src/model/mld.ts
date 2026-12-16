@@ -3,7 +3,7 @@ import { junctionKey } from './cif'
 import type { InheritanceStrategy } from './mpd'
 import { resolveAttributes } from './queries'
 import { buildHierarchy, pushDownMcd, singleTableMcd } from './inheritance'
-import { applyTableNames, conventionsOf } from './conventions'
+import { applyTableNames, conventionsOf, foreignKeyName } from './conventions'
 
 /**
  * MLD : modèle logique de données, dérivé du MCD par les règles de
@@ -192,6 +192,8 @@ function deriveTables(mcd: Mcd, inheritance: Specialization[]): MldTable[] {
         if (!rolePrefix && usedNames.has(base.toLowerCase())) {
           base = `${target.name}_${pk.name}`
         }
+        // Un format de clé choisi (conventions) remplace ce nommage.
+        base = foreignKeyName(mcd, { entityId: target.id, entityName: target.name, keyName: pk.name, role: rolePrefix }) ?? base
         holder.columns.push({
           id: `${fkLeg.id}:${pk.id}`,
           name: uniqueName(base, usedNames),
@@ -222,7 +224,7 @@ function deriveTables(mcd: Mcd, inheritance: Specialization[]): MldTable[] {
     }
 
     // Règle 3 : table de jonction à clé primaire composée.
-    junctionTables.push(buildJunctionTable(association, legs, attributes, tables, primaryKeys, conventionsOf(mcd).sharedAttributeNames === true))
+    junctionTables.push(buildJunctionTable(mcd, association, legs, attributes, tables, primaryKeys))
   }
 
   return [...tables.values(), ...junctionTables]
@@ -290,6 +292,7 @@ function resolveBorrowedKeys(
           // Même convention que la règle 2 : en collision, le nom de
           // l'entité forte préfixe la colonne. Une fille garde le nom de sa mère.
           if (!key.replaces && !key.role && used.has(base.toLowerCase())) base = `${source.name}_${pk.name}`
+          if (!key.replaces) base = foreignKeyName(mcd, { entityId: source.id, entityName: source.name, keyName: pk.name, role: key.role }) ?? base
           return {
             id: `${key.group}:${pk.id}`,
             name: uniqueName(base, used),
@@ -313,13 +316,14 @@ function resolveBorrowedKeys(
 }
 
 function buildJunctionTable(
+  mcd: Mcd,
   association: Association,
   legs: Association['legs'],
   attributes: ReturnType<typeof resolveAttributes>,
   tables: Map<string, MldTable>,
   primaryKeys: Map<string, MldColumn[]>,
-  sharedAttributeNames: boolean,
 ): MldTable {
+  const sharedAttributeNames = conventionsOf(mcd).sharedAttributeNames === true
   const usedNames = new Set<string>()
   const columns: MldColumn[] = []
   const { key } = junctionKey(association, legs)
@@ -342,11 +346,12 @@ function buildJunctionTable(
     const targetPk = primaryKeys.get(leg.entityId) ?? []
     for (const pk of targetPk) {
       // En réflexif, le rôle distingue les colonnes des deux pattes.
-      const base = leg.role?.trim()
-        ? `${leg.role.trim()}_${pk.name}`
-        : (keyNameCount.get(pk.name.toLowerCase()) ?? 0) > 1
-          ? `${target.name}_${pk.name}`
-          : pk.name
+      const base = foreignKeyName(mcd, { entityId: target.id, entityName: target.name, keyName: pk.name, role: leg.role })
+        ?? (leg.role?.trim()
+          ? `${leg.role.trim()}_${pk.name}`
+          : (keyNameCount.get(pk.name.toLowerCase()) ?? 0) > 1
+            ? `${target.name}_${pk.name}`
+            : pk.name)
       columns.push({
         id: `${leg.id}:${pk.id}`,
         name: uniqueName(base, usedNames),

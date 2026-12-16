@@ -5,7 +5,7 @@ import { buildMpd } from './mpd'
 import type { MpdSettings, MpdTable } from './mpd'
 import { toCamelCase, toPascalCase, toPluralSnakeCase, toSnakeCase, uniqueName } from './names'
 import { findLeg } from './queries'
-import { chosenTableName } from './conventions'
+import { chosenTableName, conventionsOf, hasTableNaming } from './conventions'
 
 /**
  * Le schéma de code : ce qu'il faut pour écrire des modèles Eloquent ou
@@ -190,9 +190,9 @@ export function buildCodeSchema(mcd: Mcd, tables: MldTable[], settings: MpdSetti
     // Le nom du porteur, pas celui de la table : une table mise au pluriel
     // par les conventions garde une classe au singulier.
     const ownerName = entityNames.get(table.id) ?? mcd.associations.find((association) => association.id === table.id)?.name ?? table.name
-    // Un nom de table choisi, ou déjà mis au pluriel par les conventions,
+    // Un nom de table choisi, ou déjà mis en forme par les conventions,
     // passe tel quel en snake_case, sans second pluriel.
-    const tableName = chosenTableName(mcd, table.id) !== null || mcd.conventions?.pluralTables
+    const tableName = chosenTableName(mcd, table.id) !== null || hasTableNaming(conventionsOf(mcd))
       ? toSnakeCase(table.name)
       : origin === 'entity' ? toPluralSnakeCase(ownerName) : toSnakeCase(ownerName)
     return {

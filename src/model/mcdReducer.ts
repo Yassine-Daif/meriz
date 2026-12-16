@@ -22,6 +22,8 @@ import type { McdLayout, Position } from './layout'
 import { findEntity, findPlacement, findProperty, findSpecialization, specializationOfChild, specializationsOf } from './queries'
 import { newId } from '../lib/id'
 import { normalizeConventions } from './conventions'
+import { appendToLog, diffConventions, restoreConvention } from './conventionsLog'
+import type { ConventionLogEntry, ConventionStamp, ConventionValue } from './conventionsLog'
 
 /**
  * État applicatif : le MCD (source de vérité) et le layout (positions).
@@ -38,6 +40,8 @@ export interface McdEditorState {
    * chaque classe prend la place de son entité, comme avant.
    */
   umlLayout?: McdLayout
+  /** Historique des changements de conventions (`conventionsLog.ts`). Absent : aucun changement noté. */
+  conventionsLog?: ConventionLogEntry[]
 }
 
 /** Modification partielle d'une propriété du dictionnaire. */
@@ -97,8 +101,13 @@ export type McdAction =
   | { type: 'DETACH_SPECIALIZATION_CHILD'; id: string; entityId: string }
   | { type: 'SET_SPECIALIZATION_CONSTRAINT'; id: string; coverage: SpecializationCoverage; disjunction: SpecializationDisjunction }
   | { type: 'SET_INHERITANCE_STRATEGY'; strategy: InheritanceStrategy }
-  | { type: 'SET_CONVENTIONS'; conventions: ModelConventions }
-  | { type: 'SET_TABLE_NAME'; ownerId: string; name: string }
+  // Conventions : `stamp` (qui, quand) inscrit le changement dans l'historique.
+  | { type: 'SET_CONVENTIONS'; conventions: ModelConventions; stamp?: ConventionStamp }
+  | { type: 'SET_TABLE_NAME'; ownerId: string; name: string; stamp?: ConventionStamp }
+  /** Nom d'une entité dans ses clés étrangères (conventions). Vide : le calcul. */
+  | { type: 'SET_KEY_NAME'; entityId: string; name: string; stamp?: ConventionStamp }
+  /** Remet un réglage précis à une valeur, depuis l'historique. */
+  | { type: 'RESTORE_CONVENTION'; rule: string; value: ConventionValue; stamp?: ConventionStamp }
   // Vue UML : la disposition seule, jamais le modèle.
   | { type: 'MOVE_UML_NODES'; moves: { id: string; position: Position }[]; gesture?: string }
   | { type: 'RESET_UML_LAYOUT' }
@@ -228,14 +237,17 @@ function reduceModel(state: McdEditorState, action: McdAction): McdEditorState {
     // Disposition UML : traitée par `mcdReducer`, avant le modèle.
     case 'MOVE_UML_NODES': case 'RESET_UML_LAYOUT': return state
     case 'SET_INHERITANCE_STRATEGY': return { ...state, mpd: { ...(state.mpd ?? DEFAULT_MPD_SETTINGS), inheritance: action.strategy } }
-    case 'SET_CONVENTIONS': return { ...state, mcd: withConventions(state.mcd, action.conventions) }
+    case 'SET_CONVENTIONS': return changeConventions(state, action.conventions, action.stamp)
+    case 'SET_KEY_NAME': {
+      const current = state.mcd.conventions ?? {}
+      return changeConventions(state, { ...current, keyNames: { ...current.keyNames, [action.entityId]: action.name } }, action.stamp)
+    }
     case 'SET_TABLE_NAME': {
       const current = state.mcd.conventions ?? {}
-      return {
-        ...state,
-        mcd: withConventions(state.mcd, { ...current, tableNames: { ...current.tableNames, [action.ownerId]: action.name } }),
-      }
+      return changeConventions(state, { ...current, tableNames: { ...current.tableNames, [action.ownerId]: action.name } }, action.stamp)
     }
+    case 'RESTORE_CONVENTION':
+      return changeConventions(state, restoreConvention(state.mcd.conventions, action.rule, action.value), action.stamp)
     case 'ADD_SPECIALIZATION': {
       if (!findEntity(state.mcd, action.parentId) || findSpecialization(state.mcd, action.id)) return state
       // Contrainte par défaut : X, exclusive et partielle, la plus courante.
@@ -631,6 +643,18 @@ function withUmlLayout(next: McdEditorState, umlLayout: McdLayout, modelChanged:
     return rest
   }
   return { ...next, umlLayout: Object.fromEntries(kept) }
+}
+
+/** Nouvelles conventions, et leur trace dans l'historique quand on sait qui change. */
+function changeConventions(state: McdEditorState, conventions: ModelConventions, stamp: ConventionStamp | undefined): McdEditorState {
+  const mcd = withConventions(state.mcd, conventions)
+  const changes = stamp ? diffConventions(state.mcd.conventions, mcd.conventions) : []
+  if (!stamp || changes.length === 0) return { ...state, mcd }
+  const conventionsLog = appendToLog(state.conventionsLog ?? [], { ...stamp, changes })
+  if (conventionsLog.length > 0) return { ...state, mcd, conventionsLog }
+  const { conventionsLog: _empty, ...rest } = state
+  void _empty
+  return { ...rest, mcd }
 }
 
 /** Conventions vides : le champ disparaît, le document reste en Merise classique. */

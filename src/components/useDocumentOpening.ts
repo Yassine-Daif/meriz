@@ -140,8 +140,8 @@ export function useDocumentOpening({
 
   /** Un document partagé d'un groupe : co-édité entre pairs. */
   const openGroupDocument = useCallback(
-    (groupId: string, groupName: string, documentId: string) => {
-      void openStoredDocument(documentId, { kind: 'group', groupId, groupName, documentId })
+    (groupId: string, groupName: string, documentId: string, creatorId?: number) => {
+      void openStoredDocument(documentId, { kind: 'group', groupId, groupName, documentId, ...(creatorId !== undefined ? { creatorId } : {}) })
     },
     [openStoredDocument],
   )

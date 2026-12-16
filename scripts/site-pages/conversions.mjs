@@ -151,7 +151,7 @@ function shopModel(lang, conventions) {
 
 function conventionsSection(app, lang) {
   const fr = lang === 'fr'
-  const flexible = { sharedAttributeNames: true, customTableNames: true, pluralTables: lang }
+  const flexible = { sharedAttributeNames: true, customTableNames: true, pluralTables: lang, foreignKeyFormat: 'entity_key', singularKeys: true, tableCase: 'snake', revision: 2 }
   const classic = shopModel(lang)
   const relaxed = shopModel(lang, flexible)
   // Les messages de validation sont traduits par le runtime de l'appli.
@@ -164,7 +164,7 @@ function conventionsSection(app, lang) {
   const laravel = sourceLink('laravelEloquent', lang, fr ? 'Laravel, par exemple, attend une clé nommée id et une table au pluriel' : 'Laravel, for one, expects a key named id and a plural table name')
   const t = fr
     ? {
-      h2: 'Conventions du modèle : id partout, tables au pluriel',
+      h2: 'Conventions du modèle : id partout, tables au pluriel, clés en client_id',
       intro: [
         "En Merise, une propriété porte un nom unique dans tout le dictionnaire. On écrit numeroClient et numeroCommande, jamais deux fois id : le nom dit à lui seul d'où vient la donnée, et la clé étrangère garde ce nom dans l'autre table. C'est la règle que Meriz applique par défaut.",
         `D'autres cours partent d'UML ou d'un framework web. ${laravel} pour chaque modèle. Un professeur qui enseigne ainsi n'a pas à changer sa méthode pour utiliser Meriz : les conventions du modèle se règlent pour chaque document, dans le panneau de droite, quand rien n'est sélectionné.`,
@@ -173,20 +173,22 @@ function conventionsSection(app, lang) {
       classicText: 'Un client passe des commandes, une commande contient des produits. Chaque entité a son id, et deux d’entre elles une dateCreation.',
       refused: 'La validation refuse ces noms en double, et indique où lever la règle :',
       flexible: 'Le même modèle en style Souple',
-      flexibleText: 'Le style Souple active trois règles. Chacune peut aussi être choisie seule.',
+      flexibleText: 'Le style Souple active les règles ci-dessous. Chacune peut aussi être choisie seule, et d’autres réglages s’y ajoutent.',
       rules: [
         "<strong>Noms d'attributs partagés.</strong> Le même nom dans plusieurs entités, jamais deux fois dans la même. Chaque id reste une propriété à part dans le dictionnaire, et une propriété est toujours placée une seule fois.",
         "<strong>Nom de table au choix.</strong> Un champ « Nom de la table » s'ajoute à la fiche de chaque entité et association. Le nom saisi passe avant toute autre règle.",
         '<strong>Tables au pluriel.</strong> Selon la règle française (client → clients, journal → journaux) ou anglaise (customer → customers, category → categories). Les tables nées d’une association gardent leur nom.',
+        '<strong>Noms des tables en minuscules.</strong> Commandes devient commandes. Les majuscules (COMMANDES) et le PascalCase existent aussi, comme un préfixe (tbl_) et un nom de table de jonction tiré de ses entités.',
+        '<strong>Clés étrangères au format client_id.</strong> La clé prend le nom de l’entité visée au singulier, puis son identifiant. Selon les habitudes, id_client, clientId ou ClientId se choisissent dans la même liste, et un nom mal mis au singulier se corrige dans la fiche de l’entité.',
       ],
       mld: 'Au MLD',
-      prefix: "Quand deux clés s'appellent id, la clé étrangère prend le nom de son entité en préfixe : Client_id dans Commandes, Commande_id et Produit_id dans contenir. Aucune colonne ne se répète dans une table.",
+      prefix: "Chaque clé étrangère dit d'où elle vient : client_id dans commandes, commande_id et produit_id dans contenir. Aucune colonne ne se répète dans une table, et un framework comme Laravel ou Yii devine les relations à partir de ces noms.",
       sql: 'En SQL (MySQL)',
       after: "Le fichier garde ses conventions : un élève qui ouvre le sujet retrouve les mêmes règles, et la co-édition les partage. Un fichier sans convention s'ouvre en Merise classique, comme avant. La génération Laravel et Symfony garde des classes au singulier et reprend le nom des tables.",
       open: 'Ouvrir ce modèle en style Souple',
     }
     : {
-      h2: 'Model conventions: id everywhere, plural tables',
+      h2: 'Model conventions: id everywhere, plural tables, keys like customer_id',
       intro: [
         'In Merise, a property has a unique name across the whole data dictionary. You write numeroClient and numeroCommande, never id twice: the name alone says where the data comes from, and the foreign key keeps that name in the other table. Meriz applies this rule by default.',
         `Other courses start from UML or a web framework. ${laravel} for each model. A teacher who works this way does not have to change their method to use Meriz: model conventions are set per document, in the right-hand panel, with nothing selected.`,
@@ -195,14 +197,16 @@ function conventionsSection(app, lang) {
       classicText: 'A customer places orders, an order contains products. Each entity has its id, and two of them a createdAt.',
       refused: 'Validation refuses these duplicate names, and says where to lift the rule:',
       flexible: 'The same model in the Flexible style',
-      flexibleText: 'The Flexible style turns on three rules. Each one can also be chosen on its own.',
+      flexibleText: 'The Flexible style turns on the rules below. Each one can also be chosen on its own, and more settings can be added.',
       rules: [
         '<strong>Shared attribute names.</strong> The same name in several entities, never twice in the same one. Each id stays a separate property in the dictionary, and a property is still placed only once.',
         '<strong>Custom table names.</strong> A “Table name” field appears on every entity and relationship. The name you type wins over every other rule.',
         '<strong>Plural table names.</strong> Following the English rule (customer → customers, category → categories, box → boxes) or the French one (client → clients). Tables that come from a relationship keep their name.',
+        '<strong>Lowercase table names.</strong> Orders becomes orders. Uppercase (ORDERS) and PascalCase are there too, as well as a prefix (tbl_) and junction tables named after their entities.',
+        '<strong>Foreign keys like customer_id.</strong> The key takes the singular name of the entity it points to, then its identifier. Depending on your habits, id_customer, customerId or CustomerId are in the same list, and a name put in the singular the wrong way is fixed in the entity panel.',
       ],
       mld: 'In the relational model',
-      prefix: 'When two keys are called id, the foreign key takes its entity name as a prefix: Customer_id in Orders, Order_id and Product_id in contains. No column is repeated within a table.',
+      prefix: 'Each foreign key says where it comes from: customer_id in orders, order_id and product_id in contains. No column is repeated within a table, and a framework like Laravel or Yii infers relationships from these names.',
       sql: 'In SQL (MySQL)',
       after: 'The file keeps its conventions: a student who opens the assignment gets the same rules, and co-editing shares them. A file without conventions opens in Classic Merise, as before. Laravel and Symfony code generation keeps singular class names and uses the table names.',
       open: 'Open this model in the Flexible style',

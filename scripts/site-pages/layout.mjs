@@ -21,7 +21,7 @@ export const UPDATED = '2026-11-30'
  */
 const PAGE_UPDATED = {
   '/annoncer.html': '2026-12-15', '/en/advertise.html': '2026-12-15',
-  '/mcd-vers-sql.html': '2026-12-14', '/en/erd-to-sql.html': '2026-12-14',
+  '/mcd-vers-sql.html': '2026-12-16', '/en/erd-to-sql.html': '2026-12-16',
   '/mcd-vers-uml.html': '2026-12-14', '/en/erd-to-uml.html': '2026-12-14',
   '/professeurs.html': '2026-12-14', '/en/teachers.html': '2026-12-14',
   '/sources.html': '2026-12-14', '/en/sources.html': '2026-12-14',

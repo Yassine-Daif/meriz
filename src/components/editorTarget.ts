@@ -67,6 +67,8 @@ export type EditorTarget =
       groupId: string
       groupName: string
       documentId: string
+      /** Le créateur du groupe : lui seul change les conventions. */
+      creatorId?: number
     }
   /** Le travail d'un élève, corrigé à deux par son prof. */
   | {
@@ -107,16 +109,16 @@ export function collaborationFor(
     avatarFg: user.avatarFg,
   }
   if (target.kind === 'work' && target.live) {
-    return { documentId, me, role: 'owner' }
+    return { documentId, me, role: 'owner', conventionsOwnerId: me.id }
   }
   if (target.kind === 'review' && target.live !== null) {
     return { documentId: target.live.documentId, me, role: 'observer', ownerId: target.live.studentId }
   }
   if (target.kind === 'coedit') {
-    return { documentId: target.documentId, me, role: 'guest', ownerId: target.studentId }
+    return { documentId: target.documentId, me, role: 'guest', ownerId: target.studentId, conventionsOwnerId: target.studentId }
   }
   if (target.kind === 'group') {
-    return { documentId: target.documentId, me, role: 'member' }
+    return { documentId: target.documentId, me, role: 'member', ...(target.creatorId !== undefined ? { conventionsOwnerId: target.creatorId } : {}) }
   }
   return undefined
 }

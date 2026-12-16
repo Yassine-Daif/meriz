@@ -8,6 +8,7 @@ import { findEntity, resolveAttributes, specializationOfChild, specializationsOf
 import { newId } from '../lib/id'
 import { AttributesEditor } from './AttributesEditor'
 import { TableNameField } from './TableNameField'
+import { KeyNameField } from './KeyNameField'
 
 interface EntityFormProps {
   mcd: Mcd
@@ -45,6 +46,7 @@ export function EntityForm({ mcd, entity, dispatch, onSelectNode }: EntityFormPr
         />
       </div>
       <TableNameField mcd={mcd} ownerId={entity.id} ownerName={entity.name} dispatch={dispatch} />
+      <KeyNameField mcd={mcd} entity={entity} dispatch={dispatch} />
       {parentSpecialization && (
         <p className="text-xs text-ink-soft">
           {t("Fille de {0} : elle hérite de ses attributs et de son identifiant.", [findEntity(mcd, parentSpecialization.parentId)?.name ?? ''])}
