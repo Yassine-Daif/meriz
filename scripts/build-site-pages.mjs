@@ -25,6 +25,7 @@ import { AUDIENCE_PATHS, btsPage, butPage, teachersPage } from './site-pages/aud
 import { SOURCES_PATH, sourcesPage } from './site-pages/sources.mjs'
 import { SUPPORT_PATH, SUPPORT_UPDATED, supportPage } from './site-pages/support.mjs'
 import { ADVERTISE_PATH, advertisePage } from './site-pages/advertise.mjs'
+import { SQLITE_PATH, sqlitePage } from './site-pages/sqlite.mjs'
 import { APP, L, ORIGIN, UPDATED, adSlot, breadcrumbLd, updatedOf, document, esc, root, shareLink, site, slugify, solutionBlock, techArticleLd } from './site-pages/layout.mjs'
 
 const check = process.argv.includes('--check')
@@ -328,6 +329,7 @@ try {
     outputs.set(SOURCES_PATH[lang], sourcesPage(lang))
     outputs.set(SUPPORT_PATH[lang], supportPage(lang))
     outputs.set(ADVERTISE_PATH[lang], advertisePage(lang))
+    outputs.set(SQLITE_PATH[lang], sqlitePage(app, lang))
   }
   app.runtime.setLanguage('fr')
 } finally {

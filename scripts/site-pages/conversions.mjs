@@ -119,7 +119,7 @@ const SHOP = {
   },
 }
 
-function shopModel(lang, conventions) {
+export function shopModel(lang, conventions) {
   const shop = SHOP[lang]
   const properties = []
   const entities = shop.entities.map(([id, name, attributes]) => ({
@@ -184,7 +184,7 @@ function conventionsSection(app, lang) {
       mld: 'Au MLD',
       prefix: "Chaque clé étrangère dit d'où elle vient : client_id dans commandes, commande_id et produit_id dans contenir. Aucune colonne ne se répète dans une table, et un framework comme Laravel ou Yii devine les relations à partir de ces noms.",
       sql: 'En SQL (MySQL)',
-      after: "Le fichier garde ses conventions : un élève qui ouvre le sujet retrouve les mêmes règles, et la co-édition les partage. Un fichier sans convention s'ouvre en Merise classique, comme avant. La génération Laravel et Symfony garde des classes au singulier et reprend le nom des tables.",
+      after: "Le fichier garde ses conventions : un élève qui ouvre le sujet retrouve les mêmes règles, et la co-édition les partage, avec un historique de chaque changement. Un fichier sans convention s'ouvre en Merise classique, comme avant. D'autres réglages s'ajoutent au style choisi : la notation du MLD avec les étiquettes PK et FK, plus répandue hors de France, ou l'écriture des colonnes. « Mon réglage » garde vos conventions pour les retrouver dans chaque nouveau document, et un devoir peut imposer les siennes à toute la classe. La génération Laravel et Symfony garde des classes au singulier et reprend le nom des tables.",
       open: 'Ouvrir ce modèle en style Souple',
     }
     : {
@@ -208,7 +208,7 @@ function conventionsSection(app, lang) {
       mld: 'In the relational model',
       prefix: 'Each foreign key says where it comes from: customer_id in orders, order_id and product_id in contains. No column is repeated within a table, and a framework like Laravel or Yii infers relationships from these names.',
       sql: 'In SQL (MySQL)',
-      after: 'The file keeps its conventions: a student who opens the assignment gets the same rules, and co-editing shares them. A file without conventions opens in Classic Merise, as before. Laravel and Symfony code generation keeps singular class names and uses the table names.',
+      after: 'The file keeps its conventions: a student who opens the assignment gets the same rules, and co-editing shares them, with a history of every change. A file without conventions opens in Classic Merise, as before. More settings add to the chosen style: the relational model notation with PK and FK labels, more common outside France, or the column name style. “My settings” keeps your conventions for every new document, and an assignment can enforce its own on the whole class. Laravel and Symfony code generation keeps singular class names and uses the table names.',
       open: 'Open this model in the Flexible style',
     }
   return `

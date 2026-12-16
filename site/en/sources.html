@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Sources and bibliography: Merise, ER modelling, SQL and UML</title>
-    <meta name="description" content="The 33 sources behind Meriz: the founding papers by Chen and Codd, Merise books, the SQL standard, PostgreSQL and MySQL docs, UML, French curricula." />
+    <meta name="description" content="The 37 sources behind Meriz: the founding papers by Chen and Codd, Merise books, the SQL standard, PostgreSQL and MySQL docs, UML, French curricula." />
     <link rel="canonical" href="https://meriz.fr/en/sources.html" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -24,12 +24,12 @@
     <meta property="og:locale" content="en_GB" />
     <meta property="og:site_name" content="Meriz" />
     <meta property="og:title" content="Sources and bibliography: Merise, ER modelling, SQL and UML" />
-    <meta property="og:description" content="The 33 sources behind Meriz: the founding papers by Chen and Codd, Merise books, the SQL standard, PostgreSQL and MySQL docs, UML, French curricula." />
+    <meta property="og:description" content="The 37 sources behind Meriz: the founding papers by Chen and Codd, Merise books, the SQL standard, PostgreSQL and MySQL docs, UML, French curricula." />
     <meta property="og:url" content="https://meriz.fr/en/sources.html" />
     <meta property="og:image" content="https://meriz.fr/partage.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://meriz.fr/en/"},{"@type":"ListItem","position":2,"name":"Sources and bibliography","item":"https://meriz.fr/en/sources.html"}]}</script>
-    <script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"Sources and bibliography","description":"The 33 sources behind Meriz: the founding papers by Chen and Codd, Merise books, the SQL standard, PostgreSQL and MySQL docs, UML, French curricula.","inLanguage":"en","url":"https://meriz.fr/en/sources.html","dateModified":"2026-12-14","author":{"@type":"Person","name":"Yassine Daif"}}</script>
+    <script type="application/ld+json">{"@context":"https://schema.org","@type":"CollectionPage","name":"Sources and bibliography","description":"The 37 sources behind Meriz: the founding papers by Chen and Codd, Merise books, the SQL standard, PostgreSQL and MySQL docs, UML, French curricula.","inLanguage":"en","url":"https://meriz.fr/en/sources.html","dateModified":"2026-12-16","author":{"@type":"Person","name":"Yassine Daif"}}</script>
     <link rel="alternate" hreflang="fr" href="https://meriz.fr/sources.html" />
     <link rel="alternate" hreflang="en" href="https://meriz.fr/en/sources.html" />
     <link rel="alternate" hreflang="x-default" href="https://meriz.fr/sources.html" />
@@ -137,6 +137,9 @@
       <div class="mz-ex-term"><dt><a href="https://www.postgresql.org/docs/current/datatype.html">PostgreSQL: Data Types</a></dt><dd><span class="mz-small">PostgreSQL Global Development Group</span><br>The PostgreSQL types. They are the reference for turning the conceptual types of Meriz (text, integer, date…) into the SQL types of the physical model.</dd></div>
       <div class="mz-ex-term"><dt><a href="https://dev.mysql.com/doc/refman/8.4/en/create-table-foreign-keys.html">MySQL 8.4: FOREIGN KEY Constraints</a></dt><dd><span class="mz-small">Oracle</span><br>Foreign keys in MySQL, with their requirements (InnoDB engine, matching column types, indexes). The MySQL script in Meriz follows them.</dd></div>
       <div class="mz-ex-term"><dt><a href="https://dev.mysql.com/doc/refman/8.4/en/data-types.html">MySQL 8.4: Data Types</a></dt><dd><span class="mz-small">Oracle</span><br>The MySQL types and their sizes. Same role as the PostgreSQL page for the physical model.</dd></div>
+      <div class="mz-ex-term"><dt><a href="https://www.sqlite.org/datatype3.html">SQLite: Datatypes In SQLite</a></dt><dd><span class="mz-small">SQLite</span><br>The five SQLite type affinities (INTEGER, TEXT, REAL, NUMERIC, BLOB), dates stored as ISO 8601 text and booleans as 0 or 1. The SQLite types Meriz proposes come from this page.</dd></div>
+      <div class="mz-ex-term"><dt><a href="https://www.sqlite.org/foreignkeys.html">SQLite: Foreign Key Support</a></dt><dd><span class="mz-small">SQLite</span><br>Foreign keys in SQLite, off by default: each connection must turn them on with PRAGMA foreign_keys = ON. It is the first line of the SQLite script in Meriz.</dd></div>
+      <div class="mz-ex-term"><dt><a href="https://www.sqlite.org/autoinc.html">SQLite: Autoincrement</a></dt><dd><span class="mz-small">SQLite</span><br>INTEGER PRIMARY KEY is enough to number rows; AUTOINCREMENT only prevents a deleted number from being reused. Meriz writes it, so it reads like MySQL’s AUTO_INCREMENT.</dd></div>
     </dl>
     <h3 class="mz-h3" style="margin-top:24px">To go further</h3>
     <dl class="mz-ex-glossary" style="margin-top:12px">
@@ -181,10 +184,15 @@
   </section>
 
   <section style="margin-top:48px" aria-labelledby="outils"><h2 class="mz-h2" id="outils">Other tools</h2>
+    <h3 class="mz-h3" style="margin-top:24px">What Meriz relies on</h3>
     <dl class="mz-ex-glossary" style="margin-top:12px">
       <div class="mz-ex-term"><dt><a href="https://launchpad.net/analysesi">AnalyseSI</a></dt><dd><span class="mz-small">Projet libre, GNU GPL v2</span><br>The free Java tool used in the course Meriz comes from. Meriz was built to replace it without changing the method.</dd></div>
       <div class="mz-ex-term"><dt><a href="https://github.com/laowantong/mocodo">Mocodo</a></dt><dd><span class="mz-small">Aristide Grange · in French</span><br>The code and documentation of Mocodo, which describes a conceptual model as text. Meriz reads this format on import.</dd></div>
       <div class="mz-ex-term"><dt><a href="https://www.looping-mcd.fr/">Looping</a></dt><dd><span class="mz-small">Université de Toulouse · in French</span><br>A free modelling tool published by the University of Toulouse. Meriz opens its .loo files.</dd></div>
+    </dl>
+    <h3 class="mz-h3" style="margin-top:24px">To go further</h3>
+    <dl class="mz-ex-glossary" style="margin-top:12px">
+      <div class="mz-ex-term"><dt><a href="https://sqlitebrowser.org/">DB Browser for SQLite</a></dt><dd><span class="mz-small">Projet libre</span><br>An open-source tool to open an SQLite file, browse its tables and run queries, on Windows, macOS and Linux. It opens the .sqlite database Meriz downloads.</dd></div>
     </dl>
   </section>
 
@@ -208,7 +216,7 @@
   </section>
 
   <p style="margin-top:40px;max-width:760px">Short definitions are in the <a href="/en/merise-glossary.html">Merise glossary</a>, the method step by step on <a href="/en/merise.html">the Merise page</a>. A source is missing, or a link is broken? Tell us through the <a href="/en/contact.html">contact page</a>.</p>
-  <p class="mz-small" style="margin-top:40px">Updated on 14 December 2026, by Yassine Daif.</p>
+  <p class="mz-small" style="margin-top:40px">Updated on 16 December 2026, by Yassine Daif.</p>
 </main>
 
 <footer style="padding: 56px 0 40px; background: var(--surface); border-top: 1px solid var(--line)">
@@ -219,7 +227,7 @@
         <p class="mz-small" style="max-width: 320px">Meriz is free software under the AGPL 3.0 licence. Developed by Yassine Daif.</p>
       </div>
       <nav class="mz-fl" aria-label="Product" style="flex: 1 1 140px"><p class="mz-fh">Product</p><a href="https://app.meriz.fr/?lang=en">Try it online</a><a href="/en/features.html">Features</a><a href="/en/download.html">Download</a><a href="/en/whats-new-2-0.html">What's new in 2.0</a><a href="/en/alternatives/">Compare tools</a><a href="/en/teachers.html">For teachers</a></nav>
-      <nav class="mz-fl" aria-label="Learn" style="flex: 1 1 140px"><p class="mz-fh">Learn</p><a href="/en/merise.html">The Merise method</a><a href="/en/exercises/">Solved exercises</a><a href="/en/erd-to-sql.html">From ERD to SQL</a><a href="/en/sql-to-diagram.html">SQL script to diagram</a><a href="/en/merise-glossary.html">Merise glossary</a><a href="/en/sources.html">Sources and bibliography</a></nav>
+      <nav class="mz-fl" aria-label="Learn" style="flex: 1 1 140px"><p class="mz-fh">Learn</p><a href="/en/merise.html">The Merise method</a><a href="/en/exercises/">Solved exercises</a><a href="/en/erd-to-sql.html">From ERD to SQL</a><a href="/en/sql-to-diagram.html">SQL script to diagram</a><a href="/en/sqlite-for-beginners.html">SQLite for beginners</a><a href="/en/merise-glossary.html">Merise glossary</a><a href="/en/sources.html">Sources and bibliography</a></nav>
       <nav class="mz-fl" aria-label="Project" style="flex: 1 1 140px"><p class="mz-fh">Project</p><a href="/en/contact.html">Contact</a><a href="/en/support.html">Support Meriz</a><a href="/en/advertise.html">Advertise on Meriz</a><a href="/en/legal.html">Legal notice</a><a href="https://github.com/Yassine-Daif/meriz" rel="noopener">Source code</a><a href="https://github.com/Yassine-Daif/meriz" rel="noopener">Star it on GitHub</a><a href="https://github.com/Yassine-Daif/meriz/releases" rel="noopener">Releases</a><a href="https://status.meriz.fr" rel="noopener">Service status</a></nav>
     </div>
     <p class="mz-small" style="padding-top: 20px; border-top: 1px solid var(--line); font-size: 13px" data-version hidden>Latest release: v2.0.3, published on 29 November 2026.</p>

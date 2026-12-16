@@ -267,7 +267,44 @@ const S = {
     },
   },
 
+  sqliteTypes: {
+    theme: 'sql', base: true,
+    url: 'https://www.sqlite.org/datatype3.html',
+    title: { fr: 'SQLite : Datatypes In SQLite', en: 'SQLite: Datatypes In SQLite' }, by: 'SQLite', lang: 'en',
+    text: {
+      fr: 'Les cinq affinités de type de SQLite (INTEGER, TEXT, REAL, NUMERIC, BLOB), les dates rangées en texte ISO 8601 et les booléens en 0 ou 1. Les types SQLite proposés par Meriz en viennent.',
+      en: 'The five SQLite type affinities (INTEGER, TEXT, REAL, NUMERIC, BLOB), dates stored as ISO 8601 text and booleans as 0 or 1. The SQLite types Meriz proposes come from this page.',
+    },
+  },
+  sqliteForeignKeys: {
+    theme: 'sql', base: true,
+    url: 'https://www.sqlite.org/foreignkeys.html',
+    title: { fr: 'SQLite : Foreign Key Support', en: 'SQLite: Foreign Key Support' }, by: 'SQLite', lang: 'en',
+    text: {
+      fr: 'Les clés étrangères de SQLite, éteintes par défaut : chaque connexion doit les allumer avec PRAGMA foreign_keys = ON. C’est la première ligne du script SQLite de Meriz.',
+      en: 'Foreign keys in SQLite, off by default: each connection must turn them on with PRAGMA foreign_keys = ON. It is the first line of the SQLite script in Meriz.',
+    },
+  },
+  sqliteAutoincrement: {
+    theme: 'sql', base: true,
+    url: 'https://www.sqlite.org/autoinc.html',
+    title: { fr: 'SQLite : Autoincrement', en: 'SQLite: Autoincrement' }, by: 'SQLite', lang: 'en',
+    text: {
+      fr: 'INTEGER PRIMARY KEY suffit à numéroter les lignes ; AUTOINCREMENT empêche seulement de réutiliser un numéro supprimé. Meriz l’écrit, pour qu’il se lise comme l’AUTO_INCREMENT de MySQL.',
+      en: 'INTEGER PRIMARY KEY is enough to number rows; AUTOINCREMENT only prevents a deleted number from being reused. Meriz writes it, so it reads like MySQL’s AUTO_INCREMENT.',
+    },
+  },
+
   /* Autres outils */
+  sqlitebrowser: {
+    theme: 'tools',
+    url: 'https://sqlitebrowser.org/',
+    title: { fr: 'DB Browser for SQLite', en: 'DB Browser for SQLite' }, by: 'Projet libre', lang: 'en',
+    text: {
+      fr: 'Un logiciel libre pour ouvrir un fichier SQLite, voir ses tables et lancer des requêtes, sous Windows, macOS et Linux. Il ouvre la base .sqlite que Meriz télécharge.',
+      en: 'An open-source tool to open an SQLite file, browse its tables and run queries, on Windows, macOS and Linux. It opens the .sqlite database Meriz downloads.',
+    },
+  },
   analysesi: {
     theme: 'tools', base: true,
     url: 'https://launchpad.net/analysesi',

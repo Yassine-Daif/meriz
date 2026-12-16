@@ -21,10 +21,11 @@ export const UPDATED = '2026-11-30'
  */
 const PAGE_UPDATED = {
   '/annoncer.html': '2026-12-15', '/en/advertise.html': '2026-12-15',
+  '/sqlite-pour-debuter.html': '2026-12-16', '/en/sqlite-for-beginners.html': '2026-12-16',
   '/mcd-vers-sql.html': '2026-12-16', '/en/erd-to-sql.html': '2026-12-16',
+  '/professeurs.html': '2026-12-16', '/en/teachers.html': '2026-12-16',
+  '/sources.html': '2026-12-16', '/en/sources.html': '2026-12-16',
   '/mcd-vers-uml.html': '2026-12-14', '/en/erd-to-uml.html': '2026-12-14',
-  '/professeurs.html': '2026-12-14', '/en/teachers.html': '2026-12-14',
-  '/sources.html': '2026-12-14', '/en/sources.html': '2026-12-14',
 }
 /** Date de dernière modification d'une page générée, d'après son chemin. */
 export const updatedOf = (path) => PAGE_UPDATED[path] ?? UPDATED
