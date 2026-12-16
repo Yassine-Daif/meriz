@@ -150,6 +150,8 @@
               <a class="mz-btn mz-btn-g" data-fichier="macos-intel" href="https://github.com/Yassine-Daif/meriz/releases/latest" rel="noopener">Intel</a>
             </div>
             <p class="mz-small">Check the Apple menu’s About This Mac window to identify your chip.</p>
+            <p class="mz-small">macOS says “Meriz is damaged”? The file is fine: macOS blocks apps that are not signed with a paid Apple account. Drag Meriz to Applications, paste this line in Terminal, then open Meriz again.</p>
+            <code class="mz-mono" style="display: block; max-width: 100%; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line); background: var(--raise); font-size: 13px; user-select: all; overflow-x: auto; white-space: nowrap">xattr -cr /Applications/Meriz.app</code>
           </div>
         </div>
         <div class="mz-panneau" id="systeme-lin" data-panneau="lin" aria-labelledby="onglet-systeme-lin">
