@@ -1,5 +1,6 @@
-import { assignmentViews } from '../lib/assignmentInterface'
-import type { AssignmentInterface } from '../lib/assignmentInterface'
+import { assignmentViews, effectiveTools } from '../lib/assignmentInterface'
+import type { ImportModel } from './ModelImportDialog'
+import type { AssignmentInterface, ExamTools } from '../lib/assignmentInterface'
 import { visibleViews } from '../lib/interfaceMode'
 import type { InterfaceMode } from '../lib/interfaceMode'
 import { SqlTypesContext } from './sqlTypesContext'
@@ -7,15 +8,17 @@ import { t } from "../i18n/runtime"
 import { useLanguage } from "../lib/useLanguage"
 import type { McdEditorState } from '../model/mcdReducer'
 import { useViewEntrance } from './useViewEntrance'
-import { registerUpdateGuard } from '../lib/updateSafety'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { isSafeReload, registerUpdateGuard } from '../lib/updateSafety'
+import { lazy, Suspense, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { PageLoading } from './ui/PageLoading'
+import { preload } from '../lib/whenIdle'
 import { ReactFlowProvider } from '@xyflow/react'
 import type { OpenedDocument } from '../model/document'
 import { validate, validationErrors } from '../model/validate'
 import { mcdToMld } from '../model/mld'
-import { buildMpd } from '../model/mpd'
-import type { MpdSettings, SqlDialect } from '../model/mpd'
-import { findAssociation, findEntity, findLeg } from '../model/queries'
+import { buildMpd, DEFAULT_INHERITANCE_STRATEGY } from '../model/mpd'
+import type { InheritanceStrategy, MpdSettings, SqlDialect } from '../model/mpd'
+import { findAssociation, findEntity, findLeg, findSpecialization, specializationsOf } from '../model/queries'
 import type { DocumentSaver, SaveStatus } from '../lib/documentRepository'
 import { isEditableTarget } from '../lib/keyboard'
 import { EMPTY_SELECTION } from '../canvas/selection'
@@ -25,8 +28,25 @@ import { useModelDoc } from './useModelDoc'
 import { useCollaboration } from './useCollaboration'
 import { useSharedSeed } from './useSharedSeed'
 import type { CollaborationInfo } from './useCollaboration'
-import { CodeView } from './CodeView'
+import { InheritanceStrategyControl } from './InheritanceStrategyControl'
+import { inheritanceNotices } from '../model/inheritance'
+import { SharedCopyNotice } from './SharedCopyNotice'
 import { CollaborationBanner } from './CollaborationBanner'
+import { ConventionsNotice } from './ConventionsNotice'
+import { ReviewConventionsNotice } from './ReviewConventionsNotice'
+import { ConventionsHistoryDialog } from './ConventionsHistoryDialog'
+import { ConventionsControlContext } from './conventionsControl'
+import { canEditConventions, conventionAuthor, isConventionAction, stampConventionAction } from './conventionsAccess'
+import { useConventionsNotice } from './useConventionsNotice'
+import { SessionContext } from './sessionContext'
+import type { McdAction } from '../model/mcdReducer'
+import { conventionsDiffer, withAssignmentConventions } from '../lib/assignmentConventions'
+import type { AssignmentConventions } from '../lib/assignmentConventions'
+import { newId } from '../lib/id'
+import { useToast } from './ui/toastContext'
+import { rosterOf } from './presenceList'
+import type { RosterEntry } from './presenceList'
+import type { PresenceFocus } from '../canvas/deadZone'
 import type { CommentsAccess } from './useComments'
 import { TopBar } from './TopBar'
 import { NavRail } from './NavRail'
@@ -34,14 +54,26 @@ import { McdView } from './McdView'
 import { DictionaryView } from './DictionaryView'
 import { MldView } from './MldView'
 import { MpdView } from './MpdView'
-import { SqlView } from './SqlView'
-import { LearnView } from './LearnView'
-import { AboutView } from './AboutView'
 import { ConfirmDialog } from './ConfirmDialog'
 import { SkipLink } from './ui/SkipLink'
 
+/*
+ * Les vues absentes à l'ouverture arrivent à la demande, en un morceau
+ * préchargé dès que l'éditeur est là (voir whenIdle).
+ */
+const loadEditorViews = () => import('./editorViews')
+const UmlView = lazy(() => loadEditorViews().then((m) => ({ default: m.UmlView })))
+const SqlView = lazy(() => loadEditorViews().then((m) => ({ default: m.SqlView })))
+const CodeView = lazy(() => loadEditorViews().then((m) => ({ default: m.CodeView })))
+const LearnView = lazy(() => loadEditorViews().then((m) => ({ default: m.LearnView })))
+const AboutView = lazy(() => loadEditorViews().then((m) => ({ default: m.AboutView })))
+
 interface EditorProps {
   interfaceSettings?: AssignmentInterface | null
+  /** Mode examen en cours : les outils que le prof a rendus. Absent hors examen. */
+  exam?: ExamTools | null
+  /** Invitation à soutenir Meriz après un export. L'appelant la coupe pendant un devoir ou un examen. */
+  supportNudge?: boolean
   interfaceMode?: InterfaceMode
   /**
    * Document ouvert. Son contenu initialise l'éditeur au montage :
@@ -65,6 +97,7 @@ interface EditorProps {
   /** Actions documents : absentes hors de l'espace documents. */
   onNewDocument?: () => void
   onImportFile?: (file: File) => Promise<string | null>
+  onImportModel?: ImportModel
   /**
    * Consultation seule : le modèle s'affiche, se parcourt, se vérifie et
    * s'exporte, mais ne se modifie pas et rien n'est enregistré.
@@ -87,6 +120,12 @@ interface EditorProps {
    */
   onStartCollaboration?: () => void
   onStopCollaboration?: (state: McdEditorState) => void
+  /** Modèle reçu par lien : le garder comme document. Message d'erreur, ou null. */
+  onKeepCopy?: () => Promise<string | null>
+  /** Conventions du devoir, pour l'élève : appliquées à l'ouverture, imposées si le prof l'a voulu. */
+  assignmentConventions?: AssignmentConventions | null
+  /** Correction d'un rendu : les conventions du devoir, pour signaler un écart. */
+  reviewConventions?: AssignmentConventions | null
 }
 
 /** Consultation seule : aucune action n'atteint le modèle. */
@@ -97,7 +136,11 @@ const IGNORE_ACTION = () => {}
  * Apprendre. Le MCD du document reste la source de vérité.
  */
 export function Editor({
+  assignmentConventions = null,
+  reviewConventions = null,
   interfaceSettings,
+  exam = null,
+  supportNudge = false,
   interfaceMode = 'complete',
   openedDocument,
   saver,
@@ -108,13 +151,16 @@ export function Editor({
   backLabel,
   onNewDocument,
   onImportFile,
+  onImportModel,
   readOnly = false,
   comments,
   collaboration,
   onStartCollaboration,
   onStopCollaboration,
+  onKeepCopy,
 }: EditorProps) {
   const locale = useLanguage()
+  useEffect(() => preload(loadEditorViews), [])
   /*
    * Qui ensemence le document Yjs. L'invité d'une co-édition et le
    * membre d'un groupe naissent vides et se remplissent par la
@@ -144,7 +190,8 @@ export function Editor({
   )
   const [pendingAnnotations, setPendingAnnotations] = useState(false)
   const [confirmLeaveAnnotations, setConfirmLeaveAnnotations] = useState(false)
-  const allowedViews = useMemo(() => interfaceSettings ? assignmentViews(interfaceSettings) : visibleViews(interfaceMode), [interfaceMode, interfaceSettings])
+  const tools = useMemo(() => effectiveTools(interfaceSettings ? assignmentViews(interfaceSettings) : visibleViews(interfaceMode), interfaceSettings, exam), [interfaceMode, interfaceSettings, exam])
+  const allowedViews = tools.views
   const [requestedView, setRequestedView] = useState<ViewId>('mcd')
   const activeView = allowedViews.includes(requestedView) ? requestedView : allowedViews[0] ?? 'mcd'
   const setActiveView = useCallback((view: ViewId) => {
@@ -179,6 +226,35 @@ export function Editor({
   const ownerPresent = collab.participants.some((person) => collaboration?.ownerId === undefined
     ? person.role !== 'teacher' : person.id === collaboration.ownerId)
   const linkLost = guest && (collab.state !== 'live' || !collab.synced || !ownerPresent)
+
+  /*
+   * Aller vers un autre présent, ou suivre sa vue. Suivre change aussi
+   * de vue avec lui. Je reprends la main dès que je choisis moi-même une
+   * vue, ou quand il s'en va.
+   */
+  const [presenceFocus, setPresenceFocus] = useState<PresenceFocus | null>(null)
+  const following = presenceFocus?.mode === 'follow' ? presenceFocus.userId : null
+  const followedView = following === null ? null : rosterOf(collab.participants, collab.others, false).find((entry) => entry.person.id === following)?.view ?? null
+  const followedHere = following !== null && collab.participants.some((person) => person.id === following)
+  useEffect(() => {
+    if (following === null) return
+    if (!followedHere) setPresenceFocus(null)
+    else if (followedView !== null) setActiveView(followedView)
+  }, [following, followedHere, followedView, setActiveView])
+  const presence = useMemo(() => ({
+    teacherFirst: role !== 'member',
+    following,
+    onGoTo: (entry: RosterEntry) => {
+      if (entry.view !== null) setActiveView(entry.view)
+      setPresenceFocus(entry.cursor === null ? null : { userId: entry.person.id, mode: 'go', nonce: Date.now() })
+    },
+    onFollow: (userId: number | null) => setPresenceFocus(userId === null ? null : { userId, mode: 'follow', nonce: Date.now() }),
+  }), [role, following, setActiveView])
+  const endPresenceFocus = useCallback(() => setPresenceFocus(null), [])
+  const chooseView = useCallback((view: ViewId) => {
+    setPresenceFocus(null)
+    setActiveView(view)
+  }, [setActiveView])
   const locked = readOnly || linkLost
   /*
    * Le crayon est partagé entre éditeurs autorisés. L’observation ne publie
@@ -187,7 +263,52 @@ export function Editor({
   const canInk = collaboration !== undefined && !observer && !locked && collab.state === 'live' && (!guest || collab.synced)
   // Une seule barrière pour tout l'éditeur : l'inspecteur, le dictionnaire,
   // la barre d'outils et les étiquettes de pattes passent tous par là.
-  const dispatch = locked ? IGNORE_ACTION : editAction
+  // Conventions : seul le propriétaire du fichier les change, et chaque
+  // changement part avec son auteur et son heure vers l'historique.
+  const session = useContext(SessionContext)?.session ?? null
+  const author = useMemo(() => conventionAuthor(collaboration, session), [collaboration, session])
+  // Conventions imposées par le devoir : l'élève les lit sans les changer.
+  const conventionsImposed = assignmentConventions?.imposed === true
+  const conventionsEditable = canEditConventions(collaboration, locked) && !conventionsImposed
+  const stampedAction = useCallback((action: McdAction) => {
+    if (isConventionAction(action) && !conventionsEditable) return
+    editAction(stampConventionAction(action, author))
+  }, [editAction, author, conventionsEditable])
+  const dispatch = locked ? IGNORE_ACTION : stampedAction
+  const conventionsNotice = useConventionsNotice(state.conventionsLog, author.id)
+  // Le devoir gagne sur le fichier : ses conventions s'appliquent une fois, à l'ouverture.
+  const toast = useToast()
+  const conventionsApplied = useRef(false)
+  const openingConventions = useRef(assignmentConventions)
+  useEffect(() => {
+    if (conventionsApplied.current || !assignmentConventions || locked || observer) return
+    conventionsApplied.current = true
+    if (!conventionsDiffer(state.mcd.conventions, assignmentConventions)) return
+    editAction({
+      type: 'SET_CONVENTIONS',
+      conventions: withAssignmentConventions(state.mcd.conventions, assignmentConventions),
+      stamp: { id: newId(), at: new Date().toISOString(), by: { id: null, name: t("Réglage du devoir") } },
+    })
+    toast(t("Votre professeur a fixé les conventions de ce devoir : elles s'appliquent à votre travail."))
+  }, [assignmentConventions, editAction, locked, observer, state.mcd.conventions, toast])
+  // Un changement du prof pendant la séance attend la réouverture.
+  const conventionsChangedLater = assignmentConventions !== null && openingConventions.current !== null
+    && JSON.stringify(assignmentConventions) !== JSON.stringify(openingConventions.current)
+  const [conventionsHistoryOpen, setConventionsHistoryOpen] = useState(false)
+  const openConventionsHistory = useCallback(() => setConventionsHistoryOpen(true), [])
+  const closeConventionsHistory = () => {
+    setConventionsHistoryOpen(false)
+    conventionsNotice.markSeen()
+  }
+  const conventionsControl = useMemo(() => ({
+    canEdit: conventionsEditable,
+    imposed: conventionsImposed,
+    readOnly: locked,
+    changedLater: conventionsChangedLater,
+    shared: collaboration !== undefined,
+    historyCount: state.conventionsLog?.length ?? 0,
+    onOpenHistory: openConventionsHistory,
+  }), [conventionsEditable, conventionsImposed, locked, conventionsChangedLater, collaboration, state.conventionsLog, openConventionsHistory])
   // Réglages MPD, seule partie éditable du MPD : dialecte + surcharges
   // de types par colonne. Sauvegardés avec le document.
   const mpdSettings: MpdSettings = state.mpd ?? openedDocument.mpdSettings
@@ -198,7 +319,16 @@ export function Editor({
 
   // MLD, MPD et SQL dérivent toujours du MCD courant : dérivation pure,
   // recalculée à chaque changement, jamais un état à mémoriser.
-  const mldTables = useMemo(() => mcdToMld(state.mcd), [state.mcd])
+  const inheritance = mpdSettings.inheritance ?? DEFAULT_INHERITANCE_STRATEGY
+  // Correction : un rendu fait avec d'autres conventions se lit, au choix,
+  // avec celles du devoir. Seuls le MLD, le MPD et le SQL affichés changent.
+  const [assignmentView, setAssignmentView] = useState(false)
+  const reviewDiffers = reviewConventions !== null && conventionsDiffer(state.mcd.conventions, reviewConventions)
+  const viewMcd = useMemo(
+    () => (reviewDiffers && assignmentView && reviewConventions ? { ...state.mcd, conventions: withAssignmentConventions(state.mcd.conventions, reviewConventions) } : state.mcd),
+    [reviewDiffers, assignmentView, reviewConventions, state.mcd],
+  )
+  const mldTables = useMemo(() => mcdToMld(viewMcd, inheritance), [viewMcd, inheritance])
   const mpdTables = useMemo(() => buildMpd(mldTables, mpdSettings), [mldTables, mpdSettings])
 
   // Observation en direct : le modèle consulté change tout seul quand
@@ -252,7 +382,8 @@ export function Editor({
   useEffect(() => registerUpdateGuard(async () => {
     if (locked || !ready) return true
     saver.save(state, mpdSettings)
-    return saver.flush()
+    // Pas envoyé mais gardé sur l'appareil : quitter ne perd rien.
+    return (await saver.flush()) || (saver.keptOnDevice?.() ?? false)
   }), [saver, state, mpdSettings, locked, ready])
 
   // Fermeture de la page avec un modèle non vide : confirmation native
@@ -263,6 +394,7 @@ export function Editor({
       return
     }
     const onBeforeUnload = (event: BeforeUnloadEvent) => {
+      if (isSafeReload()) return
       event.preventDefault()
     }
     window.addEventListener('beforeunload', onBeforeUnload)
@@ -283,6 +415,7 @@ export function Editor({
         nodeIds: new Set([
           ...state.mcd.entities.map((e) => e.id),
           ...state.mcd.associations.map((a) => a.id),
+          ...specializationsOf(state.mcd).map((s) => s.id),
         ]),
         edgeIds: new Set(state.mcd.associations.flatMap((a) => a.legs.map((l) => l.id))),
       })
@@ -324,6 +457,16 @@ export function Editor({
     dispatch({ type: 'SET_DIALECT', dialect })
   }, [dispatch])
 
+  const setInheritance = useCallback((strategy: InheritanceStrategy) => {
+    dispatch({ type: 'SET_INHERITANCE_STRATEGY', strategy })
+  }, [dispatch])
+  // Le sélecteur n'apparaît que si le modèle contient une spécialisation.
+  const hasInheritance = specializationsOf(state.mcd).length > 0
+  const inheritanceControl = hasInheritance ? (
+    <InheritanceStrategyControl strategy={inheritance} onChange={setInheritance} readOnly={locked} />
+  ) : undefined
+  const notices = useMemo(() => { void locale; return inheritanceNotices(state.mcd, inheritance) }, [state.mcd, inheritance, locale])
+
   const setTypeOverride = useCallback((columnId: string, value: string) => {
     dispatch({ type: 'SET_SQL_TYPE', propertyId: columnId, value })
   }, [dispatch])
@@ -331,7 +474,7 @@ export function Editor({
   // Clic sur un problème : sélectionne l'élément fautif dans le canvas.
   const selectElement = useCallback(
     (elementId: string) => {
-      if (findEntity(state.mcd, elementId) || findAssociation(state.mcd, elementId)) {
+      if (findEntity(state.mcd, elementId) || findAssociation(state.mcd, elementId) || findSpecialization(state.mcd, elementId)) {
         setSelection({ nodeIds: new Set([elementId]), edgeIds: new Set() })
       } else if (findLeg(state.mcd, elementId)) {
         setSelection({ nodeIds: new Set(), edgeIds: new Set([elementId]) })
@@ -342,7 +485,17 @@ export function Editor({
 
   return (
     <SqlTypesContext value={{ settings: mpdSettings, dispatch, readOnly: locked, beginner: interfaceMode === 'beginner' }}>
+    <ConventionsControlContext value={conventionsControl}>
     <div className="flex h-dvh flex-col bg-shell font-sans text-ink">
+      <ConventionsHistoryDialog
+        open={conventionsHistoryOpen}
+        onClose={closeConventionsHistory}
+        log={state.conventionsLog ?? []}
+        fresh={new Set(conventionsNotice.unseen.map((entry) => entry.id))}
+        mcd={state.mcd}
+        canEdit={conventionsEditable}
+        onRestore={(rule, value) => dispatch({ type: 'RESTORE_CONVENTION', rule, value })}
+      />
       <SkipLink />
       <ConfirmDialog open={confirmLeaveAnnotations} title={t("Des commentaires ou traits ne sont pas enregistrés")}
         message={t("Envoyez votre commentaire ou réessayez l’enregistrement des traits avant de quitter. Les éléments encore en attente risquent d’être perdus.")}
@@ -350,8 +503,8 @@ export function Editor({
 
       <ReactFlowProvider>
         <TopBar
-          exportImage={interfaceSettings?.export_image ?? true}
-          exportModel={interfaceSettings?.export_model ?? true}
+          exportImage={tools.exportImage}
+          exportModel={tools.exportModel}
           state={state}
           mpdSettings={mpdSettings}
           documentName={openedDocument.meta.name}
@@ -361,6 +514,7 @@ export function Editor({
           backLabel={backLabel}
           onNewDocument={onNewDocument}
           onImportFile={onImportFile}
+          onImportModel={onImportModel}
           syncStatus={syncStatus}
           onRetrySync={saver.retry}
           cloud={cloud}
@@ -368,6 +522,7 @@ export function Editor({
           readOnly={locked}
           participants={collaboration ? collab.participants : undefined}
           others={collab.others}
+          presence={presence}
           mcdVisible={activeView === 'mcd'}
           canUndo={canUndo}
           canRedo={canRedo}
@@ -376,9 +531,12 @@ export function Editor({
         />
 
         <div className="flex min-h-0 flex-1">
-          <NavRail allowedViews={allowedViews} activeView={activeView} onSelectView={setActiveView} />
+          <NavRail allowedViews={allowedViews} activeView={activeView} onSelectView={chooseView} />
 
           <main ref={viewRef} id="contenu" className="flex min-h-0 min-w-0 flex-1 flex-col">
+            {onKeepCopy && <SharedCopyNotice onKeepCopy={onKeepCopy} />}
+            {exam && <p role="note" className="border-b border-line bg-apricot-soft px-4 py-2 text-sm text-ink"><strong className="font-semibold">{t('Mode examen.')}</strong> {t('Meriz enregistre votre travail et signale à votre professeur quand vous quittez cet onglet. Il ne bloque pas le reste de l’ordinateur.')}</p>}
+            {reviewDiffers && <ReviewConventionsNotice assignmentView={assignmentView} onChange={setAssignmentView} />}
             {interfaceSettings && <p className="border-b border-line bg-surface px-4 py-2 text-xs text-ink-soft">{t('Les outils disponibles pour cet exercice sont choisis par votre professeur.')}</p>}
             {activeView === 'dictionnaire' && (
               <DictionaryView mcd={state.mcd} dispatch={dispatch} readOnly={locked} />
@@ -405,8 +563,11 @@ export function Editor({
               onInkStroke={canInk ? collab.reportInk : undefined}
               // Entre pairs d'un groupe, personne n'est prof de personne.
               teacherTag={role !== 'member'}
+              presenceFocus={presenceFocus}
+              onPresenceFocusEnd={collaboration ? endPresenceFocus : undefined}
               banner={
                 collaboration || onStartCollaboration ? (
+                  <>
                   <CollaborationBanner
                     state={collab.state}
                     synced={collab.synced}
@@ -419,12 +580,32 @@ export function Editor({
                     role={role ?? 'owner'}
                     onStart={onStartCollaboration}
                   />
+                  {collaboration && (
+                    <ConventionsNotice
+                      entries={conventionsNotice.unseen}
+                      onOpen={() => {
+                        setConventionsHistoryOpen(true)
+                      }}
+                    />
+                  )}
+                  </>
                 ) : undefined
               }
               readOnly={locked}
             />
 
-            {activeView === 'mld' && <MldView tables={mldTables} hasErrors={hasErrors} />}
+            {activeView === 'uml' && <Suspense fallback={<PageLoading />}><UmlView mcd={state.mcd} layout={state.layout} umlLayout={state.umlLayout} dispatch={dispatch} readOnly={locked} /></Suspense>}
+
+            {activeView === 'mld' && (
+              <MldView
+                tables={mldTables}
+                hasErrors={hasErrors}
+                inheritanceControl={inheritanceControl}
+                inheritanceNotices={notices}
+                canCopy={tools.copy}
+                notation={state.mcd.conventions?.mldNotation}
+              />
+            )}
 
             {/* Comme le MCD, le MPD reste monté quand il est masqué : les
                 positions de son diagramme survivent au changement de vue. */}
@@ -435,28 +616,33 @@ export function Editor({
               readOnly={locked}
               onDialectChange={locked ? IGNORE_ACTION : setDialect}
               onOverrideChange={locked ? IGNORE_ACTION : setTypeOverride}
+              inheritanceControl={inheritanceControl}
               isActive={activeView === 'mpd'}
             />
 
             {activeView === 'sql' && (
-              <SqlView tables={mpdTables} dialect={mpdSettings.dialect} hasErrors={hasErrors} />
+              <Suspense fallback={<PageLoading />}><SqlView tables={mpdTables} dialect={mpdSettings.dialect} hasErrors={hasErrors} canCopy={tools.copy} canExport={tools.exportModel} supportNudge={supportNudge && !exam} /></Suspense>
             )}
 
             {activeView === 'code' && (
-              <CodeView
+              <Suspense fallback={<PageLoading />}><CodeView
                 mcd={state.mcd}
                 tables={mldTables}
                 settings={mpdSettings}
                 hasErrors={hasErrors}
-              />
+                canCopy={tools.copy}
+                canExport={tools.exportModel}
+                supportNudge={supportNudge && !exam}
+              /></Suspense>
             )}
 
-            {activeView === 'apprendre' && <LearnView onSelectView={setActiveView} />}
-            {activeView === 'apropos' && <AboutView />}
+            {activeView === 'apprendre' && <Suspense fallback={<PageLoading />}><LearnView onSelectView={setActiveView} /></Suspense>}
+            {activeView === 'apropos' && <Suspense fallback={<PageLoading />}><AboutView /></Suspense>}
           </main>
         </div>
       </ReactFlowProvider>
     </div>
+    </ConventionsControlContext>
     </SqlTypesContext>
   )
 }

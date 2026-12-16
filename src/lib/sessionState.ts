@@ -32,6 +32,7 @@ export function sessionAfterRestore(outcome: Outcome<ApiUser>): {
     case 'server':
     case 'rate_limited':
     case 'storage':
+    case 'outdated':
       return { state: { status: 'offline' }, clearToken: false }
     case 'not_configured':
       return { state: { status: 'unavailable' }, clearToken: false }

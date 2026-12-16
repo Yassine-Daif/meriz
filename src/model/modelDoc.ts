@@ -1,7 +1,10 @@
-import { parseMpdSettings } from '../lib/persistence'
+import { parseConventions, parseMpdSettings } from '../lib/persistence'
+import { parseConventionsLog } from './conventionsLog'
+import type { ConventionLogEntry } from './conventionsLog'
 import * as Y from 'yjs'
 import { Awareness } from 'y-protocols/awareness'
-import type { Association, AttributeType, Cardinality, Entity, Leg, Mcd, Property, PropertyRef } from './mcd'
+import { isPropertyStatus } from './mcd'
+import type { Association, AttributeType, Cardinality, Entity, FunctionalConstraint, Leg, Mcd, ModelConventions, Property, PropertyRef, Specialization, SpecializationCoverage, SpecializationDisjunction } from './mcd'
 import type { McdLayout, Position } from './layout'
 import type { McdAction, McdEditorState } from './mcdReducer'
 import { mcdReducer } from './mcdReducer'
@@ -136,6 +139,10 @@ function readProperty(node: YNode): Property {
   if (typeof size === 'number') {
     property.size = size
   }
+  const status = node.get('status')
+  if (isPropertyStatus(status)) {
+    property.status = status
+  }
   return property
 }
 
@@ -168,6 +175,9 @@ function readLeg(node: YNode): Leg {
   if (typeof role === 'string') {
     leg.role = role
   }
+  if (node.get('relative') === true) {
+    leg.relative = true
+  }
   return leg
 }
 
@@ -175,28 +185,63 @@ function readEntity(node: YNode): Entity {
   return { id: node.get('id') as string, name: node.get('name') as string, attributes: readRefs(node) }
 }
 
-function readAssociation(node: YNode): Association {
+/* Les sources d'une CIF sont des nœuds `{ id: legId }`, comme les filles d'une spécialisation. */
+function readCif(node: YNode): FunctionalConstraint {
   return {
+    id: node.get('id') as string,
+    sourceLegIds: firstOfEachId(node.get('sourceLegIds') as Y.Array<YNode>).map((source) => source.get('id') as string),
+    targetLegId: node.get('targetLegId') as string,
+  }
+}
+
+function readAssociation(node: YNode): Association {
+  const association: Association = {
     id: node.get('id') as string,
     name: node.get('name') as string,
     attributes: readRefs(node),
     legs: firstOfEachId(node.get('legs') as Y.Array<YNode>).map(readLeg),
   }
+  const cifs = node.get('cifs')
+  if (cifs instanceof Y.Array && cifs.length > 0) {
+    association.cifs = firstOfEachId(cifs as Y.Array<YNode>).map(readCif)
+  }
+  return association
 }
 
-/** Les trois listes du modèle, chacune une racine du document. */
+/*
+ * Les filles d'une spécialisation sont des nœuds `{ id: entityId }`,
+ * pour que deux rattachements simultanés fusionnent au lieu de s'écraser.
+ */
+function readSpecialization(node: YNode): Specialization {
+  return {
+    id: node.get('id') as string,
+    parentId: node.get('parentId') as string,
+    childIds: firstOfEachId(node.get('childIds') as Y.Array<YNode>).map((child) => child.get('id') as string),
+    coverage: node.get('coverage') as SpecializationCoverage,
+    disjunction: node.get('disjunction') as SpecializationDisjunction,
+  }
+}
+
+/** Les listes du modèle, chacune une racine du document. */
 interface McdRoots {
   properties: Y.Array<YNode>
   entities: Y.Array<YNode>
   associations: Y.Array<YNode>
+  specializations: Y.Array<YNode>
 }
 
 function readMcd(roots: McdRoots): Mcd {
-  return {
+  const mcd: Mcd = {
     properties: firstOfEachId(roots.properties).map(readProperty),
     entities: firstOfEachId(roots.entities).map(readEntity),
     associations: firstOfEachId(roots.associations).map(readAssociation),
   }
+  // Absent quand il est vide : un modèle sans héritage garde sa forme d'avant.
+  const specializations = firstOfEachId(roots.specializations).map(readSpecialization)
+  if (specializations.length > 0) {
+    mcd.specializations = specializations
+  }
+  return mcd
 }
 
 function readLayout(map: Y.Map<Position>): McdLayout {
@@ -217,7 +262,7 @@ function setIfChanged(node: YNode, key: string, value: string | number | boolean
 }
 
 /** Champ optionnel : absent du document quand il est absent du modèle. */
-function setOptional(node: YNode, key: string, value: string | number | undefined): void {
+function setOptional(node: YNode, key: string, value: string | number | boolean | undefined): void {
   if (value === undefined) {
     if (node.has(key)) {
       node.delete(key)
@@ -320,12 +365,16 @@ const PROPERTY_SHAPE: ListShape<Property> = {
     if (property.size !== undefined) {
       node.set('size', property.size)
     }
+    if (property.status !== undefined) {
+      node.set('status', property.status)
+    }
     return node
   },
   update: (node, property) => {
     setIfChanged(node, 'name', property.name)
     setIfChanged(node, 'type', property.type)
     setOptional(node, 'size', property.size)
+    setOptional(node, 'status', property.status)
   },
 }
 
@@ -339,12 +388,16 @@ const LEG_SHAPE: ListShape<Leg> = {
     if (leg.role !== undefined) {
       node.set('role', leg.role)
     }
+    if (leg.relative) {
+      node.set('relative', true)
+    }
     return node
   },
   update: (node, leg) => {
     setIfChanged(node, 'entityId', leg.entityId)
     setCardinality(node, leg.cardinality)
     setOptional(node, 'role', leg.role)
+    setOptional(node, 'relative', leg.relative)
   },
 }
 
@@ -363,6 +416,31 @@ const ENTITY_SHAPE: ListShape<Entity> = {
   },
 }
 
+const CHILD_SHAPE: ListShape<string> = {
+  id: (entityId) => entityId,
+  create: (entityId) => {
+    const node: YNode = new Y.Map()
+    node.set('id', entityId)
+    return node
+  },
+  update: () => {},
+}
+
+const CIF_SHAPE: ListShape<FunctionalConstraint> = {
+  id: (cif) => cif.id,
+  create: (cif) => {
+    const node: YNode = new Y.Map()
+    node.set('id', cif.id)
+    node.set('sourceLegIds', freshList(cif.sourceLegIds, CHILD_SHAPE))
+    node.set('targetLegId', cif.targetLegId)
+    return node
+  },
+  update: (node, cif) => {
+    reconcileList(node.get('sourceLegIds') as Y.Array<YNode>, cif.sourceLegIds, CHILD_SHAPE)
+    setIfChanged(node, 'targetLegId', cif.targetLegId)
+  },
+}
+
 const ASSOCIATION_SHAPE: ListShape<Association> = {
   id: (association) => association.id,
   create: (association) => {
@@ -371,12 +449,36 @@ const ASSOCIATION_SHAPE: ListShape<Association> = {
     node.set('name', association.name)
     node.set('attributes', freshList(association.attributes, REF_SHAPE))
     node.set('legs', freshList(association.legs, LEG_SHAPE))
+    if (association.cifs) node.set('cifs', freshList(association.cifs, CIF_SHAPE))
     return node
   },
   update: (node, association) => {
     setIfChanged(node, 'name', association.name)
     reconcileList(node.get('attributes') as Y.Array<YNode>, association.attributes, REF_SHAPE)
     reconcileList(node.get('legs') as Y.Array<YNode>, association.legs, LEG_SHAPE)
+    // Une association d'avant les CIF n'a pas encore de liste : elle naît à la première.
+    const cifs = node.get('cifs')
+    if (cifs instanceof Y.Array) reconcileList(cifs as Y.Array<YNode>, association.cifs ?? [], CIF_SHAPE)
+    else if (association.cifs) node.set('cifs', freshList(association.cifs, CIF_SHAPE))
+  },
+}
+
+const SPECIALIZATION_SHAPE: ListShape<Specialization> = {
+  id: (specialization) => specialization.id,
+  create: (specialization) => {
+    const node: YNode = new Y.Map()
+    node.set('id', specialization.id)
+    node.set('parentId', specialization.parentId)
+    node.set('childIds', freshList(specialization.childIds, CHILD_SHAPE))
+    node.set('coverage', specialization.coverage)
+    node.set('disjunction', specialization.disjunction)
+    return node
+  },
+  update: (node, specialization) => {
+    setIfChanged(node, 'parentId', specialization.parentId)
+    reconcileList(node.get('childIds') as Y.Array<YNode>, specialization.childIds, CHILD_SHAPE)
+    setIfChanged(node, 'coverage', specialization.coverage)
+    setIfChanged(node, 'disjunction', specialization.disjunction)
   },
 }
 
@@ -420,12 +522,28 @@ function actionSignature(action: McdAction): string | null {
       return action.gesture === undefined ? `${action.type}:${action.id}` : `GESTURE:${action.gesture}`
     case 'MOVE_NODES':
       return action.gesture === undefined ? null : `GESTURE:${action.gesture}`
+    case 'MOVE_UML_NODES':
+      if (action.gesture !== undefined) return `GESTURE:${action.gesture}`
+      return action.moves.length === 1 ? `${action.type}:${action.moves[0]!.id}` : null
     default:
       return null
   }
 }
 
 /* ------------------------------------------------------------------ */
+
+/**
+ * Aligne l'historique Yjs sur celui de l'état : le début commun reste,
+ * la suite est remplacée. On n'ajoute qu'en fin, donc deux pairs qui
+ * notent chacun un changement gardent les deux.
+ */
+function reconcileLog(array: Y.Array<ConventionLogEntry>, log: readonly ConventionLogEntry[]): void {
+  const current = array.toArray()
+  let shared = 0
+  while (shared < current.length && shared < log.length && JSON.stringify(current[shared]) === JSON.stringify(log[shared])) shared += 1
+  if (shared < current.length) array.delete(shared, current.length - shared)
+  if (shared < log.length) array.insert(shared, log.slice(shared).map((entry) => ({ ...entry, changes: entry.changes.map((change) => ({ ...change })) })))
+}
 
 export function createModelDoc(initial: McdEditorState, options: ModelDocOptions = {}): ModelDoc {
   const doc = new Y.Doc()
@@ -440,10 +558,54 @@ export function createModelDoc(initial: McdEditorState, options: ModelDocOptions
     properties: doc.getArray<YNode>('properties'),
     entities: doc.getArray<YNode>('entities'),
     associations: doc.getArray<YNode>('associations'),
+    specializations: doc.getArray<YNode>('specializations'),
   }
   const layoutMap = doc.getMap<Position>('layout')
+  // Disposition de la vue UML : une racine à part, qu'un pair d'avant ignore.
+  const umlLayoutMap = doc.getMap<Position>('umlLayout')
   const physicalMap = doc.getMap<string | boolean>('physical')
+  // Actions des clés et style du script (2.1) : une racine à part, qu'un
+  // pair plus ancien n'efface pas en réécrivant `physical`.
+  const sqlOptionsMap = doc.getMap<string>('sqlOptions')
   const placements = doc.getMap<string | null>('placements')
+  // Conventions du modèle : une racine à part, qu'un pair d'avant ignore
+  // sans l'effacer.
+  const conventionsMap = doc.getMap<string | boolean>('conventions')
+  // Règles de nommage (révision 2) : encore une racine à part. Un pair en
+  // 2.0.14 efface de `conventions` les clés qu'il ne connaît pas, il
+  // ignore celle-ci.
+  const namingMap = doc.getMap<string | boolean>('namingConventions')
+  // Historique des conventions : une racine de plus, qu'un ancien pair ignore.
+  const conventionsLogArray = doc.getArray<ConventionLogEntry>('conventionsLog')
+  function readConventionsLog(): ConventionLogEntry[] | undefined {
+    const log = parseConventionsLog(conventionsLogArray.toArray())
+    return log.length > 0 ? log : undefined
+  }
+  function readConventions(): ModelConventions | undefined {
+    const tableNames: Record<string, string> = {}
+    for (const [key, value] of conventionsMap) {
+      if (key.startsWith('table:') && typeof value === 'string') tableNames[key.slice(6)] = value
+    }
+    const keyNames: Record<string, string> = {}
+    for (const [key, value] of namingMap) {
+      if (key.startsWith('key:') && typeof value === 'string') keyNames[key.slice(4)] = value
+    }
+    return parseConventions({
+      sharedAttributeNames: conventionsMap.get('sharedAttributeNames'),
+      customTableNames: conventionsMap.get('customTableNames'),
+      pluralTables: conventionsMap.get('pluralTables'),
+      tableNames,
+      revision: namingMap.get('revision') === true ? 2 : undefined,
+      foreignKeyFormat: namingMap.get('foreignKeyFormat'),
+      singularKeys: namingMap.get('singularKeys'),
+      tableCase: namingMap.get('tableCase'),
+      tablePrefix: namingMap.get('tablePrefix'),
+      junctionNames: namingMap.get('junctionNames'),
+      columnCase: namingMap.get('columnCase'),
+      mldNotation: namingMap.get('mldNotation'),
+      keyNames,
+    })
+  }
   function readPhysical() {
     const dialect = physicalMap.get('dialect')
     if (!dialect) return undefined
@@ -452,10 +614,22 @@ export function createModelDoc(initial: McdEditorState, options: ModelDocOptions
       if (key.startsWith('type:') && typeof value === 'string') overrides[key.slice(5)] = value
       if (key.startsWith('identity:') && typeof value === 'boolean') identity[key.slice(9)] = value
     }
-    return parseMpdSettings({ dialect, overrides, identity }) ?? undefined
+    const foreignKeyActions: Record<string, Record<string, string>> = {}
+    for (const [key, value] of sqlOptionsMap) {
+      const [side, group] = key.startsWith('delete:') ? ['onDelete', key.slice(7)] : key.startsWith('update:') ? ['onUpdate', key.slice(7)] : [null, '']
+      if (side) foreignKeyActions[group] = { ...foreignKeyActions[group], [side]: value }
+    }
+    const sqlStyle = { quoting: sqlOptionsMap.get('quoting'), keywords: sqlOptionsMap.get('keywords'), constraintNames: sqlOptionsMap.get('constraintNames') }
+    return parseMpdSettings({ dialect, overrides, identity, inheritance: physicalMap.get('inheritance'), foreignKeyActions, sqlStyle }) ?? undefined
+  }
+  /** Vide : absente de l'état, comme dans un document d'avant. */
+  function readUmlLayout(): McdLayout | undefined {
+    return umlLayoutMap.size > 0 ? readLayout(umlLayoutMap) : undefined
   }
   function normalizedMcd() {
     const mcd = readMcd(roots), used = new Set<string>()
+    const conventions = readConventions()
+    if (conventions) mcd.conventions = conventions
     const owners = [...mcd.entities, ...mcd.associations]
     for (const owner of owners) owner.attributes = owner.attributes.filter(ref => {
       const claim = placements.get(ref.propertyId)
@@ -478,18 +652,50 @@ export function createModelDoc(initial: McdEditorState, options: ModelDocOptions
     reconcileList(roots.properties, state.mcd.properties, PROPERTY_SHAPE)
     reconcileList(roots.entities, state.mcd.entities, ENTITY_SHAPE)
     reconcileList(roots.associations, state.mcd.associations, ASSOCIATION_SHAPE)
+    reconcileList(roots.specializations, state.mcd.specializations ?? [], SPECIALIZATION_SHAPE)
     reconcileLayout(layoutMap, state.layout)
+    reconcileLayout(umlLayoutMap, state.umlLayout ?? {})
+    const conventions = state.mcd.conventions ?? {}
+    const conventionValues = new Map<string, string | boolean>()
+    if (conventions.sharedAttributeNames) conventionValues.set('sharedAttributeNames', true)
+    if (conventions.customTableNames) conventionValues.set('customTableNames', true)
+    if (conventions.pluralTables) conventionValues.set('pluralTables', conventions.pluralTables)
+    for (const [id, name] of Object.entries(conventions.tableNames ?? {})) conventionValues.set('table:' + id, name)
+    for (const key of conventionsMap.keys()) if (!conventionValues.has(key)) conventionsMap.delete(key)
+    for (const [key, value] of conventionValues) if (conventionsMap.get(key) !== value) conventionsMap.set(key, value)
+    const namingValues = new Map<string, string | boolean>()
+    if (conventions.revision === 2) namingValues.set('revision', true)
+    if (conventions.foreignKeyFormat) namingValues.set('foreignKeyFormat', conventions.foreignKeyFormat)
+    if (conventions.singularKeys) namingValues.set('singularKeys', true)
+    if (conventions.tableCase) namingValues.set('tableCase', conventions.tableCase)
+    if (conventions.tablePrefix) namingValues.set('tablePrefix', conventions.tablePrefix)
+    if (conventions.junctionNames) namingValues.set('junctionNames', conventions.junctionNames)
+    if (conventions.columnCase) namingValues.set('columnCase', conventions.columnCase)
+    if (conventions.mldNotation) namingValues.set('mldNotation', conventions.mldNotation)
+    for (const [id, name] of Object.entries(conventions.keyNames ?? {})) namingValues.set('key:' + id, name)
+    for (const key of namingMap.keys()) if (!namingValues.has(key)) namingMap.delete(key)
+    for (const [key, value] of namingValues) if (namingMap.get(key) !== value) namingMap.set(key, value)
+    reconcileLog(conventionsLogArray, state.conventionsLog ?? [])
     if (state.mpd) {
       const values = new Map<string, string | boolean>([['dialect', state.mpd.dialect]])
+      if (state.mpd.inheritance) values.set('inheritance', state.mpd.inheritance)
       for (const [id, value] of Object.entries(state.mpd.overrides)) values.set('type:' + id, value)
       for (const [id, value] of Object.entries(state.mpd.identity ?? {})) values.set('identity:' + id, value)
       for (const key of physicalMap.keys()) if (!values.has(key)) physicalMap.delete(key)
       for (const [key, value] of values) if (physicalMap.get(key) !== value) physicalMap.set(key, value)
+      const options = new Map<string, string>()
+      for (const [group, actions] of Object.entries(state.mpd.foreignKeyActions ?? {})) {
+        if (actions.onDelete) options.set('delete:' + group, actions.onDelete)
+        if (actions.onUpdate) options.set('update:' + group, actions.onUpdate)
+      }
+      for (const [key, value] of Object.entries(state.mpd.sqlStyle ?? {})) if (value) options.set(key, value)
+      for (const key of sqlOptionsMap.keys()) if (!options.has(key)) sqlOptionsMap.delete(key)
+      for (const [key, value] of options) if (sqlOptionsMap.get(key) !== value) sqlOptionsMap.set(key, value)
     }
   }
 
   const undoManager = new Y.UndoManager(
-    [roots.properties, roots.entities, roots.associations, layoutMap, physicalMap, placements],
+    [roots.properties, roots.entities, roots.associations, roots.specializations, layoutMap, umlLayoutMap, physicalMap, sqlOptionsMap, placements, conventionsMap, namingMap, conventionsLogArray],
     {
       trackedOrigins: new Set([LOCAL_ORIGIN]),
       captureTimeout: MERGE_WINDOW_MS,
@@ -500,17 +706,22 @@ export function createModelDoc(initial: McdEditorState, options: ModelDocOptions
   // pas faire revalider le modèle, comme avant Yjs.
   let cachedMcd: Mcd = normalizedMcd()
   let cachedLayout: McdLayout = readLayout(layoutMap)
+  let cachedUmlLayout = readUmlLayout()
   let cachedPhysical = readPhysical()
-  let cachedState: McdEditorState = { mcd: cachedMcd, layout: cachedLayout, ...(cachedPhysical ? { mpd: cachedPhysical } : {}) }
+  let cachedLog = readConventionsLog()
+  let logDirty = false
+  const assemble = (): McdEditorState => ({ mcd: cachedMcd, layout: cachedLayout, ...(cachedPhysical ? { mpd: cachedPhysical } : {}), ...(cachedUmlLayout ? { umlLayout: cachedUmlLayout } : {}), ...(cachedLog ? { conventionsLog: cachedLog } : {}) })
+  let cachedState: McdEditorState = assemble()
   let mcdDirty = false
   let layoutDirty = false
+  let umlLayoutDirty = false
   let physicalDirty = false
   let changed = false
   let lastSignature: string | null = null
 
   const listeners = new Set<() => void>()
 
-  for (const root of [roots.properties, roots.entities, roots.associations]) {
+  for (const root of [roots.properties, roots.entities, roots.associations, roots.specializations]) {
     root.observeDeep(() => {
       mcdDirty = true
       changed = true
@@ -521,7 +732,12 @@ export function createModelDoc(initial: McdEditorState, options: ModelDocOptions
     changed = true
   })
   physicalMap.observe(() => { physicalDirty = true; changed = true })
+  sqlOptionsMap.observe(() => { physicalDirty = true; changed = true })
+  umlLayoutMap.observe(() => { umlLayoutDirty = true; changed = true })
   placements.observe(() => { mcdDirty = true; changed = true })
+  conventionsMap.observe(() => { mcdDirty = true; changed = true })
+  namingMap.observe(() => { mcdDirty = true; changed = true })
+  conventionsLogArray.observe(() => { logDirty = true; changed = true })
   // Une transaction, un avertissement : les observateurs se contentent
   // de marquer ce qui a bougé.
   doc.on('afterTransaction', () => {
@@ -535,7 +751,7 @@ export function createModelDoc(initial: McdEditorState, options: ModelDocOptions
   })
 
   const snapshot = (): McdEditorState => {
-    if (!mcdDirty && !layoutDirty && !physicalDirty) {
+    if (!mcdDirty && !layoutDirty && !physicalDirty && !umlLayoutDirty && !logDirty) {
       return cachedState
     }
     if (mcdDirty) {
@@ -547,7 +763,9 @@ export function createModelDoc(initial: McdEditorState, options: ModelDocOptions
       layoutDirty = false
     }
     if (physicalDirty) cachedPhysical = readPhysical()
-    cachedState = { mcd: cachedMcd, layout: cachedLayout, ...(cachedPhysical ? { mpd: cachedPhysical } : {}) }; physicalDirty = false
+    if (umlLayoutDirty) { cachedUmlLayout = readUmlLayout(); umlLayoutDirty = false }
+    if (logDirty) { cachedLog = readConventionsLog(); logDirty = false }
+    cachedState = assemble(); physicalDirty = false
     return cachedState
   }
 

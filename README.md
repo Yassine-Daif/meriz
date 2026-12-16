@@ -1,5 +1,11 @@
 # Meriz
 
+[![Licence AGPL 3.0](https://img.shields.io/badge/licence-AGPL--3.0-blue)](LICENSE)
+[![Dernière version](https://img.shields.io/github/v/release/Yassine-Daif/meriz?label=version)](https://github.com/Yassine-Daif/meriz/releases/latest)
+[![Étoiles GitHub](https://img.shields.io/github/stars/Yassine-Daif/meriz?style=flat&label=%C3%A9toiles)](https://github.com/Yassine-Daif/meriz/stargazers)
+
+**[Essayer Meriz en ligne](https://app.meriz.fr/)**, sans installation ni compte.
+
 Meriz est un outil libre de modélisation de bases de données par la méthode Merise. C'est une alternative moderne à AnalyseSI, pour apprendre, enseigner et concevoir une base de données.
 
 Vous dessinez le modèle conceptuel (MCD). Meriz le vérifie, puis en tire le modèle logique (MLD), le modèle physique (MPD), le SQL et du code Laravel ou Symfony. L'outil fonctionne dans le navigateur ou en logiciel installé, sous Windows, macOS et Linux. Un compte permet aussi de travailler en groupe et d'utiliser les classes, les cours et les devoirs.
@@ -15,6 +21,7 @@ L’application et le site sont disponibles en français et en anglais ([site an
 ## Modéliser, vérifier et générer
 
 - **Dictionnaire des propriétés.** Chaque donnée est définie une seule fois. Les propriétés sont regroupées par entité ou association, avec recherche, groupes repliables et déplacement par glisser-déposer ou au clavier, sans recréer les données. Les sélecteurs affichent les noms SQL réels et leurs paramètres ; les catégories conceptuelles restent dans le MCD et les réglages SQL dans le MPD.
+- **Épuration du dictionnaire.** Une colonne Relecture donne un statut à chaque propriété : à vérifier, synonyme, polysème, redondance ou propre. Meriz signale les cas probables, comme « prénom » et « prenom », un « nom » trop général ou un « nom_client » déjà porté par Client, avec un bouton pour les marquer. Les statuts se filtrent. C'est une aide à la relecture : rien n'est bloqué et la validité du modèle ne change pas.
 - **Éditeur de MCD.** Entités, associations, attributs, identifiants, pattes et cardinalités. Déplacement et sélection des éléments, annulation et rétablissement, commandes à la souris et au clavier.
 - **Vérification.** Les erreurs bloquantes et les avertissements s'affichent en direct. Un clic mène à l'élément concerné.
 - **MLD, MPD et SQL.** Ils suivent le MCD selon les règles de passage Merise. Le script SQL cible MySQL ou PostgreSQL, et les types restent modifiables colonne par colonne dans le MPD.
@@ -27,6 +34,8 @@ Le code généré pose la couche de données, pas une application complète. Il 
 
 Pour démarrer, le bouton « Découvrir avec l'exemple » ouvre le modèle Client passe Commande. Un modèle plus complet est fourni dans [examples/universite.meriz.json](examples/universite.meriz.json) : importez-le avec « Ouvrir un fichier ».
 
+Pour s'entraîner, le bouton « Banque d'exercices » propose douze cas, du club de sport à l'université, sur trois niveaux. Chaque cas a un énoncé avec ses règles de gestion et un corrigé vérifié par Meriz. On commence avec le dictionnaire des données déjà rempli, ou l'on ouvre directement le corrigé. Les corrigés sont dans [examples/exercices](examples/exercices), et les énoncés se relisent dans la page Apprendre.
+
 ## Une interface adaptée au niveau
 
 À la première ouverture d'un document, Meriz propose une interface Débutant ou Complète. Le choix est modifiable dans le profil et les préférences. Il est conservé dans le compte, ou sur l'appareil sans compte. Une préférence locale ne remplace pas celle d'un compte connecté.
@@ -36,17 +45,19 @@ L'interface Débutant garde le dictionnaire, les types courants sous leurs vrais
 ## Documents, compte et confort
 
 - **Documents nommés.** Plusieurs documents à créer, ouvrir, renommer, dupliquer et supprimer depuis l'accueil. Sans compte, ils sont enregistrés sur cet appareil. Connecté, vos documents personnels sont synchronisés avec votre compte.
-- **Fichiers.** Import et export au format `.meriz.json`, nom du document compris, et export du MCD en PNG.
+- **Fichiers.** Import et export au format `.meriz.json`, nom du document compris, et export du MCD en PNG, SVG ou PDF. Le SVG s'affiche net à tout zoom dans un navigateur, mais Inkscape ou Illustrator ne le voient pas comme des formes éditables : le schéma y est du HTML dans un `foreignObject`. Le PDF tient sur une page A4, en thème clair, à environ 300 dpi, sans texte sélectionnable.
+- **Partage par lien.** Le menu Fichier copie un lien qui porte le modèle entier, positions comprises, compressé dans le fragment de l'adresse. Le serveur ne reçoit rien. Le lien s'ouvre sans compte, en lecture seule, et « Garder une copie » en fait un document. C'est une copie figée, pas un document partagé en direct. Limite : 32 000 caractères. Au-delà, on partage un fichier.
 - **Compte optionnel.** Inscription, connexion et déconnexion. La modélisation et la génération restent utilisables sans compte. Les classes, les groupes et le partage passent par le serveur.
 - **Accès au compte.** Vérification de l'adresse email, renvoi du lien de vérification et réinitialisation d'un mot de passe oublié par email.
 - **Profil.** Prénom, nom, pastille personnalisée, présentation et contact. La présentation et le contact se partagent au choix avec les classes. L'email de connexion reste privé.
 - **Mes données.** Export des données du compte en JSON et suppression définitive du compte après confirmation du mot de passe. Les médias envoyés figurent dans l'export par leur adresse de téléchargement, pas par une copie des fichiers.
 - **Thème et confort.** Thème clair, sombre ou celui du système, taille de l'interface réglable, navigation au clavier et focus visible. Les préférences regroupent la langue, le thème, la taille et l’activation des animations. Le choix est mémorisé sur l'appareil et respecte la réduction des mouvements du système.
+- **Mises à jour sans perte.** Un bandeau signale une nouvelle version en ligne et recharge seulement quand le travail est enregistré ou gardé sur l'appareil. Une maintenance annoncée s'affiche avec un compte à rebours. Pendant la coupure, une fenêtre explique que les modifications restent sur l'appareil, et elles repartent au retour du serveur. Une version trop ancienne pour écrire (426) garde aussi ses modifications en file. Limite : un document de groupe non envoyé n'est gardé que dans l'onglet ouvert.
 
 ## Enseigner et apprendre en classe
 
 - **Accueil selon le rôle.** Documents récents, classes et travail à faire pour l'élève, rendus à corriger pour le prof. L'élève retrouve aussi ses devoirs dans « Mon travail », toutes classes confondues.
-- **Classes.** Un élève rejoint une classe avec le code donné par son prof et retrouve ses camarades. Un prof crée ses classes, partage leur code et gère les membres. L'inscription distingue professeur, élève ou étudiant, professionnel et particulier. La catégorie déclarée n'accorde aucun droit. L'activation du rôle professeur demande un email vérifié et un statut enseignant attesté. Une invitation nominative d'un référent d'établissement vérifié permet cette activation, y compris avec une adresse de contact personnelle. Les raccordements RENATER, eduGAIN et ENT/GAR restent à établir : aucune connexion institutionnelle n'est annoncée comme disponible.
+- **Classes.** Un élève rejoint une classe avec le code donné par son prof et retrouve ses camarades. Un prof crée ses classes, partage leur code et gère les membres. L'inscription distingue professeur, élève ou étudiant, professionnel et particulier. Une personne qui choisit Professeur s'inscrit avec son adresse scolaire ou universitaire et active automatiquement son espace en confirmant l'email reçu. Les élèves conservent leur rôle après confirmation de leur adresse. Aucune invitation ni validation manuelle n'est demandée pour ce parcours. Les raccordements RENATER, eduGAIN et ENT/GAR restent à établir : aucune connexion institutionnelle n'est annoncée comme disponible.
 - **Devoirs.** Le prof prépare un exercice ou un examen avec un énoncé, une image éventuelle, une date limite facultative, un modèle de base et un corrigé. Il publie le devoir et choisit quand rendre le corrigé accessible aux élèves.
 - **Travail et rendus.** L'élève commence depuis la base du devoir, ou un modèle vide, puis dépose son rendu. Il peut le remettre à jour tant qu'il n'est pas noté. Le prof consulte le rendu, attribue une note et une appréciation. Un rendu noté est verrouillé, et retirer la note le rouvre.
 - **Aide à la correction automatique.** Le rendu est comparé au corrigé : entités, associations et attributs retrouvés, manquants ou supplémentaires, différences de types, d'identifiants et de cardinalités. Meriz propose une note indicative sur 20, que le prof peut reprendre ou modifier. La comparaison relève des points à vérifier, elle ne remplace pas le jugement du prof.
@@ -54,6 +65,8 @@ L'interface Débutant garde le dictionnaire, les types courants sous leurs vrais
 - **Cours en blocs.** Le prof compose et réordonne des titres, du texte, des liens, des images, des vidéos et des pistes audio, puis publie le cours pour sa classe. L'audio peut être envoyé ou enregistré au microphone. Les vidéos reconnues sont intégrées depuis YouTube, Vimeo ou Dailymotion, les autres adresses restent des liens.
 
 - **Interface des exercices.** Le professeur choisit les vues et les exports accessibles dans un devoir, prévisualise l'interface élève et peut débloquer des outils pendant une séance. Ces réglages priment sur le niveau personnel. Ils encadrent l'interface Meriz, sans bloquer les outils extérieurs.
+- **Mode examen.** Depuis l'onglet « Examen » d'un devoir publié, le prof lance l'épreuve et choisit les outils laissés aux élèves : page Apprendre, boutons copier, export en image, export du fichier. Pendant l'examen, le serveur ferme tout le reste aux élèves de la classe : documents personnels, groupes, cours, autres devoirs. Après son rendu, le travail d'un élève est figé jusqu'à l'arrêt. Le prof lit un journal de la séance : ouvertures, enregistrements, rendus, actions refusées, et sorties d'onglet.
+  Limites assumées. Une page web ne verrouille pas l'ordinateur : l'élève garde les autres onglets, les autres logiciels et son téléphone. Les sorties d'onglet sont signalées par le navigateur, marquées comme telles dans le journal. Elles peuvent manquer ou être imitées, ce sont des indices, pas des preuves. Un élève absent de la séance est lui aussi restreint dans Meriz tant que l'examen tourne.
 - **Regroupements et années.** Les classes peuvent être classées dans des regroupements personnels nommés, avec une année scolaire, une recherche et des filtres d'archivage. Ce classement ne change pas les permissions des classes.
 - **Bibliothèque pédagogique.** Un cours ou un devoir peut être conservé avec ses médias dans une bibliothèque privée, puis diffusé à plusieurs classes ou regroupements. Chaque classe garde ses rendus, notes et échéances. Les mises à jour des copies restent explicites et un corrigé remplacé doit être libéré à nouveau.
 - **Nouvelle année.** Un regroupement de classes peut être recréé pour une autre année, avec de nouveaux codes et les ressources choisies en brouillon. Les anciens élèves et leurs résultats ne sont pas repris.
@@ -169,6 +182,18 @@ scripts/         gestion et vérification des numéros de version
 ```
 
 Une règle guide le code : le modèle MCD est la source de vérité pour la modélisation. C'est une structure de données pure, sans dépendance à React Flow. Les positions du dessin vivent à part. Les tests couvrent notamment les règles Merise, la génération de code, la comparaison des modèles, la synchronisation et les échanges avec l'API.
+
+## Soutenir Meriz
+
+Meriz est gratuit et libre. L'hébergement coûte environ 70 € par an : le serveur qui fait tourner l'application, les comptes et les classes, plus le nom de domaine meriz.fr. Un don ponctuel sur [Ko-fi](https://ko-fi.com/meriz_app) aide à le couvrir. Ko-fi ne prend pas de commission sur les dons ponctuels, seuls les frais du prestataire de paiement s'appliquent.
+
+Sans dépenser d'argent, vous aidez aussi :
+
+- en mettant une étoile au dépôt, ce qui aide d'autres profs et étudiants à trouver Meriz ;
+- en parlant de Meriz à vos collègues ou à votre promotion ;
+- en signalant un problème dans les [issues](https://github.com/Yassine-Daif/meriz/issues) ou par le [formulaire de contact](https://meriz.fr/contact.html).
+
+Plus de détails sur [la page Soutenir](https://meriz.fr/soutenir.html).
 
 ## Licence
 

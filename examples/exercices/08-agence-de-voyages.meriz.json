@@ -1,0 +1,317 @@
+{
+  "format": "meriz-mcd",
+  "version": 2,
+  "name": "Agence de voyages",
+  "mcd": {
+    "properties": [
+      {
+        "id": "prop-numero-client",
+        "name": "numeroClient",
+        "type": "entier"
+      },
+      {
+        "id": "prop-nom-client",
+        "name": "nomClient",
+        "type": "texte",
+        "size": 50
+      },
+      {
+        "id": "prop-email-client",
+        "name": "emailClient",
+        "type": "texte",
+        "size": 100
+      },
+      {
+        "id": "prop-numero-depart",
+        "name": "numeroDepart",
+        "type": "entier"
+      },
+      {
+        "id": "prop-date-depart",
+        "name": "dateDepart",
+        "type": "date"
+      },
+      {
+        "id": "prop-places-offertes",
+        "name": "placesOffertes",
+        "type": "entier"
+      },
+      {
+        "id": "prop-code-voyage",
+        "name": "codeVoyage",
+        "type": "texte",
+        "size": 10
+      },
+      {
+        "id": "prop-intitule-voyage",
+        "name": "intituleVoyage",
+        "type": "texte",
+        "size": 100
+      },
+      {
+        "id": "prop-prix-voyage",
+        "name": "prixVoyage",
+        "type": "decimal"
+      },
+      {
+        "id": "prop-code-pays",
+        "name": "codePays",
+        "type": "texte",
+        "size": 3
+      },
+      {
+        "id": "prop-nom-pays",
+        "name": "nomPays",
+        "type": "texte",
+        "size": 50
+      },
+      {
+        "id": "prop-numero-guide",
+        "name": "numeroGuide",
+        "type": "entier"
+      },
+      {
+        "id": "prop-nom-guide",
+        "name": "nomGuide",
+        "type": "texte",
+        "size": 50
+      },
+      {
+        "id": "prop-langue-guide",
+        "name": "langueGuide",
+        "type": "texte",
+        "size": 30
+      },
+      {
+        "id": "prop-nombre-places",
+        "name": "nombrePlaces",
+        "type": "entier"
+      }
+    ],
+    "entities": [
+      {
+        "id": "ent-client",
+        "name": "Client",
+        "attributes": [
+          {
+            "propertyId": "prop-numero-client",
+            "isIdentifier": true
+          },
+          {
+            "propertyId": "prop-nom-client",
+            "isIdentifier": false
+          },
+          {
+            "propertyId": "prop-email-client",
+            "isIdentifier": false
+          }
+        ]
+      },
+      {
+        "id": "ent-depart",
+        "name": "Depart",
+        "attributes": [
+          {
+            "propertyId": "prop-numero-depart",
+            "isIdentifier": true
+          },
+          {
+            "propertyId": "prop-date-depart",
+            "isIdentifier": false
+          },
+          {
+            "propertyId": "prop-places-offertes",
+            "isIdentifier": false
+          }
+        ]
+      },
+      {
+        "id": "ent-voyage",
+        "name": "Voyage",
+        "attributes": [
+          {
+            "propertyId": "prop-code-voyage",
+            "isIdentifier": true
+          },
+          {
+            "propertyId": "prop-intitule-voyage",
+            "isIdentifier": false
+          },
+          {
+            "propertyId": "prop-prix-voyage",
+            "isIdentifier": false
+          }
+        ]
+      },
+      {
+        "id": "ent-pays",
+        "name": "Pays",
+        "attributes": [
+          {
+            "propertyId": "prop-code-pays",
+            "isIdentifier": true
+          },
+          {
+            "propertyId": "prop-nom-pays",
+            "isIdentifier": false
+          }
+        ]
+      },
+      {
+        "id": "ent-guide",
+        "name": "Guide",
+        "attributes": [
+          {
+            "propertyId": "prop-numero-guide",
+            "isIdentifier": true
+          },
+          {
+            "propertyId": "prop-nom-guide",
+            "isIdentifier": false
+          },
+          {
+            "propertyId": "prop-langue-guide",
+            "isIdentifier": false
+          }
+        ]
+      }
+    ],
+    "associations": [
+      {
+        "id": "asso-reserver",
+        "name": "reserver",
+        "attributes": [
+          {
+            "propertyId": "prop-nombre-places",
+            "isIdentifier": false
+          }
+        ],
+        "legs": [
+          {
+            "id": "leg-reserver-client",
+            "entityId": "ent-client",
+            "cardinality": {
+              "min": 0,
+              "max": "n"
+            }
+          },
+          {
+            "id": "leg-reserver-depart",
+            "entityId": "ent-depart",
+            "cardinality": {
+              "min": 0,
+              "max": "n"
+            }
+          }
+        ]
+      },
+      {
+        "id": "asso-proposer",
+        "name": "proposer",
+        "attributes": [],
+        "legs": [
+          {
+            "id": "leg-proposer-depart",
+            "entityId": "ent-depart",
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            }
+          },
+          {
+            "id": "leg-proposer-voyage",
+            "entityId": "ent-voyage",
+            "cardinality": {
+              "min": 1,
+              "max": "n"
+            }
+          }
+        ]
+      },
+      {
+        "id": "asso-visiter",
+        "name": "visiter",
+        "attributes": [],
+        "legs": [
+          {
+            "id": "leg-visiter-voyage",
+            "entityId": "ent-voyage",
+            "cardinality": {
+              "min": 1,
+              "max": "n"
+            }
+          },
+          {
+            "id": "leg-visiter-pays",
+            "entityId": "ent-pays",
+            "cardinality": {
+              "min": 0,
+              "max": "n"
+            }
+          }
+        ]
+      },
+      {
+        "id": "asso-accompagner",
+        "name": "accompagner",
+        "attributes": [],
+        "legs": [
+          {
+            "id": "leg-accompagner-depart",
+            "entityId": "ent-depart",
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            }
+          },
+          {
+            "id": "leg-accompagner-guide",
+            "entityId": "ent-guide",
+            "cardinality": {
+              "min": 0,
+              "max": "n"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "layout": {
+    "ent-client": {
+      "x": 0,
+      "y": 420
+    },
+    "ent-depart": {
+      "x": 460,
+      "y": 420
+    },
+    "ent-voyage": {
+      "x": 460,
+      "y": 60
+    },
+    "ent-pays": {
+      "x": 920,
+      "y": 60
+    },
+    "ent-guide": {
+      "x": 920,
+      "y": 420
+    },
+    "asso-reserver": {
+      "x": 230,
+      "y": 300
+    },
+    "asso-proposer": {
+      "x": 500,
+      "y": 270
+    },
+    "asso-visiter": {
+      "x": 700,
+      "y": 0
+    },
+    "asso-accompagner": {
+      "x": 700,
+      "y": 330
+    }
+  }
+}

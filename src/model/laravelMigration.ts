@@ -20,7 +20,10 @@ const list = (names: string[]) => names.length === 1 ? phpString(names[0]!) : ph
 export function foreignStatements(table: SchemaTable, schema: CodeSchema, groups: Set<string>): string[] {
   return foreignGroups(table).filter(group => groups.has(group.group)).map(({ columns }) => {
     const target = schema.tables.find(candidate => candidate.id === columns[0]?.foreignKey?.targetTableId)
-    return `$table->foreign(${list(columns.map(c => c.columnName))})->references(${list(columns.map(c => c.foreignKey!.referencedColumn))})->on(${phpString(target?.tableName ?? '')});`
+    // ON DELETE / ON UPDATE choisis dans la vue MPD.
+    const actions = columns[0]?.foreignKey?.actions
+    const action = (method: string, value: string | undefined) => value ? `->${method}(${phpString(value.replace('-', ' '))})` : ''
+    return `$table->foreign(${list(columns.map(c => c.columnName))})->references(${list(columns.map(c => c.foreignKey!.referencedColumn))})->on(${phpString(target?.tableName ?? '')})${action('onDelete', actions?.onDelete)}${action('onUpdate', actions?.onUpdate)};`
   })
 }
 

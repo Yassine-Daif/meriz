@@ -25,7 +25,8 @@ it('les pages de la vitrine possèdent des liens et des ancres internes valides'
     }
   }
   expect(errors).toEqual([])
-})
+  // Plus de 70 pages à lire : sous la charge de toute la suite, 5 s ne suffisent pas.
+}, 30_000)
 it('les cinq pages anglaises ont une langue, un titre et des alternatives françaises', () => {
   for (const file of pages(join(site, 'en'))) {
     const html = readFileSync(file, 'utf8')

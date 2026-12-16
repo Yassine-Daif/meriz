@@ -7,6 +7,7 @@ import { useState } from 'react'
 import { useSession } from './sessionContext'
 import { Avatar } from './ui/Avatar'
 import { Button } from './ui/Button'
+import { StatusPageLink } from './StatusPageLink'
 
 
 interface AccountStatusProps {
@@ -101,6 +102,7 @@ export function AccountStatus({
           <span className="text-sm text-ink-soft">
             <span aria-hidden="true">⚠ </span>
             {t("Serveur de comptes injoignable")}</span>
+          {!compact && <StatusPageLink label={t("État du service")} className="text-sm" />}
           <Button type="button" size="sm" onClick={retry}>
             {t("Réessayer")}</Button>
         </>

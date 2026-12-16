@@ -29,6 +29,8 @@ import type { CollaborationInfo } from './useCollaboration'
  */
 export type EditorTarget =
   | { kind: 'document' }
+  /** Un modèle reçu par lien : une copie figée, consultée sans compte. */
+  | { kind: 'shared' }
   | {
       kind: 'assignment'
       classroomId: string
@@ -65,6 +67,8 @@ export type EditorTarget =
       groupId: string
       groupName: string
       documentId: string
+      /** Le créateur du groupe : lui seul change les conventions. */
+      creatorId?: number
     }
   /** Le travail d'un élève, corrigé à deux par son prof. */
   | {
@@ -105,16 +109,16 @@ export function collaborationFor(
     avatarFg: user.avatarFg,
   }
   if (target.kind === 'work' && target.live) {
-    return { documentId, me, role: 'owner' }
+    return { documentId, me, role: 'owner', conventionsOwnerId: me.id }
   }
   if (target.kind === 'review' && target.live !== null) {
     return { documentId: target.live.documentId, me, role: 'observer', ownerId: target.live.studentId }
   }
   if (target.kind === 'coedit') {
-    return { documentId: target.documentId, me, role: 'guest', ownerId: target.studentId }
+    return { documentId: target.documentId, me, role: 'guest', ownerId: target.studentId, conventionsOwnerId: target.studentId }
   }
   if (target.kind === 'group') {
-    return { documentId: target.documentId, me, role: 'member' }
+    return { documentId: target.documentId, me, role: 'member', ...(target.creatorId !== undefined ? { conventionsOwnerId: target.creatorId } : {}) }
   }
   return undefined
 }
@@ -185,6 +189,15 @@ export function editorChrome(target: EditorTarget): EditorChrome {
   switch (target.kind) {
     case 'document':
       return { canRename: true, documentActions: true, readOnly: false }
+    case 'shared':
+      // Rien ne s'enregistre : garder le modèle passe par « Garder une copie ».
+      return {
+        contentLabel: t("Lien partagé"),
+        backLabel: t("Retour à l'accueil"),
+        canRename: false,
+        documentActions: false,
+        readOnly: true,
+      }
     case 'assignment':
       return {
         contentLabel: FIELD_LABEL[target.field],
@@ -248,7 +261,7 @@ export function editorChrome(target: EditorTarget): EditorChrome {
  * revient par la porte d'entrée, celle de la page d'origine.
  */
 export function returnTarget(target: EditorTarget): { page: ConnectedPage; opening: Opening } | null {
-  if (target.kind === "document") {
+  if (target.kind === "document" || target.kind === 'shared') {
     return null
   }
   if (target.kind === 'group') {

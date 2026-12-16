@@ -18,16 +18,19 @@ interface BadgeProps {
   tone?: BadgeTone
   children: ReactNode
   className?: string
+  /** Texte entier, quand la pastille peut être coupée. */
+  title?: string
 }
 
 /**
  * Pastille de provenance ou d'état. Le texte porte toujours le sens :
  * la couleur n'est qu'un repère en plus.
  */
-export function Badge({ tone = 'neutral', children, className }: BadgeProps) {
+export function Badge({ tone = 'neutral', children, className, title }: BadgeProps) {
   useLanguage()
   return (
     <span
+      title={title}
       className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-xs font-medium whitespace-nowrap ${TONES[tone]} ${className ?? ''}`}
     >
       {children}

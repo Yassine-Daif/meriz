@@ -20,6 +20,17 @@ export interface CommentPosition {
   y: number
 }
 
+/**
+ * Objet du schéma auquel une bulle est accrochée, et son décalage depuis
+ * le coin de cet objet. La bulle suit l'objet. Sans lui, elle retombe sur
+ * sa dernière position absolue.
+ */
+export interface CommentAnchor {
+  id: string
+  dx: number
+  dy: number
+}
+
 export interface Comment {
   id: string
   documentId: string
@@ -29,6 +40,8 @@ export interface Comment {
   canDelete?: boolean
   /** Bulle posée sur le schéma, ou null pour un commentaire général. */
   position: CommentPosition | null
+  /** Absent d'un ancien serveur ; null pour une bulle libre. */
+  anchor?: CommentAnchor | null
   resolved: boolean
   resolvedAt: string | null
   /**
@@ -47,6 +60,7 @@ export interface CommentDraft {
   drawing?: CommentPosition[] | null
   body: string
   position: CommentPosition | null
+  anchor?: CommentAnchor | null
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -71,6 +85,17 @@ function parsePosition(raw: unknown): CommentPosition | null | undefined {
     return undefined
   }
   return { x: raw.x as number, y: raw.y as number }
+}
+
+/** Identifiant d'objet accepté par le serveur pour une ancre. */
+export const ANCHOR_ID = /^[A-Za-z0-9_-]{1,64}$/
+
+/** Une ancre, rien, ou illisible : comme `parsePosition`. */
+function parseAnchor(raw: unknown): CommentAnchor | null | undefined {
+  if (raw === undefined || raw === null) return null
+  if (!isRecord(raw) || typeof raw.id !== 'string' || !ANCHOR_ID.test(raw.id)
+    || !Number.isFinite(raw.dx) || !Number.isFinite(raw.dy)) return undefined
+  return { id: raw.id, dx: raw.dx as number, dy: raw.dy as number }
 }
 
 export function parseComment(raw: unknown): Comment | null {
@@ -102,6 +127,8 @@ export function parseComment(raw: unknown): Comment | null {
   }
   if (raw.drawing !== undefined && raw.drawing !== null && readDrawing(raw.drawing) === null) return null
   if (raw.parent_id !== undefined && raw.parent_id !== null && typeof raw.parent_id !== 'string') return null
+  const anchor = parseAnchor(raw.anchor)
+  if (anchor === undefined) return null
   return {
     id: raw.id,
     documentId: raw.document_id,
@@ -110,6 +137,7 @@ export function parseComment(raw: unknown): Comment | null {
     ...(raw.drawing !== undefined ? { drawing: readDrawing(raw.drawing) } : {}),
     ...(typeof raw.can_delete === 'boolean' ? { canDelete: raw.can_delete } : {}),
     position,
+    ...(raw.anchor !== undefined ? { anchor } : {}),
     resolved: raw.resolved === true,
     resolvedAt,
     resolver,
@@ -184,12 +212,28 @@ export async function createComment(
       : { body: draft.body, position_x: draft.position.x, position_y: draft.position.y }
   if (draft.parentId) payload.parent_id = draft.parentId
   if (draft.drawing) payload.drawing = draft.drawing
+  if (draft.anchor && draft.position !== null) {
+    payload.anchor_id = draft.anchor.id
+    payload.anchor_dx = draft.anchor.dx
+    payload.anchor_dy = draft.anchor.dy
+  }
   const result = await client.request('POST', documentPath(documentId), payload)
   if (!result.ok) {
     // Le quota arrive en erreur de champ sur « body », le refus en 403
     // garde la phrase du serveur : rien à retraduire ici.
     return result
   }
+  const comment = parseComment(result.data)
+  return comment ? { ok: true, value: comment } : { ok: false, error: unexpectedResponse(result.status) }
+}
+
+/**
+ * Tient à jour la position absolue d'une bulle accrochée, après le
+ * déplacement de son objet : un ancien client ne lit que celle-là.
+ */
+export async function moveComment(client: ApiClient, commentId: string, position: CommentPosition): Promise<Outcome<Comment>> {
+  const result = await client.request('PATCH', commentPath(commentId, '/position'), { position_x: position.x, position_y: position.y })
+  if (!result.ok) return result
   const comment = parseComment(result.data)
   return comment ? { ok: true, value: comment } : { ok: false, error: unexpectedResponse(result.status) }
 }
@@ -243,10 +287,16 @@ function personName(person: PublicProfile): string {
 }
 
 /** Étiquette d'une bulle, pour un lecteur d'écran : le texte porte l'état. */
-export function pinLabel(comment: Comment, index: number): string {
+export function pinLabel(comment: Comment, index: number, replies = 0): string {
   const extract = comment.body.length > 60 ? `${comment.body.slice(0, 60)}…` : comment.body
   const state = comment.resolved ? t(", résolu") : ''
-  return t("Commentaire {0} de {1}{2} : « {3} »", [index + 1, personName(comment.author), state, extract])
+  const label = t("Commentaire {0} de {1}{2} : « {3} »", [index + 1, personName(comment.author), state, extract])
+  return replies === 0 ? label : label + ' ' + repliesLabel(replies)
+}
+
+/** « 1 réponse », « 3 réponses ». */
+export function repliesLabel(count: number): string {
+  return counted(count, 'réponse', 'réponses')
 }
 
 /**

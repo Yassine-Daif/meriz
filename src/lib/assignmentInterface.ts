@@ -22,3 +22,30 @@ export const INTERFACE_PRESETS: Readonly<Record<string, AssignmentInterface>> = 
   mld: { views: ['dictionnaire', 'mcd', 'mld'], export_image: true, export_model: true },
   complete: { views: [...WORK_VIEWS], export_image: true, export_model: true },
 }
+
+/** Les outils rendus par le prof pendant un examen (voir examApi.ts). */
+export interface ExamTools { learn: boolean; copy: boolean; export_image: boolean; export_model: boolean }
+
+/** Ce qu'un éditeur permet, une fois l'exercice et l'examen combinés. */
+export interface EffectiveTools {
+  views: readonly ViewId[]
+  exportImage: boolean
+  exportModel: boolean
+  copy: boolean
+}
+
+/**
+ * L'examen ne fait que retirer : il ne rend jamais une vue ou un export
+ * que l'interface de l'exercice avait fermé.
+ */
+export function effectiveTools(views: readonly ViewId[], settings: AssignmentInterface | null | undefined, exam: ExamTools | null | undefined): EffectiveTools {
+  const exportImage = settings?.export_image ?? true
+  const exportModel = settings?.export_model ?? true
+  if (!exam) return { views, exportImage, exportModel, copy: true }
+  return {
+    views: exam.learn ? views : views.filter(view => view !== 'apprendre'),
+    exportImage: exportImage && exam.export_image,
+    exportModel: exportModel && exam.export_model,
+    copy: exam.copy,
+  }
+}

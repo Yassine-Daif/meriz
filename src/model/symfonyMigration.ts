@@ -29,9 +29,11 @@ function statements(sql: string): string[] {
 }
 
 export function symfonyMigrationFile(schema: CodeSchema, dialect: SqlDialect): GeneratedFile {
-  const up = statements(mpdToSql(schema.physicalTables, dialect, { includeDrops: false }))
+  // Doctrine règle lui-même les clés étrangères de SQLite : pas de PRAGMA.
+  const up = statements(mpdToSql(schema.physicalTables, dialect, { includeDrops: false })).filter((sql) => !sql.startsWith('PRAGMA'))
   const down = [
-    ...foreignConstraints(schema.physicalTables).map(({ table, name }) =>
+    // SQLite ne retire pas une contrainte seule : elle part avec sa table.
+    ...(dialect === 'sqlite' ? [] : foreignConstraints(schema.physicalTables)).map(({ table, name }) =>
       'ALTER TABLE ' + quoteSqlName(table.name, dialect) + (dialect === 'mysql' ? ' DROP FOREIGN KEY ' : ' DROP CONSTRAINT ') + quoteSqlName(name, dialect)),
     ...sortForCreation(schema.physicalTables).reverse().map(table => 'DROP TABLE IF EXISTS ' + quoteSqlName(table.name, dialect)),
   ]

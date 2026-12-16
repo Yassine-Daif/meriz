@@ -4,9 +4,10 @@ import type { SqlDialect } from './mpd'
 /** Noms SQL réels ; pas de traductions ni de pseudo-types dans les sélecteurs. */
 export const MYSQL_TYPES = ['VARCHAR', 'CHAR', 'TEXT', 'INT', 'BIGINT', 'SMALLINT', 'TINYINT', 'DECIMAL', 'FLOAT', 'DOUBLE', 'BOOLEAN', 'DATE', 'TIME', 'DATETIME', 'TIMESTAMP', 'JSON', 'BLOB', 'VARBINARY', 'ENUM'] as const
 export const POSTGRES_TYPES = ['VARCHAR', 'CHAR', 'TEXT', 'INTEGER', 'BIGINT', 'SMALLINT', 'NUMERIC', 'REAL', 'DOUBLE PRECISION', 'BOOLEAN', 'DATE', 'TIME', 'TIMESTAMP', 'TIMESTAMP WITH TIME ZONE', 'UUID', 'JSON', 'JSONB', 'BYTEA'] as const
-export type SqlTypeName = (typeof MYSQL_TYPES)[number] | (typeof POSTGRES_TYPES)[number]
+export const SQLITE_TYPES = ['INTEGER', 'TEXT', 'REAL', 'NUMERIC', 'BLOB'] as const
+export type SqlTypeName = (typeof MYSQL_TYPES)[number] | (typeof POSTGRES_TYPES)[number] | (typeof SQLITE_TYPES)[number]
 export interface SqlTypeSpec { name: SqlTypeName; length?: number; precision?: number; scale?: number; values?: string[]; unsigned?: boolean }
-export const sqlTypeNames = (dialect: SqlDialect): readonly SqlTypeName[] => dialect === 'mysql' ? MYSQL_TYPES : POSTGRES_TYPES
+export const sqlTypeNames = (dialect: SqlDialect): readonly SqlTypeName[] => dialect === 'mysql' ? MYSQL_TYPES : dialect === 'sqlite' ? SQLITE_TYPES : POSTGRES_TYPES
 export const isIntegerType = (name: string) => ['INT', 'INTEGER', 'SMALLINT', 'TINYINT', 'BIGINT'].includes(name)
 export const hasLength = (name: string) => ['VARCHAR', 'CHAR', 'VARBINARY'].includes(name)
 export const hasPrecision = (name: string) => name === 'DECIMAL' || name === 'NUMERIC'
@@ -25,7 +26,7 @@ export function parseSqlType(raw: string): SqlTypeSpec | null {
   const aliases: Record<string, SqlTypeName> = { BOOL: 'BOOLEAN', 'CHARACTER VARYING': 'VARCHAR', 'CHARACTER': 'CHAR', 'TIMESTAMP WITHOUT TIME ZONE': 'TIMESTAMP', 'DOUBLE PRECISION': 'DOUBLE PRECISION' }
   const spelling = match[1]!.trim().replace(/\s+/g, ' ').toUpperCase()
   const name = aliases[spelling] ?? spelling
-  if (![...MYSQL_TYPES, ...POSTGRES_TYPES].includes(name as SqlTypeName)) return null
+  if (![...MYSQL_TYPES, ...POSTGRES_TYPES, ...SQLITE_TYPES].includes(name as SqlTypeName)) return null
   const spec: SqlTypeSpec = { name: name as SqlTypeName }
   const args = match[2]
   if (hasLength(name)) {
@@ -64,9 +65,24 @@ export function conceptualTypeFor(spec: SqlTypeSpec): AttributeType {
 export function sqlTypeForDialect(spec: SqlTypeSpec, dialect: SqlDialect): SqlTypeSpec | null {
   const mysql: Partial<Record<SqlTypeName, SqlTypeName>> = { INTEGER: 'INT', NUMERIC: 'DECIMAL', REAL: 'FLOAT', 'DOUBLE PRECISION': 'DOUBLE', BYTEA: 'BLOB' }
   const postgres: Partial<Record<SqlTypeName, SqlTypeName>> = { INT: 'INTEGER', TINYINT: 'SMALLINT', DECIMAL: 'NUMERIC', FLOAT: 'REAL', DOUBLE: 'DOUBLE PRECISION', DATETIME: 'TIMESTAMP', BLOB: 'BYTEA', VARBINARY: 'BYTEA' }
+  if (dialect === 'sqlite') return sqliteType(spec)
   const name = (dialect === 'mysql' ? mysql : postgres)[spec.name] ?? spec.name
   if (!sqlTypeNames(dialect).includes(name)) return null
   if (dialect === 'postgresql' && spec.unsigned) return null
   if (dialect === 'mysql' && hasPrecision(name) && ((spec.precision ?? 10) > 65 || (spec.scale ?? 2) > 30)) return null
   return { ...spec, name }
+}
+
+/**
+ * Type SQLite d'un type venu d'une autre base : l'affinité qui le range
+ * (INTEGER, TEXT, REAL, NUMERIC, BLOB). Sans longueur de texte ni
+ * UNSIGNED, que SQLite ignore.
+ */
+function sqliteType(spec: SqlTypeSpec): SqlTypeSpec {
+  if (isIntegerType(spec.name) || spec.name === 'BOOLEAN') return { name: 'INTEGER' }
+  // SQLite garde la précision écrite (NUMERIC(8,2)) à titre d'information.
+  if (hasPrecision(spec.name)) return { name: 'NUMERIC', ...(spec.precision !== undefined ? { precision: spec.precision, scale: spec.scale ?? 0 } : {}) }
+  if (['FLOAT', 'DOUBLE', 'REAL', 'DOUBLE PRECISION'].includes(spec.name)) return { name: 'REAL' }
+  if (['BLOB', 'BYTEA', 'VARBINARY'].includes(spec.name)) return { name: 'BLOB' }
+  return { name: 'TEXT' }
 }

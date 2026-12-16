@@ -39,7 +39,7 @@ describe('restauration de la session au démarrage', () => {
   })
 
   it('garde le jeton quand le serveur est injoignable ou débordé', () => {
-    for (const kind of ['network', 'server', 'rate_limited', 'storage'] as const) {
+    for (const kind of ['network', 'server', 'rate_limited', 'storage', 'outdated'] as const) {
       expect(failure(kind)).toEqual({ state: { status: 'offline' }, clearToken: false })
     }
   })

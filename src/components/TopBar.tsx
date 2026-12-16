@@ -1,4 +1,5 @@
 import { t } from "../i18n/runtime"
+import type { ImportModel } from './ModelImportDialog'
 import { useLanguage } from "../lib/useLanguage"
 import type { McdEditorState } from '../model/mcdReducer'
 import type { MpdSettings } from '../model/mpd'
@@ -8,7 +9,8 @@ import { FileActions } from './FileActions'
 import { DocumentNameField } from './DocumentNameField'
 import { SyncStatus } from './SyncStatus'
 
-import { ParticipantList } from './ParticipantList'
+import { PresenceRoster } from './PresenceRoster'
+import type { PresenceControls } from './PresenceRoster'
 import type { CollabUser, RemotePresence } from '../model/collabProvider'
 import { BackButton } from './ui/BackButton'
 import { Badge } from './ui/Badge'
@@ -31,6 +33,7 @@ interface TopBarProps {
   backLabel?: string
   onNewDocument?: () => void
   onImportFile?: (file: File) => Promise<string | null>
+  onImportModel?: ImportModel
   /** État de la sauvegarde automatique du document. */
   syncStatus: SaveStatus
   onRetrySync: () => void
@@ -42,6 +45,8 @@ interface TopBarProps {
   /** Co-édition : qui d'autre est là, en pastilles. */
   participants?: CollabUser[]
   others?: RemotePresence[]
+  /** Prof en tête, aller à une personne, la suivre. */
+  presence?: PresenceControls
   mcdVisible: boolean
   canUndo: boolean
   canRedo: boolean
@@ -80,6 +85,7 @@ export function TopBar({
   backLabel = t("Retour"),
   onNewDocument,
   onImportFile,
+  onImportModel,
   syncStatus,
   onRetrySync,
   cloud,
@@ -87,6 +93,7 @@ export function TopBar({
   readOnly = false,
   participants,
   others = [],
+  presence,
   mcdVisible,
   canUndo,
   canRedo,
@@ -114,7 +121,7 @@ export function TopBar({
           // Base ou corrigé d'un devoir : le titre vient du devoir, il ne
           // se renomme pas depuis l'outil de dessin.
           <p className="flex min-w-0 items-center gap-2">
-            {contentLabel && <Badge tone="accent">{contentLabel}</Badge>}
+            {contentLabel && <Badge tone="accent" title={contentLabel}>{contentLabel}</Badge>}
             <span className="truncate text-sm font-semibold text-ink">{documentName}</span>
           </p>
         )}
@@ -163,12 +170,17 @@ export function TopBar({
         mcdVisible={mcdVisible}
         onNewDocument={onNewDocument}
         onImportFile={onImportFile}
+        onImportModel={onImportModel}
       />
       {!readOnly && !saveDelegated && <SyncStatus status={syncStatus} onRetry={onRetrySync} cloud={cloud} />}
 
       </div>
       <div className="editor-personal-row">
-        {participants && participants.length > 0 && <div className="editor-participants"><ParticipantList participants={participants} others={others} /></div>}
+        {participants && <div className="editor-participants flex items-center gap-2" data-empty={participants.length === 0}>
+          {/* Distingue les autres de son propre compte, posé juste à côté. */}
+          <span className="hidden shrink-0 text-xs text-ink-soft lg:inline">{t("Avec vous")}</span>
+          <PresenceRoster participants={participants} others={others} teacherFirst={presence?.teacherFirst ?? true} following={presence?.following ?? null} onGoTo={presence?.onGoTo} onFollow={presence?.onFollow} />
+        </div>}
         <div className="editor-personal-actions"><AccountStatus compact /><PreferencesControl /></div>
       </div>
     </header>

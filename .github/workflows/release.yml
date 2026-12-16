@@ -101,6 +101,8 @@ jobs:
                 'Les versions 1.0.x doivent installer cette version une première fois.',
                 '',
                 'Téléchargements : https://meriz.fr/telecharger.html',
+                '',
+                'Meriz vous est utile ? Une étoile sur GitHub aide d’autres profs à le trouver.',
               ].join('\n'),
             });
             return data.id;
@@ -153,6 +155,7 @@ jobs:
           VITE_REVERB_HOST: api.meriz.fr
           VITE_REVERB_PORT: '443'
           VITE_REVERB_SCHEME: https
+          VITE_STATUS_URL: https://status.meriz.fr
         with:
           releaseId: ${{ needs.prepare.outputs.release_id }}
           tagName: ${{ needs.prepare.outputs.tag }}

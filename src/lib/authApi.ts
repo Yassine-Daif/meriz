@@ -4,6 +4,10 @@ import { DEFAULT_AVATAR_BG, DEFAULT_AVATAR_FG, parseAvatarColor } from './color'
 import { unexpectedResponse } from './apiClient'
 import { parseInterfaceMode, parseUsageCategory } from './interfaceMode'
 import type { InterfaceMode, UsageCategory } from './interfaceMode'
+import { parseSupport } from './adFree'
+import { parsePreset } from './conventionsPreset'
+import type { ModelConventions } from '../model/mcd'
+import type { SupportStatus } from './adFree'
 
 /**
  * Appels de compte : inscription, connexion, profil, déconnexion.
@@ -44,6 +48,10 @@ export interface ApiUser {
   usageCategory?: UsageCategory | null
   teacherVerifiedAt?: string | null
   teacherVerificationSource?: string | null
+  /** Soutien et masquage des publicités. Absent d'un ancien serveur. */
+  support?: SupportStatus
+  /** « Mon réglage » des conventions, ou null. Absent : ancien serveur. */
+  conventionsPreset?: ModelConventions | null
 }
 
 export interface AuthSuccess {
@@ -61,6 +69,8 @@ export interface SignUpData extends Credentials {
   name: string
   firstName: string
   usageCategory?: UsageCategory
+  /** Demande de vérification prof, quand l'adresse n'est pas reconnue. */
+  teacherVerification?: { institution: string; message: string }
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -102,6 +112,8 @@ export function parseApiUser(raw: unknown): ApiUser | null {
   const bioShared = optionalFlag(raw.bio_shared)
   const contactShared = optionalFlag(raw.contact_shared)
   const emailVerifiedAt = optionalText(raw.email_verified_at)
+  const support = parseSupport(raw.support)
+  const conventionsPreset = raw.conventions_preset === undefined ? undefined : parsePreset(raw.conventions_preset)
   if (
     firstName === undefined ||
     bio === undefined ||
@@ -130,6 +142,8 @@ export function parseApiUser(raw: unknown): ApiUser | null {
     ...(raw.teacher_verification_source !== undefined ? { teacherVerificationSource: optionalText(raw.teacher_verification_source) ?? null } : {}),
     ...(raw.interface_mode !== undefined ? { interfaceMode: parseInterfaceMode(raw.interface_mode) } : {}),
     ...(raw.usage_category !== undefined ? { usageCategory: parseUsageCategory(raw.usage_category) } : {}),
+    ...(support ? { support } : {}),
+    ...(conventionsPreset !== undefined ? { conventionsPreset } : {}),
   }
 }
 
@@ -156,7 +170,7 @@ export function deviceName(): string {
 async function authenticate(
   client: ApiClient,
   path: string,
-  body: Record<string, string>,
+  body: Record<string, string | boolean>,
 ): Promise<Outcome<AuthSuccess>> {
   const result = await client.request('POST', path, { ...body, device_name: deviceName() })
   if (!result.ok) {
@@ -173,6 +187,15 @@ export function register(client: ApiClient, data: SignUpData): Promise<Outcome<A
     ...(data.usageCategory ? { usage_category: data.usageCategory } : {}),
     email: data.email,
     password: data.password,
+    ...(data.teacherVerification
+      ? {
+          request_teacher_verification: true,
+          teacher_institution: data.teacherVerification.institution.trim(),
+          ...(data.teacherVerification.message.trim() !== ''
+            ? { teacher_message: data.teacherVerification.message.trim() }
+            : {}),
+        }
+      : {}),
   })
 }
 

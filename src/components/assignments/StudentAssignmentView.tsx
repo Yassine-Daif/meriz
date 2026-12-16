@@ -2,6 +2,7 @@ import { t } from "../../i18n/runtime"
 import { useLanguage } from "../../lib/useLanguage"
 import { useCallback, useEffect, useState } from 'react'
 import type { ApiClient, ApiError } from '../../lib/apiClient'
+import { displayName } from '../../lib/authApi'
 import { assignmentTypeLabel, formatDueDate, startAssignmentWork } from '../../lib/assignmentsApi'
 import type { Assignment, StartedWork } from '../../lib/assignmentsApi'
 import { getCloudDocument, updateCloudDocument } from '../../lib/documentsApi'
@@ -32,6 +33,13 @@ interface StudentAssignmentViewProps {
   onBack: (message: string | null) => void
   onOpenWorkDocument: OpenWorkDocument
   onOpenReadOnlyModel: OpenReadOnlyModel
+  /**
+   * Mode examen : pas de retour vers le reste de Meriz, pas de corrigé,
+   * et un seul rendu, que le serveur fige jusqu'à la fin de l'épreuve.
+   */
+  exam?: boolean
+  /** Le rendu vient de partir. */
+  onSubmitted?: () => void
 }
 
 /**
@@ -50,6 +58,8 @@ export function StudentAssignmentView({
   onBack,
   onOpenWorkDocument,
   onOpenReadOnlyModel,
+  exam = false,
+  onSubmitted,
 }: StudentAssignmentViewProps) {
   useLanguage()
   const [submission, setSubmission] = useState<Submission | null>(initialSubmission)
@@ -62,6 +72,7 @@ export function StudentAssignmentView({
   const [observedAt, setObservedAt] = useState<string | null>(null)
 
   const locked = submission?.status === 'graded'
+  const frozen = exam && submission !== null
 
   // Relecture du rendu à l'ouverture : la note a pu arriver entre-temps.
   // Un rendu absent est un état normal, pas une erreur à afficher.
@@ -215,6 +226,7 @@ export function StudentAssignmentView({
       return
     }
     setSubmission(sent.value)
+    onSubmitted?.()
     setStatus(sent.value.isLate ? t("Travail rendu, après l’échéance.") : t("Travail rendu."))
   }
 
@@ -222,9 +234,11 @@ export function StudentAssignmentView({
 
   return (
     <section aria-labelledby="devoir-eleve-titre" className="flex flex-col gap-4">
-      <div>
-        <BackButton label={t("Retour aux exercices")} onClick={() => onBack(null)} />
-      </div>
+      {!exam && (
+        <div>
+          <BackButton label={t("Retour aux exercices")} onClick={() => onBack(null)} />
+        </div>
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h3 id="devoir-eleve-titre" className="text-lg font-semibold tracking-tight text-ink">
@@ -258,8 +272,17 @@ export function StudentAssignmentView({
           ) : (
             t("Votre prof n’a pas laissé de commentaire.")
           )}
+          {submission.gradedBy && (
+            <span className="mt-1 block text-ink-soft">{t("Corrigé par {0}", [displayName(submission.gradedBy)])}</span>
+          )}
           <span className="mt-1 block text-ink-soft">
             {t("Votre rendu est verrouillé tant que la note reste en place.")}</span>
+        </Notice>
+      )}
+
+      {frozen && (
+        <Notice tone="success" announce={false} title={t("Rendu reçu")}>
+          {t("Votre travail est figé jusqu’à la fin de l’examen. Vous pouvez encore le relire, sans le modifier.")}
         </Notice>
       )}
 
@@ -315,7 +338,7 @@ export function StudentAssignmentView({
               {t("Commencer")}</Button>
           )}
 
-          {!locked && (
+          {!locked && !frozen && (
             <Button
               variant="secondary"
               onClick={() => setConfirmSubmit(true)}
@@ -329,7 +352,7 @@ export function StudentAssignmentView({
           </p>
         </div>
 
-        {!locked && workId === null && (
+        {!locked && !frozen && workId === null && (
           <p className="mt-2 text-sm text-ink-soft">{t("Commencez votre travail avant de le rendre.")}</p>
         )}
 
@@ -341,7 +364,7 @@ export function StudentAssignmentView({
         )}
       </Card>
 
-      {assignment.solutionContent !== null && (
+      {!exam && assignment.solutionContent !== null && (
         <Card as="section" aria-labelledby="corrige-titre">
           <h4 id="corrige-titre" className="text-base font-semibold text-ink">
             {t("Corrigé")}</h4>

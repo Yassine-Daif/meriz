@@ -52,7 +52,8 @@ export function TeachingLibraryPanel({
       active = false
     }
   }, [client, revision])
-  const owned = classrooms.filter((c) => c.myRole === 'teacher')
+  // Distribuer demande le droit bibliothèque, acquis au responsable.
+  const owned = classrooms.filter((c) => c.myRole === 'teacher' && c.myRights.library)
   const activeIds = organizer.filter(owned, '').map((c) => c.id)
   async function refresh(resource: TeachingResource) {
     if (pending) return

@@ -32,6 +32,8 @@ export interface SubmissionSummary {
   grade: string | null
   feedback: string | null
   gradedAt: string | null
+  /** Prof qui a noté, responsable ou co-prof. null : pas noté, ou serveur ancien. */
+  gradedBy: PublicProfile | null
   createdAt: string | null
   updatedAt: string | null
 }
@@ -65,6 +67,10 @@ export function parseSubmissionSummary(raw: unknown): SubmissionSummary | null {
   if (!student) {
     return null
   }
+  const gradedBy = raw.graded_by === undefined || raw.graded_by === null ? null : parsePublicProfile(raw.graded_by)
+  if (gradedBy === null && raw.graded_by !== undefined && raw.graded_by !== null) {
+    return null
+  }
   const submittedAt = optionalText(raw.submitted_at)
   const grade = optionalText(raw.grade)
   const feedback = optionalText(raw.feedback)
@@ -91,6 +97,7 @@ export function parseSubmissionSummary(raw: unknown): SubmissionSummary | null {
     grade,
     feedback,
     gradedAt,
+    gradedBy,
     createdAt,
     updatedAt,
   }

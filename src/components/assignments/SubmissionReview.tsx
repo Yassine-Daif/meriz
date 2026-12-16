@@ -19,6 +19,7 @@ import { Button } from '../ui/Button'
 import { Card } from '../ui/Card'
 import { Notice } from '../ui/Notice'
 import type { OpenReadOnlyModel } from './types'
+import { useTeachingRights } from '../teachingRights'
 
 interface SubmissionReviewProps {
   client: ApiClient
@@ -52,6 +53,7 @@ export function SubmissionReview({
   onOpenReadOnlyModel,
 }: SubmissionReviewProps) {
   useLanguage()
+  const rights = useTeachingRights()
   const [submission, setSubmission] = useState<Submission | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [grade, setGrade] = useState('')
@@ -253,6 +255,13 @@ export function SubmissionReview({
         </p>
       )}
 
+      {!rights.grade ? (
+        <p className="mt-4 text-sm text-ink-soft">
+          {submission.status === 'graded'
+            ? t("Note : {0}. Le prof responsable ne vous a pas donné le droit de corriger dans cette classe.", [submission.grade ?? ''])
+            : t("Le prof responsable ne vous a pas donné le droit de corriger dans cette classe.")}
+        </p>
+      ) : (
       <form onSubmit={(event) => void submit(event)} className="mt-4 flex flex-col gap-5">
         <FormAlert message={formError} attempt={attempt} />
 
@@ -298,6 +307,7 @@ export function SubmissionReview({
           </p>
         </div>
       </form>
+      )}
 
       <ConfirmDialog
         open={confirmRemove}

@@ -27,6 +27,7 @@ import { useCollections } from './useCollections'
 import { PageShell } from './PageShell'
 import { Card } from './ui/Card'
 import { SearchField } from './ui/SearchField'
+import { CoTeacherInvitations } from './CoTeacherInvitations'
 
 /** En dessous de ce nombre, une recherche encombre plus qu'elle n'aide. */
 const SEARCH_FROM = 0
@@ -248,12 +249,25 @@ export function ClassesPage({
               client={client}
               kind="classrooms"
               organizer={organizer}
-              items={all.filter((c) => c.myRole === 'teacher')}
+              // Un co-prof ne range pas la classe d'un autre : seulement les siennes.
+              items={all.filter((c) => c.myRights.owner)}
               onOpen={(id) => setSelected({ id, initial: null, message: null })}
             />
           ))}
         {pageTab === 'list' && (
           <section aria-label={t('Vos classes')} className="space-y-4">
+            {canCreate && (
+              <CoTeacherInvitations
+                client={client}
+                onAccepted={(classroom) =>
+                  open({
+                    id: classroom.id,
+                    initial: classroom,
+                    message: t('Vous êtes maintenant co-prof de « {0} ».', [classroom.name]),
+                  })
+                }
+              />
+            )}
             {searchable && (
               <div className="max-w-xl">
                 <SearchField

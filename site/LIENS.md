@@ -7,11 +7,12 @@ elles changent. Il n'est pas déployé.
 
 Valeur en place : `https://app.meriz.fr`
 
-Dix-sept liens, dans les quatre pages : le bouton de la barre de
-navigation et celui du menu des petits écrans sur chaque page, le lien
-du pied de page, les deux actions de l'accueil, celui de la fin de la
-page Fonctions, celui de la page Merise, et celui de la page
-Télécharger.
+Sur chaque page, trois liens : le bouton de la barre de navigation,
+celui du menu des petits écrans et celui du pied de page. S'y ajoutent
+les deux actions de l'accueil, celle de la fin de la page Fonctions,
+celle de la page Merise, celle de la page Télécharger et celle de la
+page des nouveautés. La version anglaise suit le même plan, avec
+`?lang=en`.
 
 L'application est servie **à la racine de ce sous-domaine**, sans
 préfixe de chemin. Pour les retrouver :
@@ -42,6 +43,33 @@ Si l'API ne répond pas, quota atteint ou réseau coupé, les boutons
 gardent le repli et la ligne de version reste masquée plutôt que
 d'afficher un numéro faux.
 
+## 2 bis. Le formulaire de contact
+
+Valeur en place : `https://api.meriz.fr/api/contact`
+
+Elle est écrite dans l'attribut `action` du formulaire de `contact.html`
+et de `en/contact.html`. `contact.js` la lit là, rien n'est en dur dans le
+script. Le serveur doit compter `https://meriz.fr` dans
+`CORS_ALLOWED_ORIGINS`, sinon le navigateur bloque l'envoi. Les messages
+se lisent dans l'admin, Pilotage > Messages de contact.
+
+## 2 ter. Les dons
+
+Valeur en place : `https://ko-fi.com/meriz_app`
+
+Elle vit dans la constante `KOFI` de `scripts/site-pages/support.mjs`,
+qui produit `soutenir.html` et `en/support.html`. Le lien Soutenir de la
+navigation, du menu mobile et du pied de page pointe vers ces pages, pas
+vers Ko-fi : seules elles portent l'adresse du don. L'encart sous
+« Commencer maintenant » de `index.html` et `en/index.html` mène aussi à
+la page Soutenir. Côté dépôt, `.github/FUNDING.yml` et le README
+reprennent la même adresse.
+
+Changer de plateforme : modifier `KOFI`, relancer
+`node scripts/build-site-pages.mjs`, puis `FUNDING.yml` et le README.
+Le montant « environ 70 € par an » est écrit dans `support.mjs` et le
+README, à garder identique.
+
 ## 3. Le numéro de version
 
 Il paraît à trois endroits : le badge de la barre de navigation
@@ -52,6 +80,86 @@ toujours lu sur la dernière publication, jamais écrit en dur.
 Sur la page Télécharger, c'est `telechargement.js` qui les remplit. Sur
 les trois autres, c'est la dernière partie de `site.js`. Un seul appel
 par page.
+
+## 4. Les pages générées
+
+Ces pages ne s'écrivent pas à la main :
+
+- les exercices corrigés (`exercices/`, `en/exercises/`) ;
+- « script SQL en schéma » (`sql-vers-mcd.html`, `en/sql-to-diagram.html`) ;
+- « du MCD au SQL » et « du MCD à l'UML » (`mcd-vers-sql.html`,
+  `mcd-vers-uml.html`, `en/erd-to-sql.html`, `en/erd-to-uml.html`) ;
+- les comparaisons (`alternatives/`, `en/alternatives/`) ;
+- les guides cardinalités, normalisation et glossaire
+  (`cardinalites-merise.html`, `normalisation-base-de-donnees.html`,
+  `glossaire-merise.html`, `en/merise-cardinalities.html`,
+  `en/database-normalization.html`, `en/merise-glossary.html`) ;
+- les pages par public (`meriz-bts-sio.html`,
+  `meriz-but-informatique.html`, `professeurs.html`, et en anglais
+  `en/meriz-bts-sio.html`, `en/meriz-but-informatique.html`,
+  `en/teachers.html`).
+
+Elles sortent du code de l'application : énoncés, corrigés, MLD, SQL et
+UML viennent des mêmes fonctions que dans Meriz. Le texte écrit à la
+main est dans `scripts/site-pages/` : `content.mjs` (pièges, script
+d'exemple), `conversions.mjs` (règles de passage), `alternatives.mjs`
+(comparaisons), `guides.mjs` (guides et glossaire) et `audiences.mjs`
+(pages par public), `sources.mjs` (sources et bibliographie). `layout.mjs` porte le gabarit commun.
+
+Les comparaisons citent d'autres outils. Chaque fait vient de leur page
+officielle, lue à la date `VERIFIED` d'`alternatives.mjs`. À relire au
+moins une fois par an : version, licence, prix changent.
+
+Les pages BTS SIO et BUT citent les textes officiels du diplôme : la
+fiche RNCP40792 de France compétences et le programme national du BUT
+Informatique (2022, mis à jour en 2023). Faits lus à la date `VERIFIED`
+d'`audiences.mjs`. À relire chaque année, à la rentrée : un référentiel
+rénové change les blocs, les ressources et leurs numéros.
+
+La page « Sources et bibliographie » (`sources.html`, `en/sources.html`)
+sort de `sources.mjs`. Ce fichier est le seul endroit où vivent les
+adresses des sources : articles (par leur DOI), normes, documentations,
+programmes, livres (ISBN et notice Sudoc, jamais de lien marchand). Les
+autres modules les citent par leur clé (`sourceUrl`, et `sourcesNote`
+pour la ligne « Sources » en bas de page). Pour changer une adresse, on
+la change là, puis on régénère. `merise.html` et `en/merise.html`, écrits
+à la main, citent Wikipédia et la notice Sudoc dans « D'où vient
+Merise » : à reprendre à la main si ces adresses changent. Les liens
+ont été ouverts à la date `CHECKED` de `sources.mjs`. Les relire une fois
+par an, hors CI (les sites tiers ne doivent pas faire échouer le build).
+Les pages de l’ACM (doi.org) et de dev.mysql.com refusent les robots : un 403 venant d'elles
+n'est pas un lien mort.
+
+Le guide des cardinalités montre les messages de la vérification tels
+que l'appli les affiche (`src/model/validate.ts`). Un message reformulé
+dans l'appli change la page : `--check` le signale.
+
+```
+node scripts/build-site-pages.mjs          # réécrit les pages
+node scripts/build-site-pages.mjs --check  # échoue si une page est en retard
+```
+
+Le générateur réécrit aussi le bloc marqué du `sitemap.xml`. La date
+`UPDATED` du script donne le `lastmod` et la ligne « Mis à jour le » :
+à changer quand le contenu change. Le workflow Site layout lance
+`--check` : un exercice modifié dans l'appli sans régénérer le site le
+fait échouer.
+
+Les boutons « Ouvrir dans Meriz » portent des liens de partage
+(`https://app.meriz.fr/?lang=fr#partage=v1.…`). Le modèle est compressé
+dans le fragment, après le `#` : il n'est jamais envoyé au serveur.
+L'appli l'ouvre en lecture et propose d'en garder une copie.
+
+Le badge de version de l'en-tête et les lignes « Dernière version » des
+pieds de page sont remplis par `site.js` (et `telechargement.js`) depuis
+la dernière publication GitHub. Le texte écrit dans le HTML n'est qu'un
+repli, lu sans JavaScript ou si GitHub ne répond pas : le mettre à jour
+à chaque version mineure ou majeure, dans les pages écrites à la main,
+puis régénérer.
+
+L'en-tête et le pied de page sont copiés de `merise.html` et
+`en/merise.html` à chaque génération : après une retouche de ces deux
+blocs, régénérer.
 
 ## Le domaine
 

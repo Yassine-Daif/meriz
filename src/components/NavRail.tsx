@@ -38,6 +38,12 @@ const icons: Record<ViewId, ReactNode> = {
       <path d="M8.5 9.5 9.9 10.9M14.6 13.4l1.4 1.4" />
     </svg>
   ),
+  uml: (
+    <svg {...iconProps}>
+      <rect x="5" y="3.5" width="14" height="17" rx="1.5" />
+      <path d="M5 8.5h14M5 15h14" />
+    </svg>
+  ),
   mld: (
     <svg {...iconProps}>
       <rect x="3" y="4" width="18" height="16" rx="1.5" />

@@ -1,0 +1,238 @@
+{
+  "format": "meriz-mcd",
+  "version": 3,
+  "name": "Hôpital",
+  "mcd": {
+    "properties": [
+      {
+        "id": "prop-matricule",
+        "name": "matricule",
+        "type": "texte",
+        "size": 10
+      },
+      {
+        "id": "prop-nom-personnel",
+        "name": "nomPersonnel",
+        "type": "texte",
+        "size": 50
+      },
+      {
+        "id": "prop-prenom-personnel",
+        "name": "prenomPersonnel",
+        "type": "texte",
+        "size": 50
+      },
+      {
+        "id": "prop-date-embauche",
+        "name": "dateEmbauche",
+        "type": "date"
+      },
+      {
+        "id": "prop-code-service",
+        "name": "codeService",
+        "type": "texte",
+        "size": 10
+      },
+      {
+        "id": "prop-nom-service",
+        "name": "nomService",
+        "type": "texte",
+        "size": 50
+      },
+      {
+        "id": "prop-specialite",
+        "name": "specialite",
+        "type": "texte",
+        "size": 50
+      },
+      {
+        "id": "prop-grade-infirmier",
+        "name": "gradeInfirmier",
+        "type": "texte",
+        "size": 30
+      },
+      {
+        "id": "prop-numero-patient",
+        "name": "numeroPatient",
+        "type": "entier"
+      },
+      {
+        "id": "prop-nom-patient",
+        "name": "nomPatient",
+        "type": "texte",
+        "size": 50
+      },
+      {
+        "id": "prop-date-naissance-patient",
+        "name": "dateNaissancePatient",
+        "type": "date"
+      }
+    ],
+    "entities": [
+      {
+        "id": "ent-personnel",
+        "name": "Personnel",
+        "attributes": [
+          {
+            "propertyId": "prop-matricule",
+            "isIdentifier": true
+          },
+          {
+            "propertyId": "prop-nom-personnel",
+            "isIdentifier": false
+          },
+          {
+            "propertyId": "prop-prenom-personnel",
+            "isIdentifier": false
+          },
+          {
+            "propertyId": "prop-date-embauche",
+            "isIdentifier": false
+          }
+        ]
+      },
+      {
+        "id": "ent-service",
+        "name": "Service",
+        "attributes": [
+          {
+            "propertyId": "prop-code-service",
+            "isIdentifier": true
+          },
+          {
+            "propertyId": "prop-nom-service",
+            "isIdentifier": false
+          }
+        ]
+      },
+      {
+        "id": "ent-medecin",
+        "name": "Medecin",
+        "attributes": [
+          {
+            "propertyId": "prop-specialite",
+            "isIdentifier": false
+          }
+        ]
+      },
+      {
+        "id": "ent-infirmier",
+        "name": "Infirmier",
+        "attributes": [
+          {
+            "propertyId": "prop-grade-infirmier",
+            "isIdentifier": false
+          }
+        ]
+      },
+      {
+        "id": "ent-patient",
+        "name": "Patient",
+        "attributes": [
+          {
+            "propertyId": "prop-numero-patient",
+            "isIdentifier": true
+          },
+          {
+            "propertyId": "prop-nom-patient",
+            "isIdentifier": false
+          },
+          {
+            "propertyId": "prop-date-naissance-patient",
+            "isIdentifier": false
+          }
+        ]
+      }
+    ],
+    "associations": [
+      {
+        "id": "asso-affecter",
+        "name": "affecter",
+        "attributes": [],
+        "legs": [
+          {
+            "id": "leg-affecter-personnel",
+            "entityId": "ent-personnel",
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            }
+          },
+          {
+            "id": "leg-affecter-service",
+            "entityId": "ent-service",
+            "cardinality": {
+              "min": 1,
+              "max": "n"
+            }
+          }
+        ]
+      },
+      {
+        "id": "asso-suivre",
+        "name": "suivre",
+        "attributes": [],
+        "legs": [
+          {
+            "id": "leg-suivre-patient",
+            "entityId": "ent-patient",
+            "cardinality": {
+              "min": 1,
+              "max": 1
+            }
+          },
+          {
+            "id": "leg-suivre-medecin",
+            "entityId": "ent-medecin",
+            "cardinality": {
+              "min": 0,
+              "max": "n"
+            }
+          }
+        ]
+      }
+    ],
+    "specializations": [
+      {
+        "id": "spec-personnel",
+        "parentId": "ent-personnel",
+        "childIds": [
+          "ent-medecin",
+          "ent-infirmier"
+        ],
+        "coverage": "partielle",
+        "disjunction": "exclusive"
+      }
+    ]
+  },
+  "layout": {
+    "ent-personnel": {
+      "x": 460,
+      "y": 120
+    },
+    "ent-service": {
+      "x": 0,
+      "y": 120
+    },
+    "ent-medecin": {
+      "x": 300,
+      "y": 480
+    },
+    "ent-infirmier": {
+      "x": 640,
+      "y": 480
+    },
+    "ent-patient": {
+      "x": 300,
+      "y": 800
+    },
+    "asso-affecter": {
+      "x": 240,
+      "y": 0
+    },
+    "asso-suivre": {
+      "x": 40,
+      "y": 660
+    }
+  }
+}

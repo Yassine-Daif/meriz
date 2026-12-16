@@ -11,23 +11,38 @@ import { DocumentsHome } from './components/DocumentsHome'
  * et Yjs, quarante-trois pour cent du paquet : l'accueil, les classes,
  * le travail et le profil n'ont pas à les télécharger.
  */
-const Editor = lazy(() => import('./components/Editor').then((m) => ({ default: m.Editor })))
+const loadEditor = () => import('./components/Editor')
+const Editor = lazy(() => loadEditor().then((m) => ({ default: m.Editor })))
+/*
+ * Les pages de compte arrivent aussi à la demande, en deux morceaux :
+ * connexion et liens reçus par email, puis l'espace connecté. Sans
+ * compte, on ne télécharge ni l'un ni l'autre.
+ */
+const loadAuthPages = () => import('./components/authPages')
+const loadConnectedPages = () => import('./components/connectedPages')
+const AuthPage = lazy(() => loadAuthPages().then((m) => ({ default: m.AuthPage })))
+const EmailVerifiedPage = lazy(() => loadAuthPages().then((m) => ({ default: m.EmailVerifiedPage })))
+const NewPasswordPage = lazy(() => loadAuthPages().then((m) => ({ default: m.NewPasswordPage })))
+const ProfilePage = lazy(() => loadConnectedPages().then((m) => ({ default: m.ProfilePage })))
+const ClassesPage = lazy(() => loadConnectedPages().then((m) => ({ default: m.ClassesPage })))
+const CorrectionsPage = lazy(() => loadConnectedPages().then((m) => ({ default: m.CorrectionsPage })))
+const GroupsPage = lazy(() => loadConnectedPages().then((m) => ({ default: m.GroupsPage })))
+const StudentHome = lazy(() => loadConnectedPages().then((m) => ({ default: m.StudentHome })))
+const TeacherHome = lazy(() => loadConnectedPages().then((m) => ({ default: m.TeacherHome })))
+const WorkPage = lazy(() => loadConnectedPages().then((m) => ({ default: m.WorkPage })))
 import { readVerification, urlWithoutVerification } from './lib/verificationLanding'
 import type { VerificationResult } from './lib/verificationLanding'
 import { readPasswordReset, urlWithoutPasswordReset } from './lib/passwordResetLanding'
+import { readShareLink, urlWithoutShare } from './lib/shareLink'
+import type { ParseResult } from './lib/persistence'
 import type { PasswordResetLink } from './lib/passwordResetLanding'
-import { AuthPage } from './components/AuthPage'
-import { EmailVerifiedPage } from './components/EmailVerifiedPage'
-import { NewPasswordPage } from './components/NewPasswordPage'
 import type { AuthMode } from './components/AuthPage'
 import { ImportLocalDialog } from './components/ImportLocalDialog'
 import { AccountLoading } from './components/AccountLoading'
 import { EditorLoading } from './components/EditorLoading'
-import { ProfilePage } from './components/ProfilePage'
-import { ClassesPage } from './components/ClassesPage'
+import { PageLoading } from './components/ui/PageLoading'
+import { preload } from './lib/whenIdle'
 import type { ClassroomOpening } from './components/ClassesPage'
-import { CorrectionsPage } from './components/CorrectionsPage'
-import { GroupsPage } from './components/groups/GroupsPage'
 import { ConnectedShell } from './components/ConnectedShell'
 import {
   collaborationFor,
@@ -37,9 +52,6 @@ import {
 } from './components/editorTarget'
 import type { EditorOrigin, EditorTarget, Opening } from './components/editorTarget'
 import type { ConnectedPage } from './components/ConnectedShell'
-import { StudentHome } from './components/StudentHome'
-import { TeacherHome } from './components/TeacherHome'
-import { WorkPage } from './components/WorkPage'
 import { useSession } from './components/sessionContext'
 import { useDocumentOpening } from './components/useDocumentOpening'
 import { useLocalImportOffer } from './components/useLocalImportOffer'
@@ -47,7 +59,11 @@ import { useLiveObservation } from './components/useLiveObservation'
 import { useInterfaceMode } from './components/useInterfaceMode'
 import { InterfaceModeControl } from './components/InterfaceModeControl'
 import { useAssignmentInterface } from './components/useAssignmentInterface'
+import { useActiveExam } from './components/useActiveExam'
+import { useExamFocusReport } from './components/useExamFocusReport'
+import { ExamShell } from './components/ExamShell'
 import { Button } from './components/ui/Button'
+import { useToast } from './components/ui/toastContext'
 
 
 /**
@@ -92,6 +108,19 @@ export function App() {
   const [resetLink, setResetLink] = useState<PasswordResetLink | null>(() =>
     typeof window === 'undefined' ? null : readPasswordReset(window.location.href),
   )
+  /*
+   * Lien de partage : le modèle voyage dans le fragment de l'adresse. Lu
+   * au démarrage, puis à chaque changement de fragment (un lien collé
+   * dans un onglet déjà ouvert).
+   */
+  const [sharedLink, setSharedLink] = useState<ParseResult | null>(() =>
+    typeof window === 'undefined' ? null : readShareLink(window.location.href),
+  )
+  useEffect(() => {
+    const onHashChange = () => setSharedLink(readShareLink(window.location.href))
+    window.addEventListener('hashchange', onHashChange)
+    return () => window.removeEventListener('hashchange', onHashChange)
+  }, [])
   /** Adresse connue d'avance, posée dans le champ de la connexion. */
   const [knownEmail, setKnownEmail] = useState<string | undefined>(undefined)
   const [homeAnnouncement, setHomeAnnouncement] = useState<string | null>(null)
@@ -134,8 +163,12 @@ export function App() {
     newDocument,
     openExample,
     importFile,
+    importModel,
+    openExercise,
     openAssignmentModel,
     openReadOnlyModel,
+    openSharedModel,
+    keepSharedCopy,
     openCollaboration,
     observeCollaboration,
     rename,
@@ -150,6 +183,25 @@ export function App() {
     clearAnnouncement,
     onSpaceChange,
   })
+
+  /*
+   * Le modèle reçu s'ouvre une fois l'espace prêt : ouvert pendant le
+   * chargement du compte, le changement d'espace le refermerait aussitôt.
+   * Le fragment quitte l'adresse, il n'a rien à faire dans l'historique.
+   */
+  const spaceReady = account.kind !== 'loading' && account.kind !== 'offline-unknown'
+  const showToast = useToast()
+  useEffect(() => {
+    if (sharedLink === null || !spaceReady) return
+    window.history.replaceState(null, '', urlWithoutShare(window.location.href))
+    if (sharedLink.ok) {
+      openSharedModel(sharedLink)
+    } else {
+      // Un message d'erreur, à l'accueil comme dans un éditeur déjà ouvert.
+      showToast({ kind: 'error', text: t("Erreur : {0}", [sharedLink.error]) })
+    }
+    setSharedLink(null)
+  }, [sharedLink, spaceReady, openSharedModel, showToast])
 
   // La remise à zéro du nouvel espace passe avant le parcours d'inscription.
   useEffect(() => {
@@ -177,6 +229,23 @@ export function App() {
       : current.target.kind === 'document' && current.document.meta.origin?.kind === 'assignment' ? current.document.meta.origin.assignmentId : null
     : null
   const exerciseInterface = useAssignmentInterface(account.kind === 'cloud' ? account.client : null, restrictedAssignmentId, account.key)
+  // Correction d'un rendu : les conventions du devoir, pour signaler un écart.
+  const reviewedAssignmentId = current?.target.kind === 'review' && current.target.submissionId !== null ? current.target.assignmentId : null
+  const reviewInterface = useAssignmentInterface(account.kind === 'cloud' ? account.client : null, reviewedAssignmentId, account.key)
+
+  /*
+   * Mode examen : le serveur dit si un examen tourne pour cet élève.
+   * L'application se réduit alors à l'épreuve. Un document ouvert qui
+   * n'est pas l'épreuve se ferme, le serveur le refuserait de toute façon.
+   */
+  const examClient = account.kind === 'cloud' && session.status === 'signed-in' && session.user.role !== 'teacher' ? account.client : null
+  const { exam: activeExam, refresh: refreshExam } = useActiveExam(examClient, account.key)
+  useExamFocusReport(examClient, activeExam?.assignmentId ?? null)
+  const onExamWork = activeExam !== null && restrictedAssignmentId === activeExam.assignmentId
+  const examFrozen = onExamWork && activeExam.submitted
+  useEffect(() => {
+    if (activeExam !== null && current && !onExamWork) void closeDocument()
+  }, [activeExam, current, onExamWork, closeDocument])
 
   // L'offre de copier les documents de cet appareil dans le compte.
   const { proposal, runImport, keepLocal, dismiss } = useLocalImportOffer({
@@ -186,6 +255,18 @@ export function App() {
     storage,
     repository,
   })
+
+  /*
+   * Préchargement, quand le navigateur est libre : l'éditeur pour tous,
+   * l'espace connecté pour un compte. Ils restent ainsi disponibles après
+   * une coupure réseau, comme quand tout était dans un seul fichier. La
+   * connexion n'est pas préchargée : elle demande le réseau de toute façon.
+   */
+  const signedIn = session.status === 'signed-in'
+  useEffect(() => {
+    preload(loadEditor)
+    if (signedIn) preload(loadConnectedPages)
+  }, [signedIn])
 
   /* ------------------------------ Rendu ------------------------------ */
 
@@ -204,6 +285,7 @@ export function App() {
       setVerification(null)
     }
     return (
+      <Suspense fallback={<PageLoading fullPage />}>
       <EmailVerifiedPage
         result={verification}
         onContinue={leave}
@@ -212,6 +294,7 @@ export function App() {
           showAuth('sign-in')
         }}
       />
+      </Suspense>
     )
   }
 
@@ -225,6 +308,7 @@ export function App() {
       setResetLink(null)
     }
     return (
+      <Suspense fallback={<PageLoading fullPage />}>
       <NewPasswordPage
         link={resetLink}
         onContinue={leave}
@@ -238,11 +322,13 @@ export function App() {
           showAuth('forgot')
         }}
       />
+      </Suspense>
     )
   }
 
   if (!current && authMode) {
     return (
+      <Suspense fallback={<PageLoading fullPage />}>
       <AuthPage
         mode={authMode}
         initialEmail={knownEmail}
@@ -254,6 +340,7 @@ export function App() {
           setAuthMode(null)
         }}
       />
+      </Suspense>
     )
   }
 
@@ -278,6 +365,20 @@ export function App() {
   // Espace connecté : accueil selon le rôle, classes, travail, profil.
   // Chaque page est remontée par compte et à chaque navigation : ses
   // données ne survivent jamais à un changement de compte.
+  if (!current && session.status === 'signed-in' && account.kind === 'cloud' && activeExam !== null) {
+    return (
+      <ExamShell
+        key={`${account.key}:${activeExam.assignmentId}`}
+        user={session.user}
+        client={account.client}
+        exam={activeExam}
+        onOpenWorkDocument={openWorkDocument}
+        onOpenReadOnlyModel={openReadOnlyModel}
+        onSubmitted={refreshExam}
+      />
+    )
+  }
+
   if (!current && session.status === 'signed-in' && account.kind === 'cloud') {
     const pageKey = `${account.key}:${navigation}`
     const homeProps = {
@@ -303,6 +404,7 @@ export function App() {
           notice={notice}
           onClearNotice={clearNotice}
         >
+          <Suspense fallback={<PageLoading />}>
           {page === 'home' &&
             (session.user.role === 'teacher' ? (
               <TeacherHome
@@ -353,6 +455,8 @@ export function App() {
               onNewDocument={newDocument}
               onOpenExample={openExample}
               onImportFile={importFile}
+              onImportModel={importModel}
+              onOpenExercise={openExercise}
               onOpenWorkDocument={openWorkDocument}
               onOpenReadOnlyModel={openReadOnlyModel}
             />
@@ -370,6 +474,7 @@ export function App() {
               }
             />
           )}
+          </Suspense>
         </ConnectedShell>
         {importDialog}
       </>
@@ -390,6 +495,8 @@ export function App() {
           onNewDocument={newDocument}
           onOpenExample={openExample}
           onImportFile={importFile}
+          onImportModel={importModel}
+          onOpenExercise={openExercise}
           onShowSignIn={() => showAuth('sign-in')}
           onShowSignUp={() => showAuth('sign-up')}
           announcement={homeAnnouncement}
@@ -451,11 +558,15 @@ export function App() {
         // à zéro quand on change de document ou de compte.
         key={`${spaceKey}:${current.document.meta.id}`}
         interfaceSettings={interfaceSettings}
+        assignmentConventions={exerciseInterface.conventions}
+        reviewConventions={reviewInterface.conventions}
+        supportNudge={restrictedAssignmentId === null && activeExam === null}
+        exam={onExamWork ? exerciseInterface.exam?.settings ?? activeExam.settings : null}
         interfaceMode={current.target.kind === 'review' && current.target.interfacePreview !== undefined ? current.target.interfacePreviewMode ?? interfaceMode : interfaceMode}
         openedDocument={current.document}
         saver={current.saver}
         cloud={current.cloud}
-        readOnly={chrome.readOnly}
+        readOnly={chrome.readOnly || examFrozen}
         comments={comments}
         onRename={chrome.canRename ? rename : undefined}
         onBackToDocuments={() => void leaveEditor()}
@@ -463,9 +574,11 @@ export function App() {
         backLabel={chrome.backLabel}
         onNewDocument={chrome.documentActions ? () => void newDocument() : undefined}
         onImportFile={chrome.documentActions ? importFile : undefined}
+        onImportModel={chrome.documentActions ? importModel : undefined}
         collaboration={collaboration}
         onStartCollaboration={startCollaboration}
         onStopCollaboration={current.target.kind === 'coedit' ? observeCollaboration : undefined}
+        onKeepCopy={current.target.kind === 'shared' ? async () => (await keepSharedCopy())?.message ?? null : undefined}
       />
       {importDialog}
     </Suspense>

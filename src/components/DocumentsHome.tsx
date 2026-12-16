@@ -1,4 +1,6 @@
 import { t } from "../i18n/runtime"
+import type { ImportModel } from './ModelImportDialog'
+import type { OpenExercise } from './ExerciseBankDialog'
 import { useLanguage } from "../lib/useLanguage"
 import type { ApiError } from '../lib/apiClient'
 import type { DocumentRepository } from '../lib/documentRepository'
@@ -10,6 +12,7 @@ import { Card } from './ui/Card'
 import { Lockup } from './ui/Lockup'
 import { Notice } from './ui/Notice'
 import { SkipLink } from './ui/SkipLink'
+import { SponsorSlot } from './SponsorSlot'
 
 interface DocumentsHomeProps {
   /** Espace courant : documents de cet appareil, ou cache d'un compte hors ligne. */
@@ -23,6 +26,9 @@ interface DocumentsHomeProps {
   onOpenExample: () => Promise<ApiError | null>
   /** Importe un fichier comme nouveau document : message d'erreur, ou null. */
   onImportFile: (file: File) => Promise<string | null>
+  onImportModel: ImportModel
+  /** Ouvre un cas de la banque d'exercices : message d'erreur, ou null. */
+  onOpenExercise: OpenExercise
   onShowSignIn: () => void
   onShowSignUp: () => void
   /** Message à annoncer à l'arrivée (ex. connexion réussie). */
@@ -77,6 +83,8 @@ export function DocumentsHome({
   onNewDocument,
   onOpenExample,
   onImportFile,
+  onImportModel,
+  onOpenExercise,
   onShowSignIn,
   onShowSignUp,
   announcement,
@@ -139,6 +147,8 @@ export function DocumentsHome({
               onNewDocument={onNewDocument}
               onOpenExample={onOpenExample}
               onImportFile={onImportFile}
+              onImportModel={onImportModel}
+              onOpenExercise={onOpenExercise}
               announcement={announcement}
             />
           </div>
@@ -180,6 +190,8 @@ export function DocumentsHome({
             </Card>
           </aside>
         </div>
+
+        <SponsorSlot />
       </main>
     </div>
   )

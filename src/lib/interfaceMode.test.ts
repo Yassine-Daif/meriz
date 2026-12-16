@@ -10,7 +10,7 @@ describe('Niveau de l’interface', () => {
   })
   it('conserve le parcours dictionnaire, MCD, MLD et les aides', () => {
     expect(visibleViews('beginner')).toEqual(['dictionnaire', 'mcd', 'mld', 'apprendre', 'apropos'])
-    expect(visibleViews('complete')).toEqual(expect.arrayContaining(['mpd', 'sql', 'code', 'mcd']))
+    expect(visibleViews('complete')).toEqual(expect.arrayContaining(['mpd', 'sql', 'code', 'mcd', 'uml']))
   })
   it('tolère une ancienne API mais refuse des préférences mal formées', () => {
     const raw = { id: 1, name: 'Nom', email: 'a@example.org', role: 'student', is_academic: false }

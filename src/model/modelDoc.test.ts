@@ -4,7 +4,7 @@ import { mcdReducer } from './mcdReducer'
 import type { McdAction, McdEditorState } from './mcdReducer'
 import { createModelDoc } from './modelDoc'
 import { parseModelFile, serializeModel } from '../lib/persistence'
-import { clientCommande, inscription, tutorat, vols } from './testFixtures'
+import { clientCommande, commandeLignes, inscription, livraisonCif, personneEtudiantEnseignant, tutorat, vols } from './testFixtures'
 import { exampleLayout } from './example'
 import { findPlacement, unplacedProperties } from './queries'
 
@@ -73,6 +73,10 @@ function expectSameAsReducer(initial: McdEditorState, steps: readonly Step[]): v
 const firstEntity = (state: McdEditorState) => state.mcd.entities[0]!
 const firstAssociation = (state: McdEditorState) => state.mcd.associations[0]!
 const firstLeg = (state: McdEditorState) => firstAssociation(state).legs[0]!
+/** Une entité libre à rattacher : la dernière, ou la seule sur un modèle à une entité. */
+const secondEntity = (state: McdEditorState) => state.mcd.entities[state.mcd.entities.length - 1]!
+const addSpecialization: Step = (state) => ({ type: 'ADD_SPECIALIZATION', id: 'spec-neuve', parentId: firstEntity(state).id })
+const attachSecond: Step = (state) => ({ type: 'ATTACH_SPECIALIZATION_CHILD', id: 'spec-neuve', entityId: secondEntity(state).id })
 
 /** Un pas par action du modèle, chacun visant quelque chose qui existe. */
 const SCENARIOS: Record<string, Step[]> = {
@@ -143,6 +147,13 @@ const SCENARIOS: Record<string, Step[]> = {
     (state) => ({ type: 'UPDATE_PROPERTY', propertyId: state.mcd.properties[0]!.id, patch: { size: 42 } }),
     (state) => ({ type: 'UPDATE_PROPERTY', propertyId: state.mcd.properties[0]!.id, patch: { size: undefined } }),
   ],
+  UPDATE_PROPERTY_STATUT: [
+    (state) => ({ type: 'UPDATE_PROPERTY', propertyId: state.mcd.properties[0]!.id, patch: { status: 'synonyme' } }),
+  ],
+  UPDATE_PROPERTY_STATUT_RETIRE: [
+    (state) => ({ type: 'UPDATE_PROPERTY', propertyId: state.mcd.properties[0]!.id, patch: { status: 'polyseme' } }),
+    (state) => ({ type: 'UPDATE_PROPERTY', propertyId: state.mcd.properties[0]!.id, patch: { status: undefined } }),
+  ],
   DELETE_PROPERTY: [(state) => ({ type: 'DELETE_PROPERTY', propertyId: state.mcd.properties[0]!.id })],
   ADD_ATTRIBUTE_ENTITE: [(state) => ({ type: 'ADD_ATTRIBUTE', ownerId: firstEntity(state).id })],
   ADD_ATTRIBUTE_ASSOCIATION: [
@@ -179,6 +190,37 @@ const SCENARIOS: Record<string, Step[]> = {
     (state) => ({ type: 'SET_LEG_ROLE', legId: firstLeg(state).id, role: 'acheteur' }),
     (state) => ({ type: 'SET_LEG_ROLE', legId: firstLeg(state).id, role: undefined }),
   ],
+  SET_LEG_RELATIVE: [(state) => ({ type: 'SET_LEG_RELATIVE', legId: firstLeg(state).id, relative: true })],
+  SET_LEG_RELATIVE_RETIRE: [
+    (state) => ({ type: 'SET_LEG_RELATIVE', legId: firstLeg(state).id, relative: true }),
+    (state) => ({ type: 'SET_LEG_RELATIVE', legId: firstLeg(state).id, relative: false }),
+  ],
+  ADD_SPECIALIZATION: [addSpecialization],
+  ATTACH_SPECIALIZATION_CHILD: [addSpecialization, attachSecond],
+  DETACH_SPECIALIZATION_CHILD: [
+    addSpecialization,
+    attachSecond,
+    (state) => ({ type: 'DETACH_SPECIALIZATION_CHILD', id: 'spec-neuve', entityId: secondEntity(state).id }),
+  ],
+  SET_SPECIALIZATION_CONSTRAINT: [
+    addSpecialization,
+    () => ({ type: 'SET_SPECIALIZATION_CONSTRAINT', id: 'spec-neuve', coverage: 'totale', disjunction: 'recouvrement' }),
+  ],
+  DELETE_SPECIALIZATION: [addSpecialization, attachSecond, () => ({ type: 'DELETE_SPECIALIZATION', id: 'spec-neuve' })],
+  SET_INHERITANCE_STRATEGY: [() => ({ type: 'SET_INHERITANCE_STRATEGY', strategy: 'push-down' })],
+  ADD_CIF: [addCif],
+  SET_CIF: [
+    addCif,
+    (state) => ({ type: 'SET_CIF', associationId: firstAssociation(state).id, id: 'cif-neuve', targetLegId: firstLeg(state).id, sourceLegIds: firstAssociation(state).legs.slice(1).map((leg) => leg.id) }),
+  ],
+  DELETE_CIF: [addCif, (state) => ({ type: 'DELETE_CIF', associationId: firstAssociation(state).id, id: 'cif-neuve' })],
+  DELETE_LEG_SOUS_CIF: [addCif, (state) => ({ type: 'DELETE_LEG', id: firstLeg(state).id })],
+}
+
+/** Une CIF sur la première association : la dernière patte, déterminée par les autres. */
+function addCif(state: McdEditorState): McdAction {
+  const legs = firstAssociation(state).legs
+  return { type: 'ADD_CIF', associationId: firstAssociation(state).id, id: 'cif-neuve', targetLegId: legs[legs.length - 1]!.id, sourceLegIds: legs.slice(0, -1).map((leg) => leg.id) }
 }
 
 const FIXTURES: Record<string, McdEditorState> = {
@@ -186,6 +228,9 @@ const FIXTURES: Record<string, McdEditorState> = {
   inscription: stateOf(inscription),
   tutorat: stateOf(tutorat),
   vols: stateOf(vols),
+  héritage: stateOf(personneEtudiantEnseignant),
+  identificationRelative: stateOf(commandeLignes),
+  cif: stateOf(livraisonCif),
 }
 
 describe('document Yjs, chaque action rend ce que rend le réducteur', () => {
@@ -270,6 +315,12 @@ function randomStep(seed: number): Step {
         { type: 'ADD_ATTRIBUTE', ownerId: association.id },
         { type: 'DELETE_ASSOCIATION', id: association.id },
       )
+      if (association.legs.length >= 2) {
+        candidates.push({ type: 'ADD_CIF', associationId: association.id, id: `cif-${Math.floor(random() * 3)}`, targetLegId: association.legs[0]!.id, sourceLegIds: association.legs.slice(1).map((l) => l.id) })
+      }
+      for (const cif of association.cifs ?? []) {
+        candidates.push({ type: 'DELETE_CIF', associationId: association.id, id: cif.id })
+      }
       if (entity) {
         candidates.push({ type: 'ADD_LEG', associationId: association.id, entityId: entity.id })
       }
@@ -279,6 +330,7 @@ function randomStep(seed: number): Step {
         { type: 'DELETE_LEG', id: leg.id },
         { type: 'SET_LEG_CARDINALITY', legId: leg.id, cardinality: random() < 0.5 ? { min: 0, max: 'n' } : { min: 1, max: 1 } },
         { type: 'SET_LEG_ROLE', legId: leg.id, role: random() < 0.5 ? 'role' : undefined },
+        { type: 'SET_LEG_RELATIVE', legId: leg.id, relative: random() < 0.5 },
         { type: 'MOVE_NODE', id: leg.id, position },
       )
     }
@@ -758,5 +810,70 @@ describe('document Yjs, historique', () => {
     doc.apply({ type: 'MOVE_NODE', id: 'ent-client', position: { x: 3, y: 3 } })
     expect(avis).toBe(2)
     doc.destroy()
+  })
+})
+
+describe('document Yjs, disposition de la vue UML', () => {
+  const at = (x: number, y: number) => ({ x, y })
+
+  it('suit le réducteur : déplacer, reprendre la disposition du MCD, supprimer une entité', () => {
+    expectSameAsReducer(stateOf(clientCommande), [
+      () => ({ type: 'MOVE_UML_NODES', moves: [{ id: 'ent-client', position: at(10, 20) }, { id: 'ent-commande', position: at(400, 20) }] }),
+      () => ({ type: 'DELETE_ENTITY', id: 'ent-client' }),
+    ])
+    expectSameAsReducer(stateOf(clientCommande), [
+      () => ({ type: 'MOVE_UML_NODES', moves: [{ id: 'ent-client', position: at(10, 20) }] }),
+      () => ({ type: 'RESET_UML_LAYOUT' }),
+    ])
+  })
+
+  it('annule un glisser en une étape et fond les flèches du clavier par classe', () => {
+    const doc = createModelDoc(stateOf(clientCommande))
+    doc.apply({ type: 'MOVE_UML_NODES', moves: [{ id: 'ent-client', position: at(10, 20) }], gesture: 'g1' })
+    doc.apply({ type: 'MOVE_UML_NODES', moves: [{ id: 'ent-client', position: at(15, 20) }] })
+    doc.apply({ type: 'MOVE_UML_NODES', moves: [{ id: 'ent-client', position: at(20, 20) }] })
+    doc.undo()
+    expect(doc.snapshot().umlLayout).toEqual({ 'ent-client': at(10, 20) })
+    doc.undo()
+    expect(doc.snapshot().umlLayout).toBeUndefined()
+    doc.redo()
+    expect(doc.snapshot().umlLayout).toEqual({ 'ent-client': at(10, 20) })
+    doc.destroy()
+  })
+
+  it('passe d’un pair à l’autre', () => {
+    const premier = createModelDoc(stateOf(clientCommande))
+    premier.apply({ type: 'MOVE_UML_NODES', moves: [{ id: 'ent-client', position: at(10, 20) }] })
+    const arrivant = createModelDoc(EMPTY, { seed: false })
+    arrivant.sync.applyRemote(premier.sync.diffSince(arrivant.sync.stateVector()))
+    expect(arrivant.snapshot().umlLayout).toEqual({ 'ent-client': at(10, 20) })
+    premier.destroy()
+    arrivant.destroy()
+  })
+})
+
+describe('réducteur, disposition de la vue UML', () => {
+  const moved = mcdReducer(stateOf(inscription), {
+    type: 'MOVE_UML_NODES',
+    moves: [{ id: 'asso-inscrire', position: { x: 1, y: 2 } }, { id: 'asso-inscrire-classe', position: { x: 3, y: 4 } }],
+  })
+
+  it('n’écrit que la disposition UML, jamais le MCD ni son layout', () => {
+    expect(moved.mcd).toBe(stateOf(inscription).mcd)
+    expect(moved.layout).toEqual(exampleLayout)
+    expect(moved.umlLayout).toEqual({ 'asso-inscrire': { x: 1, y: 2 }, 'asso-inscrire-classe': { x: 3, y: 4 } })
+  })
+
+  it('garde la disposition à travers une action du MCD et oublie un élément supprimé', () => {
+    const renamed = mcdReducer(moved, { type: 'RENAME_ASSOCIATION', id: 'asso-inscrire', name: 'suivre' })
+    expect(renamed.umlLayout).toBe(moved.umlLayout)
+    const deleted = mcdReducer(moved, { type: 'DELETE_ASSOCIATION', id: 'asso-inscrire' })
+    expect(deleted.umlLayout).toBeUndefined()
+  })
+
+  it('reprend la disposition du MCD', () => {
+    expect(mcdReducer(moved, { type: 'RESET_UML_LAYOUT' }).umlLayout).toBeUndefined()
+    const plain = stateOf(inscription)
+    expect(mcdReducer(plain, { type: 'RESET_UML_LAYOUT' })).toBe(plain)
   })
 })

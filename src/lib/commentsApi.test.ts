@@ -8,6 +8,7 @@ import {
   deleteComment,
   formatCommentDate,
   listComments,
+  moveComment,
   parseComment,
   pinLabel,
   pinnedComments,
@@ -345,5 +346,36 @@ describe('discussions et annotations partagées', () => {
     expect(sent[0]?.body).toEqual({ body: 'Annotation', drawing })
     expect(parseComment(serverComment({ drawing: '<svg />' }))).toBeNull()
     expect(parseComment(serverComment({ drawing: [{ x: 0, y: 0 }, { x: 1e20, y: 2 }] }))).toBeNull()
+  })
+})
+
+describe('commentsApi, bulles accrochées', () => {
+  it('lit une ancre, et rien quand un ancien serveur n’en envoie pas', () => {
+    expect(parseComment(serverComment({ position: { x: 1, y: 2 }, anchor: { id: 'ent-client', dx: 4, dy: -6 } }))?.anchor)
+      .toEqual({ id: 'ent-client', dx: 4, dy: -6 })
+    expect(parseComment(serverComment({ anchor: null }))?.anchor).toBeNull()
+    expect(parseComment(serverComment())?.anchor).toBeUndefined()
+  })
+
+  it('refuse une ancre mal formée', () => {
+    expect(parseComment(serverComment({ anchor: { id: '<b>', dx: 1, dy: 1 } }))).toBeNull()
+    expect(parseComment(serverComment({ anchor: { id: 'ent', dx: 'x', dy: 1 } }))).toBeNull()
+  })
+
+  it('envoie l’ancre à plat, avec la position absolue', async () => {
+    const { client, sent } = scriptedClient([ok(serverComment({ position: { x: 12, y: -4 } }))])
+    await createComment(client, 'd1', { body: 'Ici.', position: { x: 12, y: -4 }, anchor: { id: 'ent', dx: 2, dy: 3 } })
+    expect(sent[0]?.body).toEqual({ body: 'Ici.', position_x: 12, position_y: -4, anchor_id: 'ent', anchor_dx: 2, anchor_dy: 3 })
+  })
+
+  it('recale une bulle par PATCH', async () => {
+    const { client, sent } = scriptedClient([ok(serverComment({ position: { x: 50, y: 60 } }))])
+    const result = await moveComment(client, 'c/1', { x: 50, y: 60 })
+    expect(sent[0]).toEqual({ method: 'PATCH', path: '/comments/c%2F1/position', body: { position_x: 50, position_y: 60 } })
+    expect(result.ok && result.value.position).toEqual({ x: 50, y: 60 })
+  })
+
+  it('compte les réponses dans l’étiquette de la bulle', () => {
+    expect(pinLabel(appComment({ position: { x: 0, y: 0 } }), 0, 2)).toMatch(/2 réponses$/)
   })
 })

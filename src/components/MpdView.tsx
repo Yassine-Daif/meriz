@@ -1,4 +1,5 @@
 import { Select } from './ui/Select'
+import { ForeignKeyActionsControl } from './ForeignKeyActionsControl'
 import { SqlTypeControl } from './SqlTypeControl'
 import { t } from "../i18n/runtime"
 import { useLanguage } from "../lib/useLanguage"
@@ -14,6 +15,7 @@ import { buildFkEdges, initialTableNodes } from '../canvas/mldToFlow'
 import { useTheme } from '../lib/useTheme'
 import { EmptyGeneration, ErrorsBanner } from './GenerationNotices'
 import { Button } from './ui/Button'
+import type { ReactNode } from 'react'
 
 const nodeTypes = { table: TableNode }
 
@@ -24,6 +26,8 @@ interface MpdViewProps {
   readOnly?: boolean
   onDialectChange: (dialect: SqlDialect) => void
   onOverrideChange: (columnId: string, value: string) => void
+  /** Choix de la stratégie d'héritage, présent seulement si le MCD en a besoin. */
+  inheritanceControl?: ReactNode
   /**
    * Comme la vue MCD, la vue reste montée quand elle est inactive,
    * simplement masquée : les positions du diagramme survivent.
@@ -44,6 +48,7 @@ export function MpdView({
   readOnly = false,
   onDialectChange,
   onOverrideChange,
+  inheritanceControl,
   isActive,
 }: MpdViewProps) {
   useLanguage()
@@ -89,6 +94,9 @@ export function MpdView({
             </option>
           ))}
         </Select>
+        {settings.dialect === 'sqlite' && (
+          <p className="text-xs text-ink-soft">{t("SQLite : rien à installer. Les dates sont rangées en texte (AAAA-MM-JJ), les booléens en 0 ou 1.")}</p>
+        )}
         <Button
           size="sm"
           aria-expanded={mappingOpen}
@@ -99,6 +107,7 @@ export function MpdView({
             {mappingOpen ? '▸' : '◂'}
           </span>
           {t("Mappage des types")}</Button>
+        {inheritanceControl}
         <p className="text-xs text-ink-soft">
           {t("Types éditables colonne par colonne, choix mémorisés.")}</p>
       </div>
@@ -231,8 +240,12 @@ function TypeMappingPanel({
                     {column.proposedType}
                   </td>
                   <td className="border-b border-line px-3 py-1.5">
-                    <span className="flex items-center gap-1.5">
+                    <span className="flex flex-wrap items-center gap-1.5">
                       {column.references ? <code className="min-w-0 break-all text-micro">{column.sqlType}</code> : <SqlTypeControl compact property={{ id: column.id, name: column.name, type: column.conceptualType }} />}
+                      {/* Une clé composée n'a qu'une contrainte : ses actions se règlent sur sa première colonne. */}
+                      {column.references && table.columns.find((other) => other.references?.group === column.references?.group) === column && (
+                        <ForeignKeyActionsControl group={column.references.group} column={column.name} />
+                      )}
                       {column.overridden && (
                         <button
                           type="button"

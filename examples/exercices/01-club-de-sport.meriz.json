@@ -1,0 +1,120 @@
+{
+  "format": "meriz-mcd",
+  "version": 2,
+  "name": "Club de sport",
+  "mcd": {
+    "properties": [
+      {
+        "id": "prop-numero-adherent",
+        "name": "numeroAdherent",
+        "type": "entier"
+      },
+      {
+        "id": "prop-nom-adherent",
+        "name": "nomAdherent",
+        "type": "texte",
+        "size": 50
+      },
+      {
+        "id": "prop-prenom-adherent",
+        "name": "prenomAdherent",
+        "type": "texte",
+        "size": 50
+      },
+      {
+        "id": "prop-date-inscription",
+        "name": "dateInscription",
+        "type": "date"
+      },
+      {
+        "id": "prop-code-sport",
+        "name": "codeSport",
+        "type": "texte",
+        "size": 10
+      },
+      {
+        "id": "prop-libelle-sport",
+        "name": "libelleSport",
+        "type": "texte",
+        "size": 50
+      }
+    ],
+    "entities": [
+      {
+        "id": "ent-adherent",
+        "name": "Adherent",
+        "attributes": [
+          {
+            "propertyId": "prop-numero-adherent",
+            "isIdentifier": true
+          },
+          {
+            "propertyId": "prop-nom-adherent",
+            "isIdentifier": false
+          },
+          {
+            "propertyId": "prop-prenom-adherent",
+            "isIdentifier": false
+          },
+          {
+            "propertyId": "prop-date-inscription",
+            "isIdentifier": false
+          }
+        ]
+      },
+      {
+        "id": "ent-sport",
+        "name": "Sport",
+        "attributes": [
+          {
+            "propertyId": "prop-code-sport",
+            "isIdentifier": true
+          },
+          {
+            "propertyId": "prop-libelle-sport",
+            "isIdentifier": false
+          }
+        ]
+      }
+    ],
+    "associations": [
+      {
+        "id": "asso-pratiquer",
+        "name": "pratiquer",
+        "attributes": [],
+        "legs": [
+          {
+            "id": "leg-pratiquer-adherent",
+            "entityId": "ent-adherent",
+            "cardinality": {
+              "min": 1,
+              "max": "n"
+            }
+          },
+          {
+            "id": "leg-pratiquer-sport",
+            "entityId": "ent-sport",
+            "cardinality": {
+              "min": 0,
+              "max": "n"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "layout": {
+    "ent-adherent": {
+      "x": 0,
+      "y": 120
+    },
+    "ent-sport": {
+      "x": 620,
+      "y": 120
+    },
+    "asso-pratiquer": {
+      "x": 330,
+      "y": 160
+    }
+  }
+}

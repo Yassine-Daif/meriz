@@ -1,4 +1,6 @@
 import { t } from "../i18n/runtime"
+import type { ImportModel } from './ModelImportDialog'
+import type { OpenExercise } from './ExerciseBankDialog'
 import { useLanguage } from "../lib/useLanguage"
 import { useState } from 'react'
 import type { ApiClient, ApiError } from '../lib/apiClient'
@@ -28,6 +30,9 @@ interface WorkPageProps {
   onNewDocument: () => Promise<ApiError | null>
   onOpenExample: () => Promise<ApiError | null>
   onImportFile: (file: File) => Promise<string | null>
+  onImportModel: ImportModel
+  /** Ouvre un cas de la banque d'exercices : message d'erreur, ou null. */
+  onOpenExercise: OpenExercise
   onOpenWorkDocument: OpenWorkDocument
   onOpenReadOnlyModel: OpenReadOnlyModel
 }
@@ -45,6 +50,8 @@ export function WorkPage({
   onNewDocument,
   onOpenExample,
   onImportFile,
+  onImportModel,
+  onOpenExercise,
   onOpenWorkDocument,
   onOpenReadOnlyModel,
 }: WorkPageProps) {
@@ -71,6 +78,8 @@ export function WorkPage({
             onNewDocument={onNewDocument}
             onOpenExample={onOpenExample}
             onImportFile={onImportFile}
+            onImportModel={onImportModel}
+            onOpenExercise={onOpenExercise}
           />
         ) : (
           <ClassWorkPanel

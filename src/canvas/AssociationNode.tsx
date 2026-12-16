@@ -14,7 +14,7 @@ import type { AssociationFlowNode } from './mcdToFlow'
 export function AssociationNode({ data, selected, isConnectable }: NodeProps<AssociationFlowNode>) {
   useLanguage()
   const { physicalType } = useSqlTypes()
-  const { association, attributes } = data
+  const { association, attributes, cifs } = data
   return (
     <div
       /*
@@ -30,6 +30,14 @@ export function AssociationNode({ data, selected, isConnectable }: NodeProps<Ass
       } bg-accent-soft`}
     >
       <div className="text-sm font-semibold tracking-tight">{association.name}</div>
+      {/* Les CIF en texte : lisibles sans couleur, et sans élément à placer. */}
+      {cifs.length > 0 && (
+        <ul className="mt-1 font-mono text-micro leading-4 text-ink-soft">
+          {cifs.map((cif) => (
+            <li key={cif}>CIF : {cif}</li>
+          ))}
+        </ul>
+      )}
       {attributes.length > 0 && (
         <ul className="mt-1.5 text-xs leading-5">
           {attributes.map((attribute) => (

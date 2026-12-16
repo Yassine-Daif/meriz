@@ -3,9 +3,9 @@ name: Site layout
 on:
   push:
     branches: [main]
-    paths: ['site/**', 'scripts/check-site-layout.mjs', '.github/workflows/site-layout.yml']
+    paths: ['site/**', 'scripts/check-site-layout.mjs', 'scripts/build-site-pages.mjs', 'scripts/site-pages/**', 'examples/exercices/**', 'src/lib/exerciseBank.ts', 'src/model/**', 'src/i18n/**', '.github/workflows/site-layout.yml']
   pull_request:
-    paths: ['site/**', 'scripts/check-site-layout.mjs', '.github/workflows/site-layout.yml']
+    paths: ['site/**', 'scripts/check-site-layout.mjs', 'scripts/build-site-pages.mjs', 'scripts/site-pages/**', 'examples/exercices/**', 'src/lib/exerciseBank.ts', 'src/model/**', 'src/i18n/**', '.github/workflows/site-layout.yml']
   workflow_dispatch:
 
 permissions:
@@ -16,9 +16,24 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  chromium:
+  generated-pages:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Les exercices et la page SQL du site sortent du code de l'appli :
+      # un exercice modifié sans régénérer le site fait échouer ce job.
+      - name: Vérifier que les pages générées sont à jour
+        run: node scripts/build-site-pages.mjs --check
+
+  chromium:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

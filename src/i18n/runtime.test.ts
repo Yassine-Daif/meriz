@@ -1,7 +1,7 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { createElement } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { getLanguage, parseLanguage, setLanguage, t, translate } from './runtime'
+import { getLanguage, loadEnglish, parseLanguage, setLanguage, t, translate } from './runtime'
 import { counted } from '../lib/plural'
 import { formatDate } from '../lib/formatDate'
 import { clientCommande } from '../model/testFixtures'
@@ -13,6 +13,7 @@ import { builtInExample } from './builtInExample'
 import { exampleMcd } from '../model/example'
 import { Translated } from '../components/ui/Translated'
 
+beforeAll(() => loadEnglish())
 afterEach(() => setLanguage('fr'))
 
 describe('français et anglais', () => {
@@ -78,5 +79,32 @@ describe('français et anglais', () => {
     expect(result.startsWith('A ')).toBe(true)
     expect(result).not.toContain('<script>')
     expect(result).toContain('&lt;script&gt;')
+  })
+})
+
+describe('catalogue anglais chargé à la demande', () => {
+  it('ne change de langue qu’une fois le catalogue arrivé', async () => {
+    vi.resetModules()
+    const fresh = await import('./runtime')
+    expect(fresh.getLanguage()).toBe('fr')
+    expect(fresh.translate('Réessayer', [], 'en')).toBe('Réessayer')
+    const seen: string[] = []
+    fresh.subscribeLanguage(() => seen.push(fresh.t('Réessayer')))
+    const pending = fresh.setLanguage('en')
+    expect(fresh.getLanguage()).toBe('fr')
+    expect(seen).toEqual([])
+    await pending
+    expect(fresh.getLanguage()).toBe('en')
+    expect(seen).toEqual(['Try again'])
+    fresh.setLanguage('fr')
+    expect(fresh.getLanguage()).toBe('fr')
+  })
+  it('garde le dernier choix si le français est choisi pendant le chargement', async () => {
+    vi.resetModules()
+    const fresh = await import('./runtime')
+    const pending = fresh.setLanguage('en')
+    fresh.setLanguage('fr')
+    await pending
+    expect(fresh.getLanguage()).toBe('fr')
   })
 })

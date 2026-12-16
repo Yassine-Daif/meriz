@@ -84,7 +84,7 @@ export function createAssignmentSaver(options: AssignmentSaverOptions): Document
       box.set({ kind: 'error', message: t(GONE_MESSAGE) })
       return false
     }
-    if (error.kind === 'network' || error.kind === 'server' || error.kind === 'rate_limited') {
+    if (error.kind === 'network' || error.kind === 'server' || error.kind === 'rate_limited' || error.kind === 'outdated') {
       box.set({ kind: 'offline' })
       schedule(RETRY_DELAYS_MS[Math.min(retryIndex, RETRY_DELAYS_MS.length - 1)] ?? 30_000)
       retryIndex += 1

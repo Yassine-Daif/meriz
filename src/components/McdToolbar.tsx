@@ -26,6 +26,8 @@ interface McdToolbarProps {
    */
   panel?: { open: boolean; onToggle: () => void; controls: string; buttonId: string }
   pencil?: { active: boolean; onToggle: () => void; onSelect: () => void }
+  /** Poser un commentaire sur le schéma (raccourci C). Absent : pas de fil. */
+  comment?: { active: boolean; onToggle: () => void }
 }
 
 const iconProps = {
@@ -41,7 +43,7 @@ const iconProps = {
 } as const
 
 /** Sous-barre de la vue MCD : ajout d'éléments, vérification, génération. */
-export function McdToolbar({ dispatch, problems, onGenerate, canGenerate = true, readOnly = false, pencil, panel }: McdToolbarProps) {
+export function McdToolbar({ dispatch, problems, onGenerate, canGenerate = true, readOnly = false, pencil, panel, comment }: McdToolbarProps) {
   useLanguage()
   const { screenToFlowPosition, fitView } = useReactFlow()
   const setStatus = useToast()
@@ -112,11 +114,12 @@ export function McdToolbar({ dispatch, problems, onGenerate, canGenerate = true,
         </>
       )}
 
-      {pencil && (
+      {(pencil || comment) && (
         <>
           <div role="group" aria-label={t("Outils du schéma")} className="flex gap-1.5">
-            <Button size="sm" title={t("Sélectionner (Échap pour quitter le crayon)")} aria-pressed={!pencil.active} variant={!pencil.active ? 'soft' : 'ghost'} onClick={pencil.onSelect}><Icon name="pointer" /><span className="hidden sm:inline">{t("Sélection")}</span><span className="sr-only sm:hidden">{t("Sélection")}</span></Button>
-            <Button
+            {/* Même cadre pour chaque outil : l'outil actif se voit au fond, à aria-pressed et au pictogramme. */}
+            {pencil && <Button size="sm" title={t("Sélectionner (Échap pour quitter le crayon)")} aria-pressed={!pencil.active && !comment?.active} className={!pencil.active && !comment?.active ? '!border-accent !bg-accent-soft !text-accent-ink' : undefined} onClick={pencil.onSelect}><Icon name="pointer" /><span className="hidden sm:inline">{t("Sélection")}</span><span className="sr-only sm:hidden">{t("Sélection")}</span></Button>}
+            {pencil && <Button
               size="sm"
               aria-label={t("Crayon rouge")} title={t("Crayon rouge")}
               aria-pressed={pencil.active}
@@ -133,10 +136,22 @@ export function McdToolbar({ dispatch, problems, onGenerate, canGenerate = true,
                * L'outil actif se voit au fond rouge pâle, en plus de
                * aria-pressed et du pictogramme : jamais la couleur seule.
                */
-              className={pencil.active ? 'border-danger-strong bg-danger-soft text-danger' : undefined}
+              className={pencil.active ? '!border-danger-strong !bg-danger-soft !text-danger' : undefined}
             >
               <Icon name="pencil" />
-              <span className="hidden sm:inline">{t("Crayon rouge")}</span></Button>
+              <span className="hidden sm:inline">{t("Crayon rouge")}</span></Button>}
+            {comment && (
+              <Button
+                size="sm"
+                aria-pressed={comment.active}
+                aria-keyshortcuts="C"
+                title={t("Poser un commentaire (C)")}
+                className={comment.active ? '!border-accent !bg-accent-soft !text-accent-ink' : undefined}
+                onClick={comment.onToggle}
+              >
+                <Icon name="comment" /><span className="hidden lg:inline">{t("Commenter le schéma")}</span><span className="sr-only lg:hidden">{t("Commenter le schéma")}</span>
+              </Button>
+            )}
           </div>
 
           <div aria-hidden="true" className="hidden h-6 w-px bg-line sm:block" />
@@ -157,8 +172,10 @@ export function McdToolbar({ dispatch, problems, onGenerate, canGenerate = true,
           {t("Générer")}</Button>}
       </div>
 
+      <div aria-hidden="true" className="hidden h-6 w-px bg-line sm:block" />
+
       <div role="group" aria-label={t("Vues")} className="flex shrink-0 gap-1">
-        <Button size="sm" variant="ghost" aria-label={t("Ajuster à la fenêtre")} title={t("Ajuster à la fenêtre")} onClick={() => void fitView({ padding: .2, duration: 0 })}><Icon name="fit" /></Button>
+        <Button size="sm" aria-label={t("Ajuster à la fenêtre")} title={t("Ajuster à la fenêtre")} onClick={() => void fitView({ padding: .2, duration: 0 })}><Icon name="fit" /></Button>
         {panel && <Button id={panel.buttonId} size="sm" variant="ghost" className="md:hidden" aria-label={t("Inspecteur")} title={t("Inspecteur")} aria-expanded={panel.open} aria-controls={panel.controls} onClick={panel.onToggle}><Icon name="panel" /></Button>}
       </div>
     </div>

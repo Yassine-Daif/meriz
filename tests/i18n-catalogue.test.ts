@@ -3,7 +3,11 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import ts from 'typescript'
-import { english } from '../src/i18n/runtime'
+import { english as baseEnglish } from '../src/i18n/en'
+import { englishExtras } from '../src/i18n/enExtras'
+
+// Le même catalogue que celui que runtime.ts charge à la demande.
+const english: Readonly<Record<string, string>> = { ...baseEnglish, ...englishExtras }
 
 describe('couverture des traductions', () => {
   it('chaque texte traduit possède une version anglaise et des paramètres valides', () => {
@@ -34,5 +38,7 @@ describe('couverture des traductions', () => {
     walk(sourceRoot)
     expect(missing).toEqual([])
     expect(unknownParameters).toEqual([])
-  })
+    // Parcourt toutes les sources : sous la charge de la suite entière,
+    // les 5 secondes par défaut ne suffisent plus.
+  }, 30_000)
 })

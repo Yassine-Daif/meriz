@@ -14,8 +14,8 @@ interface ClassroomCardProps {
 }
 
 /**
- * Carte d'une classe : nom, prof, effectif, et mon rôle écrit en toutes
- * lettres. Côté prof, le code et un bouton pour le copier.
+ * Carte d'une classe : nom, équipe enseignante, effectif, et mon rôle
+ * écrit en toutes lettres. Côté prof, le code et un bouton pour le copier.
  */
 export function ClassroomCard({ classroom, onOpen, onCopyCode }: ClassroomCardProps) {
   useLanguage()
@@ -29,10 +29,14 @@ export function ClassroomCard({ classroom, onOpen, onCopyCode }: ClassroomCardPr
       >
         <span className="flex w-full items-start justify-between gap-2">
           <span className="text-base font-semibold text-ink">{classroom.name}</span>
-          <Badge tone={teacher ? 'accent' : 'sky'}>{teacher ? t("Prof") : t("Élève")}</Badge>
+          <Badge tone={teacher ? 'accent' : 'sky'}>
+            {teacher ? (classroom.myRights.owner ? t("Prof") : t("Co-prof")) : t("Élève")}
+          </Badge>
         </span>
         <span className="text-sm text-ink-soft">
           {classroom.teacher ? t("Prof : {0}", [displayName(classroom.teacher)]) : t("Prof inconnu")}
+          {classroom.coTeachers.length > 0 &&
+            ' · ' + t("Co-prof : {0}", [classroom.coTeachers.map((coTeacher) => displayName(coTeacher)).join(', ')])}
           {classroom.membersCount !== null &&
             ' · ' + counted(classroom.membersCount, 'membre', 'membres')}
         </span>

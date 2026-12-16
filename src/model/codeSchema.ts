@@ -2,9 +2,10 @@ import { t } from "../i18n/runtime"
 import type { AttributeType, Mcd } from './mcd'
 import type { MldTable } from './mld'
 import { buildMpd } from './mpd'
-import type { MpdSettings, MpdTable } from './mpd'
+import type { ForeignKeyAction, ForeignKeyActions, MpdSettings, MpdTable } from './mpd'
 import { toCamelCase, toPascalCase, toPluralSnakeCase, toSnakeCase, uniqueName } from './names'
 import { findLeg } from './queries'
+import { chosenTableName, conventionsOf, hasTableNaming } from './conventions'
 
 /**
  * Le schéma de code : ce qu'il faut pour écrire des modèles Eloquent ou
@@ -38,6 +39,8 @@ export interface Relation {
   /** Toujours vu du côté qui porte la clé étrangère. */
   key: KeyPair[]
   nullable: boolean
+  /** ON DELETE choisi dans la vue MPD, repris par Doctrine. */
+  onDelete?: ForeignKeyAction
   selfReferencing: boolean
   /** La phrase Merise d'origine, mise en commentaire du code généré. */
   comment: string
@@ -80,7 +83,7 @@ export interface SchemaColumn {
   isPrimaryKey: boolean
   autoIncrement: boolean
   nullable: boolean
-  foreignKey?: { group: string; targetTableId: string; referencedColumn: string }
+  foreignKey?: { group: string; targetTableId: string; referencedColumn: string; actions?: ForeignKeyActions }
 }
 
 export interface SchemaTable {
@@ -176,6 +179,7 @@ export function buildCodeSchema(mcd: Mcd, tables: MldTable[], settings: MpdSetti
           group: column.references.group,
           targetTableId: column.references.tableId,
           referencedColumn: column.references.columnName,
+          ...(column.actions ? { actions: column.actions } : {}),
         }
       }
       originals.set(column.name, schemaColumn)
@@ -186,14 +190,19 @@ export function buildCodeSchema(mcd: Mcd, tables: MldTable[], settings: MpdSetti
     byOriginalName.set(table.id, originals)
 
     const primaryKey = columns.filter((column) => column.isPrimaryKey)
+    // Le nom du porteur, pas celui de la table : une table mise au pluriel
+    // par les conventions garde une classe au singulier.
+    const ownerName = entityNames.get(table.id) ?? mcd.associations.find((association) => association.id === table.id)?.name ?? table.name
+    // Un nom de table choisi, ou déjà mis en forme par les conventions,
+    // passe tel quel en snake_case, sans second pluriel.
+    const tableName = chosenTableName(mcd, table.id) !== null || hasTableNaming(conventionsOf(mcd))
+      ? toSnakeCase(table.name)
+      : origin === 'entity' ? toPluralSnakeCase(ownerName) : toSnakeCase(ownerName)
     return {
       id: table.id,
-      sourceName: table.name,
-      tableName: uniqueName(
-        origin === 'entity' ? toPluralSnakeCase(table.name) : toSnakeCase(table.name),
-        usedTableNames,
-      ),
-      className: uniqueName(toPascalCase(table.name), usedClassNames),
+      sourceName: ownerName,
+      tableName: uniqueName(tableName, usedTableNames),
+      className: uniqueName(toPascalCase(ownerName), usedClassNames),
       origin,
       columns,
       primaryKey,
@@ -305,6 +314,7 @@ export function buildCodeSchema(mcd: Mcd, tables: MldTable[], settings: MpdSetti
         targetTableId: target.id,
         key: pairsOf(columns),
         nullable,
+        ...(columns[0]?.foreignKey?.actions?.onDelete ? { onDelete: columns[0].foreignKey.actions.onDelete } : {}),
         selfReferencing,
         comment,
         associationId: association.id,

@@ -1,18 +1,17 @@
 import { t } from "../i18n/runtime"
 import { useLanguage } from "../lib/useLanguage"
-import { displayName } from '../lib/authApi'
 import type { CollabUser, RemotePresence } from '../model/collabProvider'
 import type { ChannelState } from '../lib/echoClient'
 import type { CollabRole } from './useCollaboration'
 import { ParticipantList } from './ParticipantList'
-import { Badge } from './ui/Badge'
 import { Button } from './ui/Button'
 
 /**
- * Bande de co-édition, sous la barre d'outils du MCD. Elle dit qui est
- * là, et ce que cela change. Seule la correction annonce le prof :
- * l'observation ne publie ni présence ni modification. Entre pairs
- * d'un groupe, on se nomme simplement.
+ * Bande de co-édition, sous la barre d'outils du MCD. Elle dit ce que
+ * la situation change : lien coupé, attente, suivi possible. Qui est là
+ * se lit dans la pile des présents de l'en-tête (`PresenceRoster`).
+ * Seule la correction annonce le prof : l'observation ne publie ni
+ * présence ni modification.
  */
 interface CollaborationBannerProps {
   state: ChannelState | 'off'
@@ -42,8 +41,6 @@ export function CollaborationBanner({ synced = true, onStop,
   const live = state === 'live'
   const guest = role === 'guest'
   const member = role === 'member'
-  const names = participants.map((person) => displayName(person) || t("Participant")).join(', ')
-  const editing = new Set(others.map((other) => other.user.id))
 
   /* -------- Le prof lit : on lui propose de corriger à deux -------- */
   const back = guest && onStop ? <Button size="sm" onClick={onStop}>{t("Revenir en observation")}</Button> : null
@@ -83,17 +80,8 @@ export function CollaborationBanner({ synced = true, onStop,
           {t("Vous êtes seul sur ce document du groupe. Les autres membres peuvent l’ouvrir en même temps que vous.")}</p>
       )
     }
-    return (
-      <div
-        role="status"
-        className="flex flex-wrap items-center gap-2 border-b border-line bg-accent-soft px-4 py-2 text-sm text-accent-ink"
-      >
-        <ParticipantList participants={participants} others={others} />
-        <span className="min-w-0 [overflow-wrap:anywhere]">
-          <strong className="font-semibold [overflow-wrap:anywhere]">{names}</strong>
-          {participants.length > 1 ? t(" travaillent") : t(" travaille")} {t(" avec vous sur ce document du groupe.")}</span>
-      </div>
-    )
+    // Qui est là se lit dans la pile des présents, en haut.
+    return null
   }
 
   /* -------- Correction à deux, prof et élève -------- */
@@ -136,29 +124,16 @@ export function CollaborationBanner({ synced = true, onStop,
     )
   }
 
-  if (!live || participants.length === 0) {
+  if (!live || participants.length === 0 || !guest) {
+    // Le prof et les autres se lisent dans la pile des présents, en haut.
     return null
   }
 
+  // Le prof invité garde un rappel : il écrit dans le travail d'un autre.
   return (
-    <div
-      role="status"
-      className="flex flex-wrap items-center gap-2 border-b border-line bg-accent-soft px-4 py-2 text-sm text-accent-ink"
-    >
-      <ParticipantList participants={participants} others={others} />
-      {guest ? (
-        <span className="min-w-0 [overflow-wrap:anywhere]">
-          {t("Vous corrigez avec ")}<strong className="font-semibold [overflow-wrap:anywhere]">{names}</strong>{t(". Vos modifications arrivent chez elle ou lui tout de suite, et c’est son travail qui s’enregistre.")}</span>
-      ) : teacher ? (
-        <span className="min-w-0 [overflow-wrap:anywhere]">
-          <strong className="font-semibold [overflow-wrap:anywhere]">{t("Votre prof corrige avec vous.")}</strong> {t(" Vous travaillez tous les deux sur ce modèle")}{editing.has(teacher.id) ? t(", et vous voyez son curseur à l’écran") : ''}.
-        </span>
-      ) : (
-        <span className="min-w-0 [overflow-wrap:anywhere]">
-          <strong className="font-semibold [overflow-wrap:anywhere]">{names}</strong> {t(" travaille avec vous sur ce modèle.")}</span>
-      )}
-      {guest && onStop && <Button size="sm" onClick={onStop}>{t("Revenir en observation")}</Button>}
-      {teacher && !guest && <Badge tone="accent">{t("Prof présent")}</Badge>}
-    </div>
+    <p className="flex flex-wrap items-center gap-2 border-b border-line bg-accent-soft px-4 py-2 text-sm text-accent-ink">
+      <span className="min-w-0 [overflow-wrap:anywhere]">{t("Correction en direct : c’est le travail de l’élève qui s’enregistre.")}</span>
+      {back}
+    </p>
   )
 }

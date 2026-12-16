@@ -12,6 +12,7 @@ import { Notice } from '../ui/Notice'
 import { FormField } from '../FormField'
 import { FormAlert } from '../FormAlert'
 import { LessonEditor } from './LessonEditor'
+import { useTeachingRights } from '../teachingRights'
 
 interface LessonsPanelProps {
   client: ApiClient
@@ -29,6 +30,7 @@ type View = { kind: 'list' } | { kind: 'create' } | { kind: 'edit'; lesson: Less
  */
 export function LessonsPanel({ client, classroomId, classroomName }: LessonsPanelProps) {
   useLanguage()
+  const rights = useTeachingRights()
   const [lessons, setLessons] = useState<LessonSummary[] | null>(null)
   const [loadError, setLoadError] = useState<string | null>(null)
   const [view, setView] = useState<View>({ kind: 'list' })
@@ -142,9 +144,11 @@ export function LessonsPanel({ client, classroomId, classroomName }: LessonsPane
         <h3 id="cours-titre" className="text-base font-semibold text-ink">
           {t("Cours de la classe")}{lessons && lessons.length > 0 && <span className="font-normal text-ink-soft"> ({lessons.length})</span>}
         </h3>
-        <Button variant="primary" onClick={() => setView({ kind: 'create' })}>
-          <span aria-hidden="true">+</span>
-          {t("Créer un cours")}</Button>
+        {rights.library && (
+          <Button variant="primary" onClick={() => setView({ kind: 'create' })}>
+            <span aria-hidden="true">+</span>
+            {t("Créer un cours")}</Button>
+        )}
       </div>
 
       <p role="status" aria-live="polite" className="mt-2 min-h-5 text-sm text-ink-soft">

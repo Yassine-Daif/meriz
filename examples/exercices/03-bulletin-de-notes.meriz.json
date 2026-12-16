@@ -1,0 +1,130 @@
+{
+  "format": "meriz-mcd",
+  "version": 2,
+  "name": "Bulletin de notes",
+  "mcd": {
+    "properties": [
+      {
+        "id": "prop-numero-eleve",
+        "name": "numeroEleve",
+        "type": "entier"
+      },
+      {
+        "id": "prop-nom-eleve",
+        "name": "nomEleve",
+        "type": "texte",
+        "size": 50
+      },
+      {
+        "id": "prop-prenom-eleve",
+        "name": "prenomEleve",
+        "type": "texte",
+        "size": 50
+      },
+      {
+        "id": "prop-code-matiere",
+        "name": "codeMatiere",
+        "type": "texte",
+        "size": 10
+      },
+      {
+        "id": "prop-libelle-matiere",
+        "name": "libelleMatiere",
+        "type": "texte",
+        "size": 50
+      },
+      {
+        "id": "prop-coefficient",
+        "name": "coefficient",
+        "type": "decimal"
+      },
+      {
+        "id": "prop-note-sur20",
+        "name": "noteSur20",
+        "type": "decimal"
+      }
+    ],
+    "entities": [
+      {
+        "id": "ent-eleve",
+        "name": "Eleve",
+        "attributes": [
+          {
+            "propertyId": "prop-numero-eleve",
+            "isIdentifier": true
+          },
+          {
+            "propertyId": "prop-nom-eleve",
+            "isIdentifier": false
+          },
+          {
+            "propertyId": "prop-prenom-eleve",
+            "isIdentifier": false
+          }
+        ]
+      },
+      {
+        "id": "ent-matiere",
+        "name": "Matiere",
+        "attributes": [
+          {
+            "propertyId": "prop-code-matiere",
+            "isIdentifier": true
+          },
+          {
+            "propertyId": "prop-libelle-matiere",
+            "isIdentifier": false
+          },
+          {
+            "propertyId": "prop-coefficient",
+            "isIdentifier": false
+          }
+        ]
+      }
+    ],
+    "associations": [
+      {
+        "id": "asso-obtenir",
+        "name": "obtenir",
+        "attributes": [
+          {
+            "propertyId": "prop-note-sur20",
+            "isIdentifier": false
+          }
+        ],
+        "legs": [
+          {
+            "id": "leg-obtenir-eleve",
+            "entityId": "ent-eleve",
+            "cardinality": {
+              "min": 0,
+              "max": "n"
+            }
+          },
+          {
+            "id": "leg-obtenir-matiere",
+            "entityId": "ent-matiere",
+            "cardinality": {
+              "min": 0,
+              "max": "n"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "layout": {
+    "ent-eleve": {
+      "x": 0,
+      "y": 120
+    },
+    "ent-matiere": {
+      "x": 660,
+      "y": 120
+    },
+    "asso-obtenir": {
+      "x": 340,
+      "y": 150
+    }
+  }
+}

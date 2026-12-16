@@ -9,7 +9,10 @@ import { createPoller } from '../lib/poller'
 import type { AssignmentField } from '../lib/assignmentsApi'
 import { createInertSaver } from '../lib/documentRepository'
 import type { DocumentRepository } from '../lib/documentRepository'
-import { importModelFile } from '../lib/importFile'
+import { loadSolution, starterState } from '../lib/exerciseBank'
+import { reportExerciseOpened } from '../lib/exerciseStats'
+import type { Exercise } from '../lib/exerciseBank'
+import { importModelFile, importModelText } from '../lib/importFile'
 import { parseModelFile } from '../lib/persistence'
 import { builtInExample } from '../i18n/builtInExample'
 import { DEFAULT_MPD_SETTINGS } from '../model/mpd'
@@ -17,6 +20,9 @@ import type { MpdSettings } from '../model/mpd'
 import type { McdEditorState } from '../model/mcdReducer'
 import type { OpenedDocument } from '../model/document'
 import { emptyEditorState } from '../model/document'
+import { normalizeConventions } from '../model/conventions'
+import { readAutoApply } from '../lib/conventionsPreset'
+import { usePresetSource } from './useConventionsPreset'
 import type { LiveCoedition, ReadOnlyModel } from './assignments/types'
 import type { EditorOrigin, EditorTarget, OpenedSession } from './editorTarget'
 
@@ -137,8 +143,8 @@ export function useDocumentOpening({
 
   /** Un document partagé d'un groupe : co-édité entre pairs. */
   const openGroupDocument = useCallback(
-    (groupId: string, groupName: string, documentId: string) => {
-      void openStoredDocument(documentId, { kind: 'group', groupId, groupName, documentId })
+    (groupId: string, groupName: string, documentId: string, creatorId?: number) => {
+      void openStoredDocument(documentId, { kind: 'group', groupId, groupName, documentId, ...(creatorId !== undefined ? { creatorId } : {}) })
     },
     [openStoredDocument],
   )
@@ -164,10 +170,13 @@ export function useDocumentOpening({
     [repository, openDocument],
   )
 
-  const newDocument = useCallback(
-    () => createAndOpen(repository.nextNewDocumentName()),
-    [repository, createAndOpen],
-  )
+  // « Mon réglage », appliqué à chaque nouveau document si on l'a choisi.
+  const preset = usePresetSource()
+  const newDocument = useCallback(() => {
+    const conventions = readAutoApply() && preset ? normalizeConventions(preset) : undefined
+    const empty = emptyEditorState()
+    return createAndOpen(repository.nextNewDocumentName(), conventions ? { ...empty, mcd: { ...empty.mcd, conventions } } : undefined)
+  }, [repository, createAndOpen, preset])
 
   const openExample = useCallback(
     () => { const example = builtInExample(); return createAndOpen(example.name, example.state) },
@@ -182,6 +191,39 @@ export function useDocumentOpening({
       }
       const error = await createAndOpen(result.name, result.state, result.mpdSettings)
       return error ? error.message : null
+    },
+    [createAndOpen],
+  )
+
+  /** Nouveau document depuis un MCD reconstruit dans un autre outil. */
+  const importModel = useCallback(
+    async (name: string, state: McdEditorState, mpdSettings: MpdSettings): Promise<string | null> =>
+      (await createAndOpen(name, state, mpdSettings))?.message ?? null,
+    [createAndOpen],
+  )
+
+  /**
+   * Nouveau document depuis la banque d'exercices, par le même chemin
+   * qu'un fichier ouvert : le texte du corrigé est lu comme un fichier
+   * Meriz. Pour commencer l'exercice, seul le dictionnaire est gardé.
+   */
+  const openExercise = useCallback(
+    async (exercise: Exercise, mode: 'start' | 'solution'): Promise<string | null> => {
+      let text: string
+      try {
+        text = await loadSolution(exercise)
+      } catch {
+        return t("Impossible de charger l'exercice « {0} ».", [exercise.title])
+      }
+      const result = importModelText(text, exercise.title)
+      if (!result.ok) {
+        return result.error
+      }
+      const name = mode === 'start' ? t("{0} (exercice)", [exercise.title]) : t("{0} (corrigé)", [exercise.title])
+      const state = mode === 'start' ? starterState(result.state) : result.state
+      const error = await createAndOpen(name, state, result.mpdSettings)
+      if (error === null) reportExerciseOpened(exercise.id, mode)
+      return error?.message ?? null
     },
     [createAndOpen],
   )
@@ -273,6 +315,35 @@ export function useDocumentOpening({
     },
     [spaceKey, cloud, editorOrigin, clearAnnouncement],
   )
+
+  /**
+   * Ouvre un modèle reçu par lien. C'est une copie figée : rien n'est
+   * écrit dans les documents de l'appareil ni du compte, tant que la
+   * personne ne choisit pas « Garder une copie ».
+   */
+  const openSharedModel = useCallback(
+    (shared: { state: McdEditorState; mpdSettings: MpdSettings | null; name: string | null }) => {
+      const now = new Date().toISOString()
+      const document: OpenedDocument = {
+        meta: { id: `shared:${now}`, name: shared.name ?? t("Modèle partagé"), createdAt: now, updatedAt: now },
+        state: shared.state,
+        mpdSettings: shared.mpdSettings ?? DEFAULT_MPD_SETTINGS,
+      }
+      clearAnnouncement()
+      setOpened((previous) => {
+        previous?.saver.dispose()
+        return { spaceKey, document, saver: createInertSaver(), cloud, target: { kind: 'shared' } }
+      })
+    },
+    [spaceKey, cloud, clearAnnouncement],
+  )
+
+  /** Garde le modèle partagé ouvert comme document de l'espace courant, puis l'ouvre. */
+  const keepSharedCopy = useCallback(async (): Promise<ApiError | null> => {
+    if (current?.target.kind !== 'shared') return null
+    const { meta, state, mpdSettings } = current.document
+    return createAndOpen(meta.name, state, mpdSettings)
+  }, [current, createAndOpen])
 
   /**
    * Corriger à deux le travail d'un élève. Le document part **vide** :
@@ -391,8 +462,12 @@ export function useDocumentOpening({
     newDocument,
     openExample,
     importFile,
+    importModel,
+    openExercise,
     openAssignmentModel,
     openReadOnlyModel,
+    openSharedModel,
+    keepSharedCopy,
     openCollaboration,
     observeCollaboration,
     rename,

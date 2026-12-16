@@ -16,6 +16,9 @@ import type { DocumentRepository } from './documentRepository'
 import { createDocumentStore, createMemoryStorage } from './documentStore'
 import { parseModelFile, serializeModel } from './persistence'
 import { createWorkLinks } from './workDocuments'
+import { apiError } from './apiClient'
+import type { ApiClient } from './apiClient'
+import { serviceStore } from './serviceStatus'
 
 const stateOf = (mcd: McdEditorState['mcd'], x = 0): McdEditorState => ({
   mcd,
@@ -256,6 +259,73 @@ describe('dépôt cloud, sauvegarde automatique', () => {
     const recovered = server.documentsOf('A')
     expect(recovered.map((d) => d.name)).toEqual(['Doc (récupéré)'])
     expect(contentModel(recovered[0]?.content ?? '')).toEqual(stateOf(clientCommande, 8))
+  })
+})
+
+describe('dépôt cloud, mise à jour et maintenance', () => {
+  /** Le faux serveur, avec des écritures refusées en 426 tant que `refuse` vaut true. */
+  function outdatedSetup() {
+    const base = setup()
+    const flags = { refuse: false }
+    let token: string | null = null
+    const inner = base.server.clientFor(() => token)
+    const client: ApiClient = {
+      ...inner,
+      request: async (method, path, body) => flags.refuse && method !== 'GET'
+        ? { ok: false, error: apiError('outdated', 426, 'Version trop ancienne.') }
+        : inner.request(method, path, body),
+    }
+    const signIn = (userId: string): DocumentRepository => {
+      base.cache.reset(userId)
+      token = base.server.tokenFor(userId)
+      return createCloudRepository({ client, cache: base.cache, userId, workLinks: createWorkLinks(base.storage, userId) })
+    }
+    return { ...base, flags, signIn }
+  }
+
+  async function openNew(repo: DocumentRepository) {
+    const created = await repo.create('Doc', stateOf(clientCommande))
+    if (!created.ok) throw new Error('création impossible')
+    const opened = await repo.open(created.value.id)
+    if (!opened.ok) throw new Error('ouverture impossible')
+    return { id: created.value.id, opened: opened.value }
+  }
+
+  it('un refus de version (426) garde la modification en file, gardée sur l’appareil', async () => {
+    const { signIn, flags, cache } = outdatedSetup()
+    const repo = signIn('A')
+    const { id, opened } = await openNew(repo)
+    const saver = repo.createSaver(opened)
+    flags.refuse = true
+
+    saver.save(stateOf(clientCommande, 7), DEFAULT_MPD_SETTINGS)
+    await vi.advanceTimersByTimeAsync(SEND_DELAY_MS)
+
+    expect(saver.getStatus().kind).toBe('offline')
+    expect(cache.get(id)?.pending).toBe(true)
+    expect(await saver.flush()).toBe(false)
+    // Recharger ne perd rien : le cache tient la dernière version.
+    expect(saver.keptOnDevice?.()).toBe(true)
+  })
+
+  it('la fin d’une maintenance renvoie ce qui attendait', async () => {
+    const { signIn, server, cache } = setup()
+    const repo = signIn('A')
+    const { id, opened } = await openNew(repo)
+    const saver = repo.createSaver(opened)
+    server.setOnline(false)
+    saver.save(stateOf(clientCommande, 8), DEFAULT_MPD_SETTINGS)
+    await vi.advanceTimersByTimeAsync(SEND_DELAY_MS)
+    expect(cache.get(id)?.pending).toBe(true)
+
+    server.setOnline(true)
+    serviceStore.signal('maintenance')
+    serviceStore.applyStatus({ minimumVersion: null, maintenanceActive: false, announcement: null })
+    await vi.advanceTimersByTimeAsync(10)
+
+    expect(cache.get(id)?.pending).toBe(false)
+    expect(contentModel(server.documents.get(id)?.content ?? '')).toEqual(stateOf(clientCommande, 8))
+    repo.dispose()
   })
 })
 

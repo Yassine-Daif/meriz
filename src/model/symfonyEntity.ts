@@ -31,10 +31,12 @@ function scalarColumns(table: SchemaTable): SchemaColumn[] {
 }
 
 function joinColumns(relation: Relation, nullable: boolean): string[] {
+  // ON DELETE choisi dans la vue MPD ; Doctrine n'a pas d'onUpdate.
+  const onDelete = relation.onDelete ? `, onDelete: ${phpString(relation.onDelete.replace('-', ' ').toUpperCase())}` : ''
   return relation.key.map(
     (pair) =>
       `    #[ORM\\JoinColumn(name: ${phpString(pair.foreignColumn)}, ` +
-      `referencedColumnName: ${phpString(pair.referencedColumn)}, nullable: ${nullable ? 'true' : 'false'})]`,
+      `referencedColumnName: ${phpString(pair.referencedColumn)}, nullable: ${nullable ? 'true' : 'false'}${onDelete})]`,
   )
 }
 
@@ -101,8 +103,11 @@ export function symfonyEntityFile(table: SchemaTable, schema: CodeSchema, dialec
     if (relation.kind === 'manyToOne' || relation.kind === 'oneToOne') {
       const attribute = relation.kind === 'manyToOne' ? 'ManyToOne' : 'OneToOne'
       const lines: string[] = [`    /** ${relation.comment} */`]
-      // Dans une jonction, l'identité passe par les relations.
-      if (table.origin === 'junction') {
+      // Dans une jonction, l'identité passe par les relations de la clé (une
+      // cible de CIF en sort). Une entité faible aussi : la clé reçue de
+      // l'entité forte fait partie de sa clé.
+      const keyColumns = new Set(table.columns.filter((c) => c.isPrimaryKey).map((c) => c.columnName))
+      if (relation.key.every((pair) => keyColumns.has(pair.foreignColumn))) {
         lines.push('    #[ORM\\Id]')
       }
       lines.push(

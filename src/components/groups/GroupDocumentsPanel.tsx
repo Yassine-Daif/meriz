@@ -15,7 +15,8 @@ import { DocumentRow } from '../DocumentRow'
 import { Button } from '../ui/Button'
 import { Notice } from '../ui/Notice'
 
-export type OpenGroupDocument = (groupId: string, groupName: string, documentId: string) => void
+/** `creatorId` : le créateur du groupe, seul à changer les conventions des documents. */
+export type OpenGroupDocument = (groupId: string, groupName: string, documentId: string, creatorId?: number) => void
 
 interface GroupDocumentsPanelProps {
   client: ApiClient
@@ -78,7 +79,7 @@ export function GroupDocumentsPanel({ client, group, onOpenGroupDocument, onStat
       return
     }
     await reload()
-    onOpenGroupDocument(group.id, group.name, result.value.id)
+    onOpenGroupDocument(group.id, group.name, result.value.id, group.creator?.id)
   }
 
   const rename = async (document: GroupDocument, name: string) => {
@@ -147,7 +148,7 @@ export function GroupDocumentsPanel({ client, group, onOpenGroupDocument, onStat
             <DocumentRow
               key={document.id}
               meta={document}
-              onOpen={() => onOpenGroupDocument(group.id, group.name, document.id)}
+              onOpen={() => onOpenGroupDocument(group.id, group.name, document.id, group.creator?.id)}
               onRename={(name) => void rename(document, name)}
               onDistribute={() => setTemplate(document)}
               onRequestDelete={() => setPendingDelete(document)}
