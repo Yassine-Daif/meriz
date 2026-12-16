@@ -9,7 +9,7 @@ site
 deploy
 design
 docs
-examples
+# examples reste : la banque d'exercices y lit ses corrigés au build.
 *.md
 .env
 .env.*

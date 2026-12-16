@@ -4,6 +4,8 @@
 # Les adresses du serveur Meriz API et du direct Reverb ne sont pas figées
 # au build. Le build porte des marqueurs, remplacés au démarrage du
 # conteneur par les variables MERIZ_* (voir docker/40-meriz-config.sh).
+# Le marqueur peut tomber dans n'importe quel morceau du build (chargement
+# à la demande) : la vérification cherche dans tout dist/assets.
 
 FROM node:22-alpine AS build
 WORKDIR /app
@@ -18,7 +20,7 @@ RUN VITE_API_URL=__MERIZ_API_URL__ \
     VITE_REVERB_PORT=__MERIZ_REVERB_PORT__ \
     VITE_REVERB_SCHEME=__MERIZ_REVERB_SCHEME__ \
     npm run build \
- && grep -q '__MERIZ_API_URL__' dist/assets/index-*.js
+ && grep -rqF '__MERIZ_API_URL__' dist/assets/
 
 FROM nginxinc/nginx-unprivileged:1.27-alpine AS runtime
 
