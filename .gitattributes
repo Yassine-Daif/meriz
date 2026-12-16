@@ -1,0 +1,7 @@
+# Les fichiers lus dans un conteneur Linux gardent des fins de ligne LF,
+# même dans une copie Windows : sinon le script de démarrage ne se lance pas.
+*.sh text eol=lf
+Dockerfile text eol=lf
+docker/** text eol=lf
+compose.yaml text eol=lf
+.env.docker.example text eol=lf
