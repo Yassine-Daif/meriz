@@ -9,6 +9,8 @@ export interface ConventionsControl {
   canEdit: boolean
   /** Le devoir impose ses conventions : l'élève ne les change pas. */
   imposed?: boolean
+  /** Document en lecture seule (lien partagé, consultation) : rien ne se change, sans propriétaire en cause. */
+  readOnly?: boolean
   /** Le prof a changé les conventions du devoir depuis l'ouverture. */
   changedLater?: boolean
   /** Co-édition : un changement vaut pour tous ceux qui sont sur le fichier. */

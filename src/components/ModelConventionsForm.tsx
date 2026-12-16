@@ -36,7 +36,7 @@ export function ModelConventionsForm({ mcd, dispatch }: ModelConventionsFormProp
           {t("Pour tout le document, et pour chaque élève qui ouvre un sujet fait ici.")}
         </p>
         {control.shared && <p className="text-xs text-ink-soft">{t("Partagées avec tous ceux qui travaillent sur ce fichier.")}</p>}
-        {!control.canEdit && (
+        {!control.canEdit && !control.readOnly && (
           <p className="text-xs font-medium text-ink">
             {control.imposed ? t("Réglages imposés par votre professeur.") : t("Seul le propriétaire du fichier change les conventions.")}</p>
         )}

@@ -1,6 +1,6 @@
 import { t } from '../i18n/runtime'
 import { useLanguage } from '../lib/useLanguage'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 
 interface ConventionGroupProps {
@@ -18,6 +18,12 @@ interface ConventionGroupProps {
 export function ConventionGroup({ title, active, children }: ConventionGroupProps) {
   useLanguage()
   const [open, setOpen] = useState(active)
+  // Une règle qui s'allume (réglage du devoir, autre personne) ouvre son groupe.
+  const wasActive = useRef(active)
+  useEffect(() => {
+    if (active && !wasActive.current) setOpen(true)
+    wasActive.current = active
+  }, [active])
   return (
     <details open={open} onToggle={(event) => setOpen(event.currentTarget.open)} className="group rounded-lg border border-line">
       <summary className="flex min-h-9 cursor-pointer list-none items-center gap-2 rounded-lg px-2 text-sm font-medium [&::-webkit-details-marker]:hidden">

@@ -303,11 +303,12 @@ export function Editor({
   const conventionsControl = useMemo(() => ({
     canEdit: conventionsEditable,
     imposed: conventionsImposed,
+    readOnly: locked,
     changedLater: conventionsChangedLater,
     shared: collaboration !== undefined,
     historyCount: state.conventionsLog?.length ?? 0,
     onOpenHistory: openConventionsHistory,
-  }), [conventionsEditable, conventionsImposed, conventionsChangedLater, collaboration, state.conventionsLog, openConventionsHistory])
+  }), [conventionsEditable, conventionsImposed, locked, conventionsChangedLater, collaboration, state.conventionsLog, openConventionsHistory])
   // Réglages MPD, seule partie éditable du MPD : dialecte + surcharges
   // de types par colonne. Sauvegardés avec le document.
   const mpdSettings: MpdSettings = state.mpd ?? openedDocument.mpdSettings
