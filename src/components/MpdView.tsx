@@ -93,6 +93,9 @@ export function MpdView({
             </option>
           ))}
         </Select>
+        {settings.dialect === 'sqlite' && (
+          <p className="text-xs text-ink-soft">{t("SQLite : rien à installer. Les dates sont rangées en texte (AAAA-MM-JJ), les booléens en 0 ou 1.")}</p>
+        )}
         <Button
           size="sm"
           aria-expanded={mappingOpen}

@@ -308,6 +308,8 @@ function readAlterTable(tokens: Token[], tables: Map<string, SqlTable>, notes: S
 function guessDialect(text: string): SqlDialect {
   const mysql = /`|\bAUTO_INCREMENT\b|\bENGINE\s*=|\bUNSIGNED\b|\bTINYINT\b|\bDATETIME\b/i.test(text)
   const postgres = /\b(BIG|SMALL)?SERIAL\b|::|\bTIMESTAMPTZ\b|\bGENERATED\b.*\bIDENTITY\b|\bBYTEA\b|\bJSONB\b/i.test(text)
+  const sqlite = /\bAUTOINCREMENT\b|\bPRAGMA\b|\bWITHOUT\s+ROWID\b/i.test(text)
+  if (sqlite && !mysql && !postgres) return 'sqlite'
   return postgres && !mysql ? 'postgresql' : 'mysql'
 }
 

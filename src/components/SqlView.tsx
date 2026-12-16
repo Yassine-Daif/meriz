@@ -11,6 +11,7 @@ import type { MpdTable, SqlDialect } from '../model/mpd'
 import { copyText } from '../lib/clipboard'
 import { mpdToSql, SQL_DIALECTS } from '../model/mpd'
 import { saveFileAs } from '../lib/download'
+import { buildSqliteFile } from '../lib/sqliteFile'
 import { EmptyGeneration, ErrorsBanner } from './GenerationNotices'
 import { Button } from './ui/Button'
 
@@ -27,7 +28,7 @@ interface SqlViewProps {
 
 // Coloration légère : les mots-clés connus en accent, rien d'autre.
 const SQL_KEYWORDS =
-  /(DROP TABLE IF EXISTS|CREATE TABLE|ALTER TABLE|ADD CONSTRAINT|FOREIGN KEY|PRIMARY KEY|REFERENCES|NOT NULL|AUTO_INCREMENT|SERIAL)/g
+  /(DROP TABLE IF EXISTS|CREATE TABLE|ALTER TABLE|ADD CONSTRAINT|FOREIGN KEY|PRIMARY KEY|REFERENCES|NOT NULL|AUTO_INCREMENT|AUTOINCREMENT|SERIAL|PRAGMA|CONSTRAINT)/g
 
 function highlightSql(sql: string): ReactNode[] {
   return sql.split(SQL_KEYWORDS).map((part, index) =>
@@ -51,6 +52,7 @@ export function SqlView({ tables, dialect, hasErrors, canCopy = true, canExport 
   const setCopyStatus = useToast()
   const nudge = useSupportNudge(supportNudge)
   const dropsId = useId()
+  const [building, setBuilding] = useState(false)
 
   const typeIssues = physicalSchemaIssues(tables, dialect)
   const sql = useMemo(
@@ -82,6 +84,32 @@ export function SqlView({ tables, dialect, hasErrors, canCopy = true, canExport 
     }
   }
 
+  // Une vraie base SQLite, construite dans le navigateur à partir du script.
+  const handleSqliteFile = async () => {
+    setBuilding(true)
+    const built = await buildSqliteFile(mpdToSql(tables, 'sqlite', { includeDrops: false }))
+    setBuilding(false)
+    if (!built.ok) {
+      setCopyStatus({
+        kind: 'error',
+        text: built.reason === 'load'
+          ? t("SQLite n'a pas pu se charger. Vérifiez la connexion, puis réessayez.")
+          : t("SQLite refuse le script : {0}", [built.message]),
+      })
+      return
+    }
+    const bytes = new Uint8Array(built.bytes)
+    const result = await saveFileAs('schema.sqlite', new Blob([bytes], { type: 'application/vnd.sqlite3' }), t("Base SQLite"), {
+      'application/vnd.sqlite3': ['.sqlite'],
+    })
+    if (result === 'cancelled') {
+      setCopyStatus(t("Export annulé."))
+    } else {
+      setCopyStatus(t("Base .sqlite exportée. Ouvrez-la avec DB Browser for SQLite ou la commande sqlite3."))
+      nudge.afterSuccess()
+    }
+  }
+
   return (
     <section aria-label={t("Vue SQL")} className="flex min-h-0 flex-1 flex-col">
       <div className="flex flex-wrap items-center gap-3 border-b border-line bg-surface px-4 py-2">
@@ -100,6 +128,16 @@ export function SqlView({ tables, dialect, hasErrors, canCopy = true, canExport 
             onClick={() => void handleExport()}
           >
             {t("Exporter en .sql")}</Button>
+        )}
+        {canExport && dialect === 'sqlite' && (
+          <Button
+            size="sm"
+            loading={building}
+            loadingLabel={t("Construction de la base…")}
+            disabled={hasErrors || typeIssues.length > 0}
+            onClick={() => void handleSqliteFile()}
+          >
+            {t("Télécharger la base .sqlite")}</Button>
         )}
         <label htmlFor={dropsId} className="flex items-center gap-1.5 text-xs text-ink-soft">
           <input

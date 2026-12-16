@@ -13,11 +13,13 @@ import { sanitizeSqlName } from './sql'
  * seulement ici, que les types conceptuels deviennent des types SQL.
  */
 
-export type SqlDialect = 'mysql' | 'postgresql'
+export type SqlDialect = 'mysql' | 'postgresql' | 'sqlite'
 
 export const SQL_DIALECTS: readonly { id: SqlDialect; label: string }[] = [
   { id: 'mysql', get label() { return t("MySQL") } },
   { id: 'postgresql', get label() { return t("PostgreSQL") } },
+  // SQLite : une base dans un fichier, rien à installer. Pour débuter.
+  { id: 'sqlite', get label() { return t("SQLite") } },
 ]
 
 /**
@@ -42,6 +44,7 @@ export const DEFAULT_MPD_SETTINGS: MpdSettings = { dialect: 'mysql', overrides: 
 
 /** Type SQL proposé pour un type conceptuel, selon le dialecte. */
 export function proposedSqlType(type: AttributeType, size: number | undefined, dialect: SqlDialect): string {
+  if (dialect === 'sqlite') return proposedSqliteType(type)
   switch (type) {
     case 'texte':
       return `VARCHAR(${size ?? 255})`
@@ -58,6 +61,19 @@ export function proposedSqlType(type: AttributeType, size: number | undefined, d
       return dialect === 'mysql' ? 'DATETIME' : 'TIMESTAMP'
     case 'heure':
       return 'TIME'
+  }
+}
+
+/**
+ * SQLite range tout dans cinq affinités. Une date ou une heure s'écrit
+ * en texte (AAAA-MM-JJ), un booléen en entier 0 ou 1 : le MCD garde son
+ * type conceptuel, seul le type SQL change.
+ */
+function proposedSqliteType(type: AttributeType): string {
+  switch (type) {
+    case 'entier': case 'booleen': return 'INTEGER'
+    case 'decimal': return 'NUMERIC(10,2)'
+    case 'texte': case 'date': case 'datetime': case 'heure': return 'TEXT'
   }
 }
 
@@ -170,6 +186,7 @@ export interface SqlOptions {
  * ordre inverse des dépendances.
  */
 export function mpdToSql(tables: MpdTable[], dialect: SqlDialect, options: SqlOptions): string {
+  if (dialect === 'sqlite') return sqliteScript(tables, options)
   const ordered = sortForCreation(tables)
   const parts: string[] = []
 
@@ -213,6 +230,38 @@ export function mpdToSql(tables: MpdTable[], dialect: SqlDialect, options: SqlOp
     parts.push(alterStatements.join('\n\n'))
   }
 
+  return parts.join('\n\n')
+}
+
+/**
+ * Script SQLite. SQLite ne sait pas ajouter une contrainte après coup :
+ * les clés étrangères s'écrivent dans le CREATE TABLE, et `PRAGMA
+ * foreign_keys = ON` les fait vérifier (SQLite les ignore sans lui). Un
+ * identifiant entier auto-incrémenté devient `INTEGER PRIMARY KEY
+ * AUTOINCREMENT`, sur la colonne elle-même.
+ */
+function sqliteScript(tables: MpdTable[], options: SqlOptions): string {
+  const q = (name: string) => quoteSqlName(name, 'sqlite')
+  const ordered = sortForCreation(tables)
+  const constraints = foreignConstraints(tables)
+  const parts: string[] = ['PRAGMA foreign_keys = ON;']
+  if (options.includeDrops) {
+    parts.push([...ordered].reverse().map((table) => `DROP TABLE IF EXISTS ${q(table.name)};`).join('\n'))
+  }
+  for (const table of ordered) {
+    const inlineKey = table.columns.find((column) => column.autoIncrement && column.sqlType === 'INTEGER')
+    const lines = table.columns.map((column) => column === inlineKey
+      ? `  ${q(column.name)} INTEGER PRIMARY KEY AUTOINCREMENT`
+      : `  ${q(column.name)} ${column.sqlType}${column.nullable ? '' : ' NOT NULL'}`)
+    const primaryKey = table.columns.filter((column) => column.isPrimaryKey)
+    if (!inlineKey && primaryKey.length > 0) lines.push(`  PRIMARY KEY (${primaryKey.map((column) => q(column.name)).join(', ')})`)
+    for (const { columns, targetName, name } of constraints.filter((constraint) => constraint.table.id === table.id)) {
+      const local = columns.map((column) => q(column.name)).join(', ')
+      const foreign = columns.map((column) => q(column.references?.columnName ?? '')).join(', ')
+      lines.push(`  CONSTRAINT ${q(name)} FOREIGN KEY (${local}) REFERENCES ${q(targetName)} (${foreign})`)
+    }
+    parts.push(`CREATE TABLE ${q(table.name)} (\n${lines.join(',\n')}\n);`)
+  }
   return parts.join('\n\n')
 }
 
