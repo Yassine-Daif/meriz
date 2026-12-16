@@ -2,6 +2,8 @@
 
 La version web de Meriz est une application statique. Une image Docker la sert avec nginx, sans droits root. Aucune base de données n'est nécessaire : sans serveur de comptes, les documents restent dans le navigateur de chaque utilisateur.
 
+> Meriz est libre et gratuit, et je le développe seul. Si vous l'hébergez pour une école, un établissement ou une structure, pensez à le soutenir : [un don, une étoile ou un mot](https://meriz.fr/soutenir.html). Un établissement qui veut le financer sur facture peut [m'écrire](https://meriz.fr/contact.html). La version en ligne, [app.meriz.fr](https://app.meriz.fr), comprend déjà les comptes, les classes, les devoirs et le mode examen, sans rien à installer.
+
 ## Démarrage rapide
 
 ```sh
